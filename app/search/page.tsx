@@ -14,8 +14,9 @@ export default function SearchPage() {
 
   if (!searchResults) {
     return (
-      <div className="min-h-[400px] flex items-center justify-center">
+      <div className="min-h-[400px] flex gap-2 items-center justify-center">
         <Spinner />
+        getting results for &quot;{query}&quot;
       </div>
     );
   }

@@ -1,7 +1,5 @@
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
-import Image from "next/image";
 import Link from "next/link";
-import logo from "@/images/logo.png";
 import SearchBar from "./SearchBar";
 
 function Header() {
@@ -9,14 +7,8 @@ function Header() {
     <div className="border-b">
       <div className="flex flex-col lg:flex-row items-center gap-4 p-4">
         <div className="flex items-center justify-between w-full lg:w-auto">
-          <Link href="/" className="font-bold shrink-0">
-            <Image
-              src={logo}
-              alt="logo"
-              width={100}
-              height={100}
-              className="w-24 lg:w-28"
-            />
+          <Link href="/" className="font-bold text-xl">
+            Rave Plug
           </Link>
 
           <div className="lg:hidden">

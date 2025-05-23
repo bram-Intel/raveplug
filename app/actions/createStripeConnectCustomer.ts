@@ -27,7 +27,7 @@ export async function createStripeConnectCustomer() {
     api.users.getUsersStripeConnectId,
     {
       userId,
-    }
+    },
   );
 
   if (existingStripeConnectId) {

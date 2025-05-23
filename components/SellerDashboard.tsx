@@ -155,11 +155,10 @@ export default function SellerDashboard() {
                   </h3>
                   <div className="mt-2 flex items-center">
                     <div
-                      className={`w-3 h-3 rounded-full mr-2 ${
-                        accountStatus.isActive
+                      className={`w-3 h-3 rounded-full mr-2 ${accountStatus.isActive
                           ? "bg-green-500"
                           : "bg-yellow-500"
-                      }`}
+                        }`}
                     />
                     <span className="text-lg font-semibold">
                       {accountStatus.isActive ? "Active" : "Pending Setup"}
@@ -175,11 +174,10 @@ export default function SellerDashboard() {
                   <div className="mt-2 space-y-1">
                     <div className="flex items-center">
                       <svg
-                        className={`w-5 h-5 ${
-                          accountStatus.chargesEnabled
+                        className={`w-5 h-5 ${accountStatus.chargesEnabled
                             ? "text-green-500"
                             : "text-gray-400"
-                        }`}
+                          }`}
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >
@@ -197,11 +195,10 @@ export default function SellerDashboard() {
                     </div>
                     <div className="flex items-center">
                       <svg
-                        className={`w-5 h-5 ${
-                          accountStatus.payoutsEnabled
+                        className={`w-5 h-5 ${accountStatus.payoutsEnabled
                             ? "text-green-500"
                             : "text-gray-400"
-                        }`}
+                          }`}
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >

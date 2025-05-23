@@ -33,15 +33,15 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ConvexClientProvider>
-          <ClerkProvider>
+        <ClerkProvider>
+          <ConvexClientProvider>
             <Header />
             <SyncUserWithConvex />
             {children}
 
             <Toaster />
-          </ClerkProvider>
-        </ConvexClientProvider>
+          </ConvexClientProvider>
+        </ClerkProvider>
       </body>
     </html>
   );

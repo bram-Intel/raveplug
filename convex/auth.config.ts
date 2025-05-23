@@ -1,7 +1,8 @@
+/* eslint-disable import/no-anonymous-default-export */
 export default {
   providers: [
     {
-      domain: "https://fresh-monster-41.clerk.accounts.dev/",
+      domain: "https://sensible-pup-15.clerk.accounts.dev",
       applicationID: "convex",
     },
   ],

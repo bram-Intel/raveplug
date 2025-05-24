@@ -10,13 +10,13 @@ A modern, real-time event ticketing platform built with Next.js 14, Convex, Cler
 - ⚡ Smart queuing system with position updates
 - 🕒 Time-limited ticket offers
 - 📱 Mobile-friendly ticket management
-- 🔒 Secure payment processing with Stripe
+- 🔒 Secure payment processing with paystack
 - 📲 Digital tickets with QR codes
 - 💸 Automatic refunds for cancelled events
 
 ### For Event Organizers
 
-- 💰 Direct payments via Stripe Connect
+- 💰 Direct payments via paystack Connect
 - 📊 Real-time sales monitoring
 - 🎯 Automated queue management
 - 📈 Event analytics and tracking
@@ -29,7 +29,7 @@ A modern, real-time event ticketing platform built with Next.js 14, Convex, Cler
 
 - 🚀 Real-time updates using Convex
 - 👤 Authentication with Clerk
-- 💳 Payment processing with Stripe Connect
+- 💳 Payment processing with paystack Connect
 - 🌐 Server-side and client-side rendering
 - 🎨 Modern UI with Tailwind CSS and shadcn/ui
 - 📱 Responsive design
@@ -54,7 +54,7 @@ A modern, real-time event ticketing platform built with Next.js 14, Convex, Cler
 
 - Node.js 18+
 - npm/yarn
-- Stripe Account
+- paystack Account
 - Clerk Account
 - Convex Account
 
@@ -66,8 +66,8 @@ Create a `.env.local` file with:
 NEXT_PUBLIC_CONVEX_URL=your_convex_url
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_key
 CLERK_SECRET_KEY=your_clerk_secret
-STRIPE_SECRET_KEY=your_stripe_secret
-STRIPE_WEBHOOK_SECRET=your_webhook_secret
+paystack_SECRET_KEY=your_paystack_secret
+paystack_WEBHOOK_SECRET=your_webhook_secret
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
@@ -75,7 +75,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 ```bash
 # Clone the repository
-git clone https://github.com/sonnysangha/ticket-marketplace-saas-nextjs15-convex-clerk-stripe-connect
+git clone https://github.com/sonnysangha/ticket-marketplace-saas-nextjs15-convex-clerk-paystack-connect
 
 # Install dependencies
 npm install
@@ -117,52 +117,52 @@ npx convex dev
 
 Note: Keep the Convex development server running while working on your project. It will sync your backend functions and database schema automatically.
 
-### Setting up Stripe
+### Setting up paystack
 
-1. Create a Stripe account
-2. Enable Stripe Connect
+1. Create a paystack account
+2. Enable paystack Connect
 3. Set up webhook endpoints
 4. Configure payment settings
 
-### Setting up Stripe Webhooks for Local Development
+### Setting up paystack Webhooks for Local Development
 
-1. Install the Stripe CLI:
+1. Install the paystack CLI:
 
    ```bash
    # macOS
-   brew install stripe/stripe-cli/stripe
+   brew install paystack/paystack-cli/paystack
 
    # Windows (using scoop)
-   scoop install stripe
+   scoop install paystack
 
    # Linux
-   curl -s https://packages.stripe.dev/api/security/keypair/stripe-cli-gpg/public | gpg --dearmor | sudo tee /usr/share/keyrings/stripe.gpg
-   echo "deb [signed-by=/usr/share/keyrings/stripe.gpg] https://packages.stripe.dev/stripe-cli-debian-local stable main" | sudo tee -a /etc/apt/sources.list.d/stripe.list
+   curl -s https://packages.paystack.dev/api/security/keypair/paystack-cli-gpg/public | gpg --dearmor | sudo tee /usr/share/keyrings/paystack.gpg
+   echo "deb [signed-by=/usr/share/keyrings/paystack.gpg] https://packages.paystack.dev/paystack-cli-debian-local stable main" | sudo tee -a /etc/apt/sources.list.d/paystack.list
    sudo apt update
-   sudo apt install stripe
+   sudo apt install paystack
    ```
 
-2. Login to Stripe CLI:
+2. Login to paystack CLI:
 
    ```bash
-   stripe login
+   paystack login
    ```
 
 3. Start webhook forwarding:
 
    ```bash
-   stripe listen --forward-to localhost:3000/api/webhooks/stripe
+   paystack listen --forward-to localhost:3000/api/webhooks/paystack
    ```
 
 4. Copy the webhook signing secret that is displayed after running the listen command and add it to your `.env.local`:
 
    ```bash
-   STRIPE_WEBHOOK_SECRET=whsec_xxxxx
+   paystack_WEBHOOK_SECRET=whsec_xxxxx
    ```
 
 5. Keep the webhook forwarding running while testing payments locally. The CLI will forward all webhook events to your local endpoint.
 
-Note: Make sure your webhook endpoint (`/api/webhooks/stripe`) is properly configured to handle incoming webhook events.
+Note: Make sure your webhook endpoint (`/api/webhooks/paystack`) is properly configured to handle incoming webhook events.
 
 ### Setting up UI Components
 
@@ -208,7 +208,7 @@ Note: Make sure your webhook endpoint (`/api/webhooks/stripe`) is properly confi
 ### Creating an Event
 
 1. Sign up as an event organizer
-2. Complete Stripe Connect onboarding
+2. Complete paystack Connect onboarding
 3. Create event with details and ticket quantity
 4. Publish event
 

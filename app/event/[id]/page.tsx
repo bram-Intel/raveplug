@@ -12,6 +12,7 @@ import { SignInButton, useUser } from "@clerk/nextjs";
 import { useStorageUrl } from "@/lib/utils";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { formatValue } from "@/lib/helper";
 
 export default function EventPage() {
   const { user } = useUser();
@@ -83,7 +84,7 @@ export default function EventPage() {
                       <Ticket className="w-5 h-5 mr-2 text-blue-600" />
                       <span className="text-sm font-medium">Price</span>
                     </div>
-                    <p className="text-gray-900">£{event.price.toFixed(2)}</p>
+                    <p className="text-gray-900">₦{formatValue(event.price.toFixed(2))}</p>
                   </div>
 
                   <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">

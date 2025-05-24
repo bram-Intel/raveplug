@@ -1,63 +1,44 @@
 "use client";
-import { createStripeConnectAccountLink } from "@/app/actions/createStripeConnectAccountLink";
-import { createStripeConnectCustomer } from "@/app/actions/createStripeConnectCustomer";
 import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
 import { useQuery } from "convex/react";
-
-import { useRouter } from "next/navigation";
 import React, { useState, useEffect } from "react";
-import { createStripeConnectLoginLink } from "@/app/actions/createStripeConnectLoginLink";
-import { getStripeConnectAccountStatus } from "@/app/actions/getStripeConnectAccountStatus";
-import type { AccountStatus } from "@/app/actions/getStripeConnectAccountStatus";
 import { CalendarDays, Cog, Plus } from "lucide-react";
 import Link from "next/link";
 import Spinner from "./Spinner";
+import CreatePaymentSubaccount from "./CreatepaymentSubaccount";
+import { getPaystackAccountInfo, PaystackSubaccountInfo } from "@/app/actions/getPaystackAccountStatus";
 
 export default function SellerDashboard() {
-  const [accountCreatePending, setAccountCreatePending] = useState(false);
-  const [accountLinkCreatePending, setAccountLinkCreatePending] =
-    useState(false);
-  const [error, setError] = useState(false);
-  const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(
+  const [accountStatus, setAccountStatus] = useState<PaystackSubaccountInfo | null>(
     null
   );
-  const router = useRouter();
   const { user } = useUser();
-  const stripeConnectId = useQuery(api.users.getUsersStripeConnectId, {
+  const paystackSubAccountCode = useQuery(api.users.getUsersPaystackAccountCode, {
     userId: user?.id || "",
   });
 
   const isReadyToAcceptPayments =
-    accountStatus?.isActive && accountStatus?.payoutsEnabled;
+    accountStatus?.active && accountStatus?.subaccount_code;
 
   useEffect(() => {
-    if (stripeConnectId) {
+    if (paystackSubAccountCode) {
       fetchAccountStatus();
     }
-  }, [stripeConnectId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paystackSubAccountCode]);
 
-  if (stripeConnectId === undefined) {
+  if (paystackSubAccountCode === undefined) {
     return <Spinner />;
   }
 
-  const handleManageAccount = async () => {
-    try {
-      if (stripeConnectId && accountStatus?.isActive) {
-        const loginUrl = await createStripeConnectLoginLink(stripeConnectId);
-        window.location.href = loginUrl;
-      }
-    } catch (error) {
-      console.error("Error accessing Stripe Connect portal:", error);
-      setError(true);
-    }
-  };
-
   const fetchAccountStatus = async () => {
-    if (stripeConnectId) {
+    if (paystackSubAccountCode) {
       try {
-        const status = await getStripeConnectAccountStatus(stripeConnectId);
-        setAccountStatus(status);
+        const status = await getPaystackAccountInfo(paystackSubAccountCode);
+        if (status.success) {
+        setAccountStatus(status.data);
+        }
       } catch (error) {
         console.error("Error fetching account status:", error);
       }
@@ -111,40 +92,14 @@ export default function SellerDashboard() {
 
         <div className="p-6">
           {/* Account Creation Section */}
-          {!stripeConnectId && !accountCreatePending && (
+          {!paystackSubAccountCode && (
             <div className="text-center py-8">
-              <h3 className="text-xl font-semibold mb-4">
-                Start Accepting Payments
-              </h3>
-              <p className="text-gray-600 mb-6">
-                Create your seller account to start receiving payments securely
-                through Stripe
-              </p>
-              <button
-                onClick={async () => {
-                  setAccountCreatePending(true);
-                  setError(false);
-                  try {
-                    await createStripeConnectCustomer();
-                    setAccountCreatePending(false);
-                  } catch (error) {
-                    console.error(
-                      "Error creating Stripe Connect customer:",
-                      error
-                    );
-                    setError(true);
-                    setAccountCreatePending(false);
-                  }
-                }}
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Create Seller Account
-              </button>
+              <CreatePaymentSubaccount />
             </div>
           )}
 
           {/* Account Status Section */}
-          {stripeConnectId && accountStatus && (
+          {paystackSubAccountCode && accountStatus && (
             <div className="space-y-6">
               {/* Status Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -155,13 +110,13 @@ export default function SellerDashboard() {
                   </h3>
                   <div className="mt-2 flex items-center">
                     <div
-                      className={`w-3 h-3 rounded-full mr-2 ${accountStatus.isActive
+                      className={`w-3 h-3 rounded-full mr-2 ${accountStatus.active
                           ? "bg-green-500"
                           : "bg-yellow-500"
                         }`}
                     />
                     <span className="text-lg font-semibold">
-                      {accountStatus.isActive ? "Active" : "Pending Setup"}
+                      {accountStatus.active ? "Active" : "Pending Setup"}
                     </span>
                   </div>
                 </div>
@@ -174,7 +129,7 @@ export default function SellerDashboard() {
                   <div className="mt-2 space-y-1">
                     <div className="flex items-center">
                       <svg
-                        className={`w-5 h-5 ${accountStatus.chargesEnabled
+                        className={`w-5 h-5 ${accountStatus.active
                             ? "text-green-500"
                             : "text-gray-400"
                           }`}
@@ -188,14 +143,14 @@ export default function SellerDashboard() {
                         />
                       </svg>
                       <span className="ml-2">
-                        {accountStatus.chargesEnabled
+                        {accountStatus.active
                           ? "Can accept payments"
                           : "Cannot accept payments yet"}
                       </span>
                     </div>
                     <div className="flex items-center">
                       <svg
-                        className={`w-5 h-5 ${accountStatus.payoutsEnabled
+                        className={`w-5 h-5 ${accountStatus.active
                             ? "text-green-500"
                             : "text-gray-400"
                           }`}
@@ -209,7 +164,7 @@ export default function SellerDashboard() {
                         />
                       </svg>
                       <span className="ml-2">
-                        {accountStatus.payoutsEnabled
+                        {accountStatus.active
                           ? "Can receive payouts"
                           : "Cannot receive payouts yet"}
                       </span>
@@ -219,103 +174,30 @@ export default function SellerDashboard() {
               </div>
 
               {/* Requirements Section */}
-              {accountStatus.requiresInformation && (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                  <h3 className="text-sm font-medium text-yellow-800 mb-3">
-                    Required Information
-                  </h3>
-                  {accountStatus.requirements.currently_due.length > 0 && (
-                    <div className="mb-3">
-                      <p className="text-yellow-800 font-medium mb-2">
-                        Action Required:
-                      </p>
-                      <ul className="list-disc pl-5 text-yellow-700 text-sm">
-                        {accountStatus.requirements.currently_due.map((req) => (
-                          <li key={req}>{req.replace(/_/g, " ")}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {accountStatus.requirements.eventually_due.length > 0 && (
-                    <div>
-                      <p className="text-yellow-800 font-medium mb-2">
-                        Eventually Needed:
-                      </p>
-                      <ul className="list-disc pl-5 text-yellow-700 text-sm">
-                        {accountStatus.requirements.eventually_due.map(
-                          (req) => (
-                            <li key={req}>{req.replace(/_/g, " ")}</li>
-                          )
-                        )}
-                      </ul>
-                    </div>
-                  )}
-                  {/* Only show Add Information button if there are requirements */}
-                  {!accountLinkCreatePending && (
-                    <button
-                      onClick={async () => {
-                        setAccountLinkCreatePending(true);
-                        setError(false);
-                        try {
-                          const { url } =
-                            await createStripeConnectAccountLink(
-                              stripeConnectId
-                            );
-                          router.push(url);
-                        } catch (error) {
-                          console.error(
-                            "Error creating Stripe Connect account link:",
-                            error
-                          );
-                          setError(true);
-                        }
-                        setAccountLinkCreatePending(false);
-                      }}
-                      className="mt-4 bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 transition-colors"
-                    >
-                      Complete Requirements
-                    </button>
-                  )}
-                </div>
-              )}
+              {}
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-3 mt-6">
-                {accountStatus.isActive && (
+                {accountStatus.active && (
                   <button
-                    onClick={handleManageAccount}
+                    onClick={fetchAccountStatus}
                     className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
                   >
                     <Cog className="w-4 h-4 mr-2" />
-                    Seller Dashboard
+                    Analytics
                   </button>
                 )}
                 <button
                   onClick={fetchAccountStatus}
                   className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors"
                 >
-                  Refresh Status
+                  View payout account
                 </button>
               </div>
 
-              {error && (
-                <div className="mt-4 bg-red-50 text-red-600 p-3 rounded-lg">
-                  Unable to access Stripe dashboard. Please complete all
-                  requirements first.
+                <div className="mt-4 bg-green-50 text-green-600 p-3 rounded-lg">
+                Payments are made automatically to specified account.
                 </div>
-              )}
-            </div>
-          )}
-
-          {/* Loading States */}
-          {accountCreatePending && (
-            <div className="text-center py-4 text-gray-600">
-              Creating your seller account...
-            </div>
-          )}
-          {accountLinkCreatePending && (
-            <div className="text-center py-4 text-gray-600">
-              Preparing account setup...
             </div>
           )}
         </div>

@@ -500,3 +500,4 @@ export const cancelEvent = mutation({
     return { success: true };
   },
 });
+

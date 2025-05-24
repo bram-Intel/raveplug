@@ -10,21 +10,21 @@ if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
 
 const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL);
 
-export async function getStripeConnectAccount() {
+export async function getPaystackAccount() {
   const { userId } = await auth();
 
   if (!userId) {
     throw new Error("Not authenticated");
   }
 
-  const stripeConnectId = await convex.query(
-    api.users.getUsersStripeConnectId,
+  const paySubAccountCode = await convex.query(
+    api.users.getUsersPaystackAccountCode,
     {
       userId,
-    }
+    },
   );
 
   return {
-    stripeConnectId: stripeConnectId || null,
+    paySubAccountCode: paySubAccountCode || null,
   };
 }

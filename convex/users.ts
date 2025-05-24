@@ -1,20 +1,33 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
-export const getUsersStripeConnectId = query({
+export const getUsersPaystackAccountCode = query({
   args: { userId: v.string() },
   handler: async (ctx, args) => {
     const user = await ctx.db
       .query("users")
       .filter((q) => q.eq(q.field("userId"), args.userId))
-      .filter((q) => q.neq(q.field("stripeConnectId"), undefined))
+      .filter((q) => q.neq(q.field("paySubAccountCode"), undefined))
       .first();
-    return user?.stripeConnectId;
+    return user?.paySubAccountCode;
   },
 });
 
-export const updateOrCreateUserStripeConnectId = mutation({
-  args: { userId: v.string(), stripeConnectId: v.string() },
+export const getUserEmail = query({
+  args: { userId: v.string() },
+  handler: async (ctx, { userId }) => {
+    const user = await ctx.db
+      .query("users")
+      .filter((q) => q.eq(q.field("userId"), userId))
+      .filter((q) => q.neq(q.field("email"), undefined))
+      .first();
+
+    return user?.email;
+  },
+});
+
+export const updateOrCreateUserPaystackAccountCode = mutation({
+  args: { userId: v.string(), paySubAccountCode: v.string() },
   handler: async (ctx, args) => {
     const user = await ctx.db
       .query("users")
@@ -25,7 +38,7 @@ export const updateOrCreateUserStripeConnectId = mutation({
       throw new Error("User not found");
     }
 
-    await ctx.db.patch(user._id, { stripeConnectId: args.stripeConnectId });
+    await ctx.db.patch(user._id, { paySubAccountCode: args.paySubAccountCode });
   },
 });
 
@@ -56,7 +69,7 @@ export const updateUser = mutation({
       userId,
       name,
       email,
-      stripeConnectId: undefined,
+      paySubAccountCode: undefined,
     });
 
     return newUserId;

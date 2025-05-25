@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { hostname: "brilliant-panda-531.convex.cloud", protocol: "https" },
+      { hostname: "lovable-rat-865.convex.cloud", protocol: "https" },
     ],
   },
 };

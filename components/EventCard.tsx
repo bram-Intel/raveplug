@@ -114,13 +114,13 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
         <div className="mt-4 flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-100">
           <div className="flex items-center">
             <Check className="w-5 h-5 text-green-600 mr-2" />
-            <span className="text-green-700 font-medium">
+            <span className="text-green-700 text-sm font-medium">
               You have a ticket!
             </span>
           </div>
           <button
             onClick={() => router.push(`/tickets/${userTicket._id}`)}
-            className="text-sm bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-full font-medium shadow-sm transition-colors duration-200 flex items-center gap-1"
+            className="text-sm bg-green-600 hover:bg-green-700 text-white px-2 py-1.5 rounded-full font-medium shadow-sm transition-colors duration-200 flex items-center gap-1"
           >
             View your ticket
           </button>
@@ -153,17 +153,17 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
   return (
     <div
       onClick={() => router.push(`/event/${eventId}`)}
-      className={`bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 cursor-pointer overflow-hidden relative ${
-        isPastEvent ? "opacity-75 hover:opacity-100" : ""
-      }`}
+      className={`bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 cursor-pointer overflow-hidden relative ${isPastEvent ? "opacity-75 hover:opacity-100" : ""
+        }`}
     >
       {/* Event Image */}
       {imageUrl && (
-        <div className="relative w-full h-48">
+        <div className="relative w-full h-36 sm:h-48">
           <Image
             src={imageUrl}
             alt={event.name}
             fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover"
             priority
           />
@@ -193,11 +193,10 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
           {/* Price Tag */}
           <div className="flex flex-col items-end gap-2 ml-4">
             <span
-              className={`px-4 py-1.5 font-semibold rounded-full ${
-                isPastEvent
+              className={`px-4 py-1.5 font-semibold rounded-full ${isPastEvent
                   ? "bg-gray-50 text-gray-500"
                   : "bg-green-50 text-green-700"
-              }`}
+                }`}
             >
               ₦{formatValue(event.price.toFixed(2))}
             </span>
@@ -209,7 +208,7 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
           </div>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-2 sm:mt-4 space-y-1">
           <div className="flex items-center text-gray-600">
             <MapPin className="w-4 h-4 mr-2" />
             <span>{event.location}</span>

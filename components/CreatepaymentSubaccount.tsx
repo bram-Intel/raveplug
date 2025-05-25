@@ -4,6 +4,7 @@ import BankSelector from "@/components/BankSelector";
 import { useState } from "react";
 import { createPaystackCustomer } from "@/app/actions/createPaystackCustomer";
 import { banks } from "@/public/data/banks";
+import { useToast } from "@/hooks/use-toast";
 
 interface SubaccountFormData {
   business_name: string;
@@ -28,6 +29,8 @@ export default function CreatePaymentSubaccount() {
     account_number: "",
   });
   const [selectedBank, setSelectedBank] = useState<Bank | null>(null);
+
+  const { toast } = useToast();
 
   const handleBankSelect = (bank: Bank | null) => {
     setSelectedBank(bank);
@@ -60,8 +63,12 @@ export default function CreatePaymentSubaccount() {
 
       if (res.error) {
         setIsSuccess(false);
-        alert("error creating payout account");
-        throw new Error("Failed to create subaccount");
+        toast({
+          variant: "destructive",
+          title: "error creating payout account",
+          duration: 3000,
+        });
+        return;
       } else {
         setIsSuccess(true);
         console.log(res.account);
@@ -70,11 +77,20 @@ export default function CreatePaymentSubaccount() {
           bank_code: "",
           account_number: "",
         });
-        alert("payout account created");
+        toast({
+          variant: "default",
+          title: "payout account created",
+          duration: 3000,
+        });
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (e) {
       setIsSuccess(false);
+      toast({
+        variant: "destructive",
+        title: "error creating account",
+        duration: 3000,
+      });
       console.log(e);
     } finally {
       setLoading(false);

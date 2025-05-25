@@ -35,7 +35,11 @@ export default function JoinQueue({
     try {
       const result = await joinWaitingList({ eventId, userId });
       if (result.success) {
-        console.log("Successfully joined waiting list");
+        toast({
+          variant: "default",
+          title: "Successfully joined waiting list",
+          duration: 3000,
+        });
       }
     } catch (error) {
       if (

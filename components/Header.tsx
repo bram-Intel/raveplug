@@ -10,13 +10,24 @@ function Header() {
       <div className="flex flex-col lg:flex-row items-center gap-4 p-4">
         <div className="flex items-center justify-between w-full lg:w-auto">
           <Link href="/" className="font-bold text-xl">
-            <div className="md:hidden">Rave Plug</div>
+            <div
+              className="max-w-3xl mx-auto animate-scale-in"
+              style={{ animationDelay: "0.3s" }}
+            >
+              <div className="relative group">
+                <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
+                <div className="relative bg-white p-2 rounded-xl shadow-2xl">
+                  <span className="text-red-600">Rave</span>{" "}
+                  <span className="text-purple-600">Plug</span>
+                </div>
+              </div>
+            </div>
             <Image
               src={logo}
               alt="logo"
               width={100}
               height={100}
-              className="w-24 lg:w-28 bg-blue-700 rounded-lg hidden md:block"
+              className="w-24 lg:w-28 bg-blue-700 rounded-lg hidden "
             />
           </Link>
 

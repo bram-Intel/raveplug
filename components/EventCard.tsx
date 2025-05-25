@@ -153,8 +153,9 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
   return (
     <div
       onClick={() => router.push(`/event/${eventId}`)}
-      className={`bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 cursor-pointer overflow-hidden relative ${isPastEvent ? "opacity-75 hover:opacity-100" : ""
-        }`}
+      className={`bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 cursor-pointer overflow-hidden relative ${
+        isPastEvent ? "opacity-75 hover:opacity-100" : ""
+      }`}
     >
       {/* Event Image */}
       {imageUrl && (
@@ -181,7 +182,7 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
                   Your Event
                 </span>
               )}
-              <h2 className="text-2xl font-bold text-gray-900">{event.name}</h2>
+              <h2 className="text-lg font-bold text-gray-900">{event.name}</h2>
             </div>
             {isPastEvent && (
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 mt-2">
@@ -193,10 +194,11 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
           {/* Price Tag */}
           <div className="flex flex-col items-end gap-2 ml-4">
             <span
-              className={`px-4 py-1.5 font-semibold rounded-full ${isPastEvent
+              className={`px-4 py-1.5 font-semibold rounded-full ${
+                isPastEvent
                   ? "bg-gray-50 text-gray-500"
                   : "bg-green-50 text-green-700"
-                }`}
+              }`}
             >
               ₦{formatValue(event.price.toFixed(2))}
             </span>
@@ -210,12 +212,12 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
 
         <div className="mt-2 sm:mt-4 space-y-1">
           <div className="flex items-center text-gray-600">
-            <MapPin className="w-4 h-4 mr-2" />
+            <MapPin className="w-4 h-4 mr-2 text-purple-600" />
             <span>{event.location}</span>
           </div>
 
           <div className="flex items-center text-gray-600">
-            <CalendarDays className="w-4 h-4 mr-2" />
+            <CalendarDays className="w-4 h-4 mr-2  text-blue-600" />
             <span>
               {new Date(event.eventDate).toLocaleDateString()}{" "}
               {isPastEvent && "(Ended)"}
@@ -223,7 +225,7 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
           </div>
 
           <div className="flex items-center text-gray-600">
-            <Ticket className="w-4 h-4 mr-2" />
+            <Ticket className="w-4 h-4 mr-2 text-pink-600" />
             <span>
               {availability.totalTickets - availability.purchasedCount} /{" "}
               {availability.totalTickets} available

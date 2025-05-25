@@ -30,7 +30,9 @@ export default function EventList() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="md:text-3xl font-bold text-gray-900">Upcoming Events</h1>
+          <h1 className="md:text-3xl font-bold text-gray-900 text-xl bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+            Upcoming Events
+          </h1>
           <p className="mt-2 text-sm md:text-xl text-gray-600">
             Discover & book tickets for amazing events
           </p>

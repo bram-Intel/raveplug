@@ -1,7 +1,5 @@
 "use client";
-import { Calendar, Search, Ticket, User } from "lucide-react";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
+import { Calendar, Ticket, User } from "lucide-react";
 import SearchBar from "./SearchBar";
 
 export default function HeroSection() {

@@ -103,10 +103,6 @@ function Header() {
                   ))}
                 </nav>
                 <div className="flex justify-between items-center">
-                  <div className="flex items-center space-x-1">
-                    <MapPin className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm text-gray-700">New York</span>
-                  </div>
                   <div className="">
                     <SignedOut>
                       <SignInButton />

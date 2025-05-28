@@ -21,11 +21,11 @@ export default function CTASection() {
             </SignedOut>
             <SignedIn>
               <Link
-                href="/saved"
+                href="/events"
                 className=" inline-flex bg-secondary items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 hover:bg-secondary/90 py-3 px-8 rounded-lg text-base font-medium"
               >
                 <Bookmark className="h-4 w-4 mr-1" />
-                Saved Events
+                View Events
               </Link>
             </SignedIn>
           </div>

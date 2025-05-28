@@ -74,7 +74,7 @@ export default function OtherServices() {
               variants={itemVariants}
             >
               <Link
-                href={`/service/${service.id}`}
+                href={`/services`}
                 className="bg-secondary flex flex-col justify-center items-center hover:bg-secondary/85 h-full rounded-xl p-6 text-center transition-colors"
               >
                 <Image

@@ -18,14 +18,14 @@ export default function MyTicketsPage() {
   const otherTickets = tickets.filter((t) => t.status !== "valid");
 
   const upcomingTickets = validTickets.filter(
-    (t) => t.event && t.event.eventDate > Date.now()
+    (t) => t.event && t.event.eventDate > Date.now(),
   );
   const pastTickets = validTickets.filter(
-    (t) => t.event && t.event.eventDate <= Date.now()
+    (t) => t.event && t.event.eventDate <= Date.now(),
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen pt-40 md:pt-24 pb-16 bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>

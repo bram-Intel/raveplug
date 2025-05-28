@@ -36,7 +36,7 @@ export default function TicketPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 pt-40 md:pt-24 pb-16 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8 space-y-8">
           {/* Navigation and Actions */}
@@ -73,11 +73,10 @@ export default function TicketPage() {
             </p>
             <div className="mt-4 flex items-center gap-4">
               <span
-                className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  ticket.event.is_cancelled
+                className={`px-3 py-1 rounded-full text-sm font-medium ${ticket.event.is_cancelled
                     ? "bg-red-50 text-red-700"
                     : "bg-green-50 text-green-700"
-                }`}
+                  }`}
               >
                 {ticket.event.is_cancelled ? "Cancelled" : "Valid Ticket"}
               </span>
@@ -99,23 +98,20 @@ export default function TicketPage() {
 
         {/* Additional Information */}
         <div
-          className={`mt-8 rounded-lg p-4 ${
-            ticket.event.is_cancelled
+          className={`mt-8 rounded-lg p-4 ${ticket.event.is_cancelled
               ? "bg-red-50 border-red-100 border"
               : "bg-blue-50 border-blue-100 border"
-          }`}
+            }`}
         >
           <h3
-            className={`text-sm font-medium ${
-              ticket.event.is_cancelled ? "text-red-900" : "text-blue-900"
-            }`}
+            className={`text-sm font-medium ${ticket.event.is_cancelled ? "text-red-900" : "text-blue-900"
+              }`}
           >
             Need Help?
           </h3>
           <p
-            className={`mt-1 text-sm ${
-              ticket.event.is_cancelled ? "text-red-700" : "text-blue-700"
-            }`}
+            className={`mt-1 text-sm ${ticket.event.is_cancelled ? "text-red-700" : "text-blue-700"
+              }`}
           >
             {ticket.event.is_cancelled
               ? "For questions about refunds or cancellations, please contact our support team at team@papareact-tickr.com"

@@ -30,7 +30,7 @@ export default function SearchPage() {
     .sort((a, b) => b.eventDate - a.eventDate);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
+    <div className="min-h-screen bg-gray-50 pt-40 md:pt-24 pb-16 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Search Results Header */}
         <div className="flex items-center gap-3 mb-8">
@@ -64,7 +64,7 @@ export default function SearchPage() {
             <h2 className="text-xl font-semibold text-gray-900 mb-6">
               Upcoming Events
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
               {upcomingEvents.map((event) => (
                 <EventCard key={event._id} eventId={event._id} />
               ))}

@@ -1,11 +1,19 @@
-import EventList from "@/components/EventList";
+import CTASection from "@/components/CTASection";
+import { EventCarousel } from "@/components/EventCarousel";
+import FeaturedEvents from "@/components/FeaturedEvents";
 import HeroSection from "@/components/Hero";
+import OtherServices from "@/components/OtherServices";
+import PopularEvents from "@/components/PopularEvents";
 
 export default function Home() {
   return (
     <div className="">
       <HeroSection />
-      <EventList />
+      <FeaturedEvents />
+      <EventCarousel />
+      <PopularEvents />
+      <OtherServices />
+      <CTASection />
     </div>
   );
 }

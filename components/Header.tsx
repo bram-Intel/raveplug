@@ -1,100 +1,130 @@
+"use client";
+
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import SearchBar from "./SearchBar";
-import Image from "next/image";
-import logo from "@/images/logo.png";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { MapPin, Menu, Ticket } from "lucide-react";
+import { useEffect, useState } from "react";
+
+const links = [
+  { name: "All Events", href: "/events" },
+  { name: "My Tickets", href: "/tickets" },
+  { name: "Sell", href: "/seller" },
+];
 
 function Header() {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <div className="border-b">
-      <div className="flex flex-col lg:flex-row items-center gap-4 p-4">
-        <div className="flex items-center justify-between w-full lg:w-auto">
-          <Link href="/" className="font-bold text-xl">
-            <div
-              className="max-w-3xl mx-auto animate-scale-in"
-              style={{ animationDelay: "0.3s" }}
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 p-4 transition-all duration-300 ${isScrolled
+          ? "bg-white shadow-md py-3"
+          : "bg-transparent text-gray-900 py-5"
+        }`}
+    >
+      <div className="container-custom">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center">
+            <Ticket className="h-8 w-8 text-black" />
+            <span
+              className={`ml-2 text-xl font-bold text-gray-900 ${isScrolled ? "" : "text-primary-600"}`}
             >
-              <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
-                <div className="relative bg-white p-2 rounded-xl shadow-2xl">
-                  <span className="text-red-600">Rave</span>{" "}
-                  <span className="text-purple-600">Plug</span>
+              RavePlug
+            </span>
+          </Link>
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center space-x-8">
+            {links.map((link, idx) => (
+              <Link
+                key={idx}
+                href={link.href}
+                className="text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors "
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+          {/* Desktop Actions */}
+          <div className="hidden lg:flex items-center space-x-10">
+            <div className="relative">
+              <SearchBar />
+            </div>
+            <div className="flex items-center space-x-1">
+              <MapPin className="h-4 w-4 text-gray-500" />
+              <span className="text-sm text-gray-700">New York</span>
+            </div>
+
+            <div className="btn btn-primary">
+              <SignedOut>
+                <SignInButton />
+              </SignedOut>
+              <SignedIn>
+                <UserButton />
+              </SignedIn>
+            </div>
+          </div>
+          {/* Mobile Menu */}
+          <Sheet>
+            <SheetTrigger
+              className={`lg:hidden mt-4 bg-white p-4 ${isScrolled ? "" : "bg-white/0 text-black"}`}
+            >
+              <Menu className="w-6 h-6 " />
+            </SheetTrigger>
+            <SheetContent className="space-y-6" side="left">
+              <SheetHeader>
+                <SheetTitle>You only live once!</SheetTitle>
+              </SheetHeader>
+              <div className="space-y-6">
+                <nav className="flex flex-col space-y-3">
+                  {links.map((link, idx) => (
+                    <Link
+                      key={idx}
+                      href={link.href}
+                      className="text-base font-medium text-gray-700 hover:text-primary-600 transition-colors "
+                    >
+                      {link.name}
+                    </Link>
+                  ))}
+                </nav>
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center space-x-1">
+                    <MapPin className="h-4 w-4 text-gray-500" />
+                    <span className="text-sm text-gray-700">New York</span>
+                  </div>
+                  <div className="">
+                    <SignedOut>
+                      <SignInButton />
+                    </SignedOut>
+                    <SignedIn>
+                      <UserButton />
+                    </SignedIn>
+                  </div>
                 </div>
               </div>
-            </div>
-            <Image
-              src={logo}
-              alt="logo"
-              width={100}
-              height={100}
-              className="w-24 lg:w-28 bg-blue-700 rounded-lg hidden "
-            />
-          </Link>
-
-          <div className="lg:hidden">
-            <SignedIn>
-              <UserButton />
-            </SignedIn>
-            <SignedOut>
-              <SignInButton mode="modal">
-                <button className="bg-gray-100 text-gray-800 px-3 py-1.5 text-sm rounded-lg hover:bg-gray-200 transition border border-gray-300">
-                  Sign In
-                </button>
-              </SignInButton>
-            </SignedOut>
-          </div>
+            </SheetContent>
+          </Sheet>
         </div>
-
-        {/* Search Bar - Full width on mobile */}
-        <div className="w-full lg:max-w-2xl">
+        <div className="lg:hidden">
           <SearchBar />
         </div>
-
-        <div className="hidden lg:block ml-auto">
-          <SignedIn>
-            <div className="flex items-center gap-3">
-              <Link href="/seller">
-                <button className="bg-blue-600 text-white px-3 py-1.5 text-sm rounded-lg hover:bg-blue-700 transition">
-                  Sell Tickets
-                </button>
-              </Link>
-
-              <Link href="/tickets">
-                <button className="bg-gray-100 text-gray-800 px-3 py-1.5 text-sm rounded-lg hover:bg-gray-200 transition border border-gray-300">
-                  My Tickets
-                </button>
-              </Link>
-              <UserButton />
-            </div>
-          </SignedIn>
-
-          <SignedOut>
-            <SignInButton mode="modal">
-              <button className="bg-gray-100 text-gray-800 px-3 py-1.5 text-sm rounded-lg hover:bg-gray-200 transition border border-gray-300">
-                Sign In
-              </button>
-            </SignInButton>
-          </SignedOut>
-        </div>
-
-        {/* Mobile Action Buttons */}
-        <div className="lg:hidden w-full flex justify-center gap-3">
-          <SignedIn>
-            <Link href="/seller" className="flex-1">
-              <button className="w-full bg-blue-600 text-white px-3 py-1.5 text-sm rounded-lg hover:bg-blue-700 transition">
-                Sell Tickets
-              </button>
-            </Link>
-
-            <Link href="/tickets" className="flex-1">
-              <button className="w-full bg-gray-100 text-gray-800 px-3 py-1.5 text-sm rounded-lg hover:bg-gray-200 transition border border-gray-300">
-                My Tickets
-              </button>
-            </Link>
-          </SignedIn>
-        </div>
       </div>
-    </div>
+    </header>
   );
 }
 

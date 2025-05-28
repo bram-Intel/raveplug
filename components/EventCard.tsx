@@ -1,253 +1,93 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
 import { useQuery } from "convex/react";
 import { Id } from "@/convex/_generated/dataModel";
-import {
-  CalendarDays,
-  MapPin,
-  Ticket,
-  Check,
-  CircleArrowRight,
-  LoaderCircle,
-  XCircle,
-  PencilIcon,
-  StarIcon,
-} from "lucide-react";
-import { useUser } from "@clerk/nextjs";
-import PurchaseTicket from "./PurchaseTicket";
-import { useRouter } from "next/navigation";
+import { Calendar, MapPin, Clock } from "lucide-react";
 import { useStorageUrl } from "@/lib/utils";
 import Image from "next/image";
 import { formatValue } from "@/lib/helper";
+import Link from "next/link";
+import { format } from "date-fns";
 
-export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
-  const { user } = useUser();
-  const router = useRouter();
+export default function EventCard({
+  eventId,
+  featured = true,
+}: {
+  eventId: Id<"events">;
+  featured?: boolean;
+}) {
   const event = useQuery(api.events.getById, { eventId });
   const availability = useQuery(api.events.getEventAvailability, { eventId });
-  const userTicket = useQuery(api.tickets.getUserTicketForEvent, {
-    eventId,
-    userId: user?.id ?? "",
-  });
-  const queuePosition = useQuery(api.waitingList.getQueuePosition, {
-    eventId,
-    userId: user?.id ?? "",
-  });
   const imageUrl = useStorageUrl(event?.imageStorageId);
+  let formattedDate;
+  if (event?.eventDate) {
+    formattedDate = format(new Date(event?.eventDate), "EEE, MMM d, yyyy");
+  }
 
   if (!event || !availability) {
     return null;
   }
 
-  const isPastEvent = event.eventDate < Date.now();
-
-  const isEventOwner = user?.id === event?.userId;
-
-  const renderQueuePosition = () => {
-    if (!queuePosition || queuePosition.status !== "waiting") return null;
-
-    if (availability.purchasedCount >= availability.totalTickets) {
-      return (
-        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
-          <div className="flex items-center">
-            <Ticket className="w-5 h-5 text-gray-400 mr-2" />
-            <span className="text-gray-600">Event is sold out</span>
-          </div>
-        </div>
-      );
-    }
-
-    if (queuePosition.position === 2) {
-      return (
-        <div className="flex flex-col lg:flex-row items-center justify-between p-3 bg-amber-50 rounded-lg border border-amber-100">
-          <div className="flex items-center">
-            <CircleArrowRight className="w-5 h-5 text-amber-500 mr-2" />
-            <span className="text-amber-700 font-medium">
-              You&apos;re next in line! (Queue position:{" "}
-              {queuePosition.position})
-            </span>
-          </div>
-          <div className="flex items-center">
-            <LoaderCircle className="w-4 h-4 mr-1 animate-spin text-amber-500" />
-            <span className="text-amber-600 text-sm">Waiting for ticket</span>
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-100">
-        <div className="flex items-center">
-          <LoaderCircle className="w-4 h-4 mr-2 animate-spin text-blue-500" />
-          <span className="text-blue-700">Queue position</span>
-        </div>
-        <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
-          #{queuePosition.position}
-        </span>
-      </div>
-    );
-  };
-
-  const renderTicketStatus = () => {
-    if (!user) return null;
-
-    if (isEventOwner) {
-      return (
-        <div className="mt-4">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              router.push(`/seller/events/${eventId}/edit`);
-            }}
-            className="w-full bg-gray-100 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-200 transition-colors duration-200 shadow-sm flex items-center justify-center gap-2"
-          >
-            <PencilIcon className="w-5 h-5" />
-            Edit Event
-          </button>
-        </div>
-      );
-    }
-
-    if (userTicket) {
-      return (
-        <div className="mt-4 flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-100">
-          <div className="flex items-center">
-            <Check className="w-5 h-5 text-green-600 mr-2" />
-            <span className="text-green-700 text-sm font-medium">
-              You have a ticket!
-            </span>
-          </div>
-          <button
-            onClick={() => router.push(`/tickets/${userTicket._id}`)}
-            className="text-sm bg-green-600 hover:bg-green-700 text-white px-2 py-1.5 rounded-full font-medium shadow-sm transition-colors duration-200 flex items-center gap-1"
-          >
-            View your ticket
-          </button>
-        </div>
-      );
-    }
-
-    if (queuePosition) {
-      return (
-        <div className="mt-4">
-          {queuePosition.status === "offered" && (
-            <PurchaseTicket eventId={eventId} />
-          )}
-          {renderQueuePosition()}
-          {queuePosition.status === "expired" && (
-            <div className="p-3 bg-red-50 rounded-lg border border-red-100">
-              <span className="text-red-700 font-medium flex items-center">
-                <XCircle className="w-5 h-5 mr-2" />
-                Offer expired
-              </span>
-            </div>
-          )}
-        </div>
-      );
-    }
-
-    return null;
-  };
-
   return (
-    <div
-      onClick={() => router.push(`/event/${eventId}`)}
-      className={`bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 cursor-pointer overflow-hidden relative ${
-        isPastEvent ? "opacity-75 hover:opacity-100" : ""
-      }`}
+    <motion.div
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.2 }}
+      className={`bg-white rounded-xl shadow-soft overflow-hidden transition-shadow hover:shadow-medium group ${featured ? "col-span-2 md:col-span-2" : "col-span-1"}`}
     >
-      {/* Event Image */}
-      {imageUrl && (
-        <div className="relative w-full h-36 sm:h-48">
-          <Image
-            src={imageUrl}
-            alt={event.name}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-        </div>
-      )}
-
-      <div className={`p-6 ${imageUrl ? "relative" : ""}`}>
-        <div className="flex justify-between items-start">
-          <div>
-            <div className="flex flex-col items-start gap-2">
-              {isEventOwner && (
-                <span className="inline-flex items-center gap-1 bg-blue-600/90 text-white px-2 py-1 rounded-full text-xs font-medium">
-                  <StarIcon className="w-3 h-3" />
-                  Your Event
-                </span>
-              )}
-              <h2 className="text-lg font-bold text-gray-900">{event.name}</h2>
+      <Link href={`/events/${event._id}`} className="block h-full">
+        <div className="relative">
+          <div className="relative overflow-hidden aspect-[16/9]">
+            {imageUrl && (
+              <Image
+                src={imageUrl}
+                alt={event.name}
+                fill
+                priority
+                className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/70"></div>
+          </div>
+          {featured && (
+            <div className="absolute top-3 left-3">
+              <span className="badge badge-primary bg-primary rounded-xl text-white px-3 py-1">
+                Featured
+              </span>
             </div>
-            {isPastEvent && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 mt-2">
-                Past Event
-              </span>
-            )}
-          </div>
-
-          {/* Price Tag */}
-          <div className="flex flex-col items-end gap-2 ml-4">
-            <span
-              className={`px-4 py-1.5 font-semibold rounded-full ${
-                isPastEvent
-                  ? "bg-gray-50 text-gray-500"
-                  : "bg-green-50 text-green-700"
-              }`}
-            >
-              ₦{formatValue(event.price.toFixed(2))}
-            </span>
-            {availability.purchasedCount >= availability.totalTickets && (
-              <span className="px-4 py-1.5 bg-red-50 text-red-700 font-semibold rounded-full text-sm">
-                Sold Out
-              </span>
-            )}
-          </div>
+          )}
         </div>
-
-        <div className="mt-2 sm:mt-4 space-y-1">
-          <div className="flex items-center text-gray-600">
-            <MapPin className="w-4 h-4 mr-2 text-purple-600" />
+        <div className="p-4">
+          <h3 className="text-lg font-semibold line-clamp-2 mb-2 group-hover:text-primary transition-colors">
+            {event.name}
+          </h3>
+          <div className="flex items-center text-sm text-gray-600 mb-2">
+            <Calendar className="h-4 w-4 mr-1" />
+            <span>{formattedDate}</span>
+          </div>
+          <div className="flex items-center text-sm text-gray-600 mb-2">
+            <Clock className="h-4 w-4 mr-1" />
+            <span>Times</span>
+          </div>
+          <div className="flex items-center text-sm text-gray-600 mb-4">
+            <MapPin className="h-4 w-4 mr-1" />
             <span>{event.location}</span>
           </div>
-
-          <div className="flex items-center text-gray-600">
-            <CalendarDays className="w-4 h-4 mr-2  text-blue-600" />
-            <span>
-              {new Date(event.eventDate).toLocaleDateString()}{" "}
-              {isPastEvent && "(Ended)"}
-            </span>
-          </div>
-
-          <div className="flex items-center text-gray-600">
-            <Ticket className="w-4 h-4 mr-2 text-pink-600" />
-            <span>
-              {availability.totalTickets - availability.purchasedCount} /{" "}
-              {availability.totalTickets} available
-              {!isPastEvent && availability.activeOffers > 0 && (
-                <span className="text-amber-600 text-sm ml-2">
-                  ({availability.activeOffers}{" "}
-                  {availability.activeOffers === 1 ? "person" : "people"} trying
-                  to buy)
+          <div className="flex justify-between items-center">
+            <div>
+              <div className="">
+                <span className="px-4 rounded-lg bg-green-200/90 text-black backdrop-blur-sm">
+                  ₦{formatValue(event.price)}
                 </span>
-              )}
+              </div>
+            </div>
+            <span className="text-blue-600 text-sm font-medium group-hover:underline">
+              Get Tickets
             </span>
           </div>
         </div>
-
-        <p className="mt-4 text-gray-600 text-sm line-clamp-2">
-          {event.description}
-        </p>
-
-        <div onClick={(e) => e.stopPropagation()}>
-          {!isPastEvent && renderTicketStatus()}
-        </div>
-      </div>
-    </div>
+      </Link>
+    </motion.div>
   );
 }

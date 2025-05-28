@@ -33,7 +33,7 @@ const formSchema = z.object({
     .date()
     .min(
       new Date(new Date().setHours(0, 0, 0, 0)),
-      "Event date must be in the future"
+      "Event date must be in the future",
     ),
   price: z.number().min(0, "Price must be 0 or greater"),
   totalTickets: z.number().min(1, "Must have at least 1 ticket"),
@@ -125,7 +125,7 @@ export default function EventForm({ mode, initialData }: EventFormProps) {
             });
           }
 
-          router.push(`/event/${eventId}`);
+          router.push(`/events/${eventId}`);
         } else {
           // Ensure initialData exists before proceeding with update
           if (!initialData) {
@@ -155,7 +155,7 @@ export default function EventForm({ mode, initialData }: EventFormProps) {
             description: "Your event has been successfully updated.",
           });
 
-          router.push(`/event/${initialData._id}`);
+          router.push(`/events/${initialData._id}`);
         }
       } catch (error) {
         console.error("Failed to handle event:", error);
@@ -255,7 +255,7 @@ export default function EventForm({ mode, initialData }: EventFormProps) {
                     {...field}
                     onChange={(e) => {
                       field.onChange(
-                        e.target.value ? new Date(e.target.value) : null
+                        e.target.value ? new Date(e.target.value) : null,
                       );
                     }}
                     value={

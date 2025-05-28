@@ -9,7 +9,7 @@ export default async function SellerEventsPage() {
   if (!userId) redirect("/");
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen pt-40 md:pt-24 pb-16 bg-gray-50">
       <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">

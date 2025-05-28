@@ -21,7 +21,7 @@ export default defineSchema({
       v.literal("valid"),
       v.literal("used"),
       v.literal("refunded"),
-      v.literal("cancelled")
+      v.literal("cancelled"),
     ),
     paymentIntentId: v.optional(v.string()),
     amount: v.optional(v.number()),
@@ -38,7 +38,7 @@ export default defineSchema({
       v.literal("waiting"),
       v.literal("offered"),
       v.literal("purchased"),
-      v.literal("expired")
+      v.literal("expired"),
     ),
     offerExpiresAt: v.optional(v.number()),
   })
@@ -54,4 +54,11 @@ export default defineSchema({
   })
     .index("by_user_id", ["userId"])
     .index("by_email", ["email"]),
+
+  saved: defineTable({
+    userId: v.string(),
+    eventId: v.id("events"),
+  })
+    .index("by_user_event", ["userId", "eventId"])
+    .index("by_user", ["userId"]),
 });

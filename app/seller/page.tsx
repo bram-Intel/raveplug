@@ -7,7 +7,7 @@ export default async function SellerPage() {
   if (!userId) redirect("/");
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen pt-40 md:pt-24 pb-16 bg-gray-50">
       <SellerDashboard />
     </div>
   );

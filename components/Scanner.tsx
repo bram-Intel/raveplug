@@ -23,10 +23,10 @@ export function Scanner() {
         }}
         //this is facing mode : "environment " it will open backcamera of the smartphone and if not found will
         // open the front camera
-        constraints={{ facingMode: "environment" }}
+        constraints={{ facingMode: "environment", width: 250, height:250 }}
       />
-      <div>{data}</div>
-      <div>{datas}</div>
+      <div className="pl-10">{data}</div>
+      <div className="pl-10">{datas}</div>
     </div>
   );
 }

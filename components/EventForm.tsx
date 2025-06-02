@@ -168,7 +168,7 @@ export function EventForm({ mode, event }: EventFormProps) {
             });
           }
 
-          router.push(`/events/${eventId}`);
+          router.push(`/seller`);
         } else {
           if (!event) {
             throw new Error("Initial event data is required for updates");

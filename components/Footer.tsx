@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 
 export function SiteFooter() {
   return (
-    <footer className="w-full border-t bg-background px-6">
+    <footer className="w-full mt-28 border-t bg-background px-6">
       <Shell>
         <section className="flex flex-col gap-10 lg:flex-row lg:gap-20">
           <section>

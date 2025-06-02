@@ -16,9 +16,11 @@ export default function CTASection() {
             your favorite artists or teams are coming to town.
           </p>
           <div>
+            <div className="btn btn-primary">
             <SignedOut>
               <SignInButton />
             </SignedOut>
+            </div>
             <SignedIn>
               <Link
                 href="/events"

@@ -1,122 +1,165 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { z } from "zod";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useUser } from "@clerk/nextjs";
-import { useMutation } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import Image from "next/image";
+import { useMutation } from "convex/react";
+import { toast } from "sonner";
+import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { Loader2 } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
 import { useStorageUrl } from "@/lib/utils";
-
-const formSchema = z.object({
-  name: z.string().min(1, "Event name is required"),
-  description: z.string().min(1, "Description is required"),
-  location: z.string().min(1, "Location is required"),
-  eventDate: z
-    .date()
-    .min(
-      new Date(new Date().setHours(0, 0, 0, 0)),
-      "Event date must be in the future",
-    ),
-  price: z.number().min(0, "Price must be 0 or greater"),
-  totalTickets: z.number().min(1, "Must have at least 1 ticket"),
-});
-
-type FormData = z.infer<typeof formSchema>;
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 
 interface InitialEventData {
   _id: Id<"events">;
   name: string;
   description: string;
-  location: string;
   eventDate: number;
-  price: number;
-  totalTickets: number;
   imageStorageId?: Id<"_storage">;
+  category: string;
+  time: string;
+  active?: boolean;
+  venue: {
+    name: string;
+    location: string;
+    address: string;
+    city: string;
+    state: string;
+    zipCode: string;
+  };
 }
 
 interface EventFormProps {
+  event?: InitialEventData;
   mode: "create" | "edit";
-  initialData?: InitialEventData;
 }
 
-export default function EventForm({ mode, initialData }: EventFormProps) {
+const categories = [
+  "Music",
+  "Theater",
+  "Sports",
+  "Comedy",
+  "Art",
+  "Conference",
+  "Workshop",
+  "Festival",
+  "Dance",
+  "Film",
+  "Food",
+  "Other",
+];
+
+export function EventForm({ mode, event }: EventFormProps) {
   const { user } = useUser();
+  const router = useRouter();
   const createEvent = useMutation(api.events.create);
   const updateEvent = useMutation(api.events.updateEvent);
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const { toast } = useToast();
-  const currentImageUrl = useStorageUrl(initialData?.imageStorageId);
 
   // Image upload
+  const currentImageUrl = useStorageUrl(event?.imageStorageId);
   const imageInput = useRef<HTMLInputElement>(null);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const generateUploadUrl = useMutation(api.storage.generateUploadUrl);
   const updateEventImage = useMutation(api.storage.updateEventImage);
   const deleteImage = useMutation(api.storage.deleteImage);
-
   const [removedCurrentImage, setRemovedCurrentImage] = useState(false);
 
-  const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: initialData?.name ?? "",
-      description: initialData?.description ?? "",
-      location: initialData?.location ?? "",
-      eventDate: initialData ? new Date(initialData.eventDate) : new Date(),
-      price: initialData?.price ?? 0,
-      totalTickets: initialData?.totalTickets ?? 1,
-    },
+  const [formData, setFormData] = useState({
+    title: event?.name || "",
+    category: event?.category || "",
+    date: event?.eventDate || "",
+    time: event?.time || "",
+    venueName: event?.venue.name || "",
+    venueLocation: event?.venue.location || "",
+    venueAddress: event?.venue.address || "",
+    venueCity: event?.venue.city || "",
+    venueState: event?.venue.state || "",
+    venueZipCode: event?.venue.zipCode || "",
+    image: event?.imageStorageId || "",
+    description: event?.description || "",
   });
 
-  async function onSubmit(values: FormData) {
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.title.trim()) newErrors.title = "Event title is required";
+    if (!formData.category) newErrors.category = "Category is required";
+    if (!formData.date) newErrors.date = "Date is required";
+    if (!formData.time) newErrors.time = "Time is required";
+    if (!formData.venueName.trim())
+      newErrors.venueName = "Venue name is required";
+    if (!formData.venueCity.trim()) newErrors.venueCity = "City is required";
+    if (!formData.venueState.trim()) newErrors.venueState = "State is required";
+    if (!formData.description.trim())
+      newErrors.description = "Description is required";
+
+    // Validate date is not in the past
+    const eventDate = new Date(formData.date);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (eventDate < today) {
+      newErrors.date = "Event date cannot be in the past";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!user?.id) return;
+
+    if (!validateForm()) {
+      toast.error("Please fix the errors in the form");
+      return;
+    }
+
+    const transformedEventDate = new Date(formData.date).getTime();
+
+    const payload = {
+      name: formData.title,
+      description: formData.description,
+      eventDate: transformedEventDate,
+      userId: user.id,
+      category: formData.category,
+      time: formData.time,
+      active: false,
+      venue: {
+        name: formData.venueName,
+        location: formData.venueLocation,
+        address: formData.venueAddress,
+        city: formData.venueCity,
+        state: formData.venueState,
+        zipCode: formData.venueZipCode,
+      },
+    };
 
     startTransition(async () => {
       try {
         let imageStorageId = null;
 
-        // Handle image changes
+        // Upload new image if selected
         if (selectedImage) {
-          // Upload new image
           imageStorageId = await handleImageUpload(selectedImage);
         }
 
-        // Handle image deletion/update in edit mode
-        if (mode === "edit" && initialData?.imageStorageId) {
-          if (removedCurrentImage || selectedImage) {
-            // Delete old image from storage
-            await deleteImage({
-              storageId: initialData.imageStorageId,
-            });
-          }
+        // Delete old image if replaced or removed in edit mode
+        if (
+          mode === "edit" &&
+          event?.imageStorageId &&
+          (removedCurrentImage || selectedImage)
+        ) {
+          await deleteImage({ storageId: event.imageStorageId });
         }
 
         if (mode === "create") {
-          const eventId = await createEvent({
-            ...values,
-            userId: user.id,
-            eventDate: values.eventDate.getTime(),
-          });
+          const eventId = await createEvent(payload);
 
           if (imageStorageId) {
             await updateEventImage({
@@ -127,46 +170,40 @@ export default function EventForm({ mode, initialData }: EventFormProps) {
 
           router.push(`/events/${eventId}`);
         } else {
-          // Ensure initialData exists before proceeding with update
-          if (!initialData) {
+          if (!event) {
             throw new Error("Initial event data is required for updates");
           }
 
-          // Update event details
+          if (event.active) {
+            await updateEvent({
+              eventId: event._id,
+              ...payload,
+              active: event.active,
+            });
+          }
           await updateEvent({
-            eventId: initialData._id,
-            ...values,
-            eventDate: values.eventDate.getTime(),
+            eventId: event._id,
+            ...payload,
           });
 
-          // Update image - this will now handle both adding new image and removing existing image
           if (imageStorageId || removedCurrentImage) {
             await updateEventImage({
-              eventId: initialData._id,
-              // If we have a new image, use its ID, otherwise if we're removing the image, pass null
+              eventId: event._id,
               storageId: imageStorageId
                 ? (imageStorageId as Id<"_storage">)
                 : null,
             });
           }
 
-          toast({
-            title: "Event updated",
-            description: "Your event has been successfully updated.",
-          });
-
-          router.push(`/events/${initialData._id}`);
+          toast.success("Your event has been successfully updated.");
+          router.push(`/events/${event._id}`);
         }
       } catch (error) {
-        console.error("Failed to handle event:", error);
-        toast({
-          variant: "destructive",
-          title: "Uh oh! Something went wrong.",
-          description: "There was a problem with your request.",
-        });
+        toast.error("There was a problem with your request.");
+        console.error(error);
       }
     });
-  }
+  };
 
   async function handleImageUpload(file: File): Promise<string | null> {
     try {
@@ -196,124 +233,208 @@ export default function EventForm({ mode, initialData }: EventFormProps) {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleInputChange = (field: string, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+  };
+
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {/* Form fields */}
+    <div className="bg-white rounded-lg shadow-sm border p-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Basic Information */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Event Title *
+            </label>
+            <input
+              type="text"
+              value={formData.title}
+              onChange={(e) => handleInputChange("title", e.target.value)}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.title ? "border-red-500" : "border-gray-300"
+                }`}
+              placeholder="Enter event title"
+            />
+            {errors.title && (
+              <p className="text-red-500 text-sm mt-1">{errors.title}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Category *
+            </label>
+            <select
+              value={formData.category}
+              onChange={(e) => handleInputChange("category", e.target.value)}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.category ? "border-red-500" : "border-gray-300"
+                }`}
+            >
+              <option value="">Select a category</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+            {errors.category && (
+              <p className="text-red-500 text-sm mt-1">{errors.category}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Date and Time */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Date *
+            </label>
+            <input
+              type="date"
+              value={formData.date}
+              onChange={(e) => handleInputChange("date", e.target.value)}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.date ? "border-red-500" : "border-gray-300"
+                }`}
+            />
+            {errors.date && (
+              <p className="text-red-500 text-sm mt-1">{errors.date}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Time *
+            </label>
+            <input
+              type="time"
+              value={formData.time}
+              onChange={(e) => handleInputChange("time", e.target.value)}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.time ? "border-red-500" : "border-gray-300"
+                }`}
+            />
+            {errors.time && (
+              <p className="text-red-500 text-sm mt-1">{errors.time}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Venue Information */}
         <div className="space-y-4">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Event Name</FormLabel>
-                <FormControl>
-                  <Input {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <h3 className="text-lg font-semibold text-gray-900">
+            Venue Information
+          </h3>
 
-          <FormField
-            control={form.control}
-            name="description"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Description</FormLabel>
-                <FormControl>
-                  <Textarea {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Venue Name *
+              </label>
+              <input
+                type="text"
+                value={formData.venueName}
+                onChange={(e) => handleInputChange("venueName", e.target.value)}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.venueName ? "border-red-500" : "border-gray-300"
+                  }`}
+                placeholder="Enter venue name"
+              />
+              {errors.venueName && (
+                <p className="text-red-500 text-sm mt-1">{errors.venueName}</p>
+              )}
+            </div>
 
-          <FormField
-            control={form.control}
-            name="location"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Location</FormLabel>
-                <FormControl>
-                  <Input {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Location/Area
+              </label>
+              <input
+                type="text"
+                value={formData.venueLocation}
+                onChange={(e) =>
+                  handleInputChange("venueLocation", e.target.value)
+                }
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                placeholder="e.g., Wuse 2, Maitama"
+              />
+            </div>
+          </div>
 
-          <FormField
-            control={form.control}
-            name="eventDate"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Event Date</FormLabel>
-                <FormControl>
-                  <Input
-                    type="date"
-                    {...field}
-                    onChange={(e) => {
-                      field.onChange(
-                        e.target.value ? new Date(e.target.value) : null,
-                      );
-                    }}
-                    value={
-                      field.value
-                        ? new Date(field.value).toISOString().split("T")[0]
-                        : ""
-                    }
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Address
+            </label>
+            <input
+              type="text"
+              value={formData.venueAddress}
+              onChange={(e) =>
+                handleInputChange("venueAddress", e.target.value)
+              }
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Enter street address"
+            />
+          </div>
 
-          <FormField
-            control={form.control}
-            name="price"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Price per Ticket</FormLabel>
-                <FormControl>
-                  <div className="relative">
-                    <span className="absolute left-2 top-1/2 -translate-y-1/2">
-                      ₦
-                    </span>
-                    <Input
-                      type="number"
-                      {...field}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                      className="pl-6"
-                    />
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                City *
+              </label>
+              <input
+                type="text"
+                value={formData.venueCity}
+                onChange={(e) => handleInputChange("venueCity", e.target.value)}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.venueCity ? "border-red-500" : "border-gray-300"
+                  }`}
+                placeholder="Enter city"
+              />
+              {errors.venueCity && (
+                <p className="text-red-500 text-sm mt-1">{errors.venueCity}</p>
+              )}
+            </div>
 
-          <FormField
-            control={form.control}
-            name="totalTickets"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Total Tickets Available</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    {...field}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                State *
+              </label>
+              <input
+                type="text"
+                value={formData.venueState}
+                onChange={(e) =>
+                  handleInputChange("venueState", e.target.value)
+                }
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.venueState ? "border-red-500" : "border-gray-300"
+                  }`}
+                placeholder="e.g., ABUJA, LAGOS"
+              />
+              {errors.venueState && (
+                <p className="text-red-500 text-sm mt-1">{errors.venueState}</p>
+              )}
+            </div>
 
-          {/* Image Upload */}
-          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                ZIP Code
+              </label>
+              <input
+                type="text"
+                value={formData.venueZipCode}
+                onChange={(e) =>
+                  handleInputChange("venueZipCode", e.target.value)
+                }
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                placeholder="Enter ZIP code"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Event Details */}
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold text-gray-900">Event Details</h3>
+
+          <div>
             <label className="block text-sm font-medium text-gray-700">
               Event Image
             </label>
@@ -356,26 +477,56 @@ export default function EventForm({ mode, initialData }: EventFormProps) {
                 />
               )}
             </div>
+            {errors.image && (
+              <p className="text-red-500 text-sm mt-1">{errors.image}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Description *
+            </label>
+            <textarea
+              value={formData.description}
+              onChange={(e) => handleInputChange("description", e.target.value)}
+              rows={4}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.description ? "border-red-500" : "border-gray-300"
+                }`}
+              placeholder="Describe your event..."
+            />
+            {errors.description && (
+              <p className="text-red-500 text-sm mt-1">{errors.description}</p>
+            )}
           </div>
         </div>
 
-        <Button
-          type="submit"
-          disabled={isPending}
-          className="w-full bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
-        >
-          {isPending ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              {mode === "create" ? "Creating Event..." : "Updating Event..."}
-            </>
-          ) : mode === "create" ? (
-            "Create Event"
-          ) : (
-            "Update Event"
-          )}
-        </Button>
+        {/* Form Actions */}
+        <div className="flex gap-4 pt-6 border-t">
+          <Button
+            type="button"
+            onClick={() => router.push("/seller")}
+            className="px-6 py-3 border bg-muted border-muted text-muted-foreground rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            disabled={isPending}
+            className="w-full bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {mode === "create" ? "Creating Event..." : "Updating Event..."}
+              </>
+            ) : mode === "create" ? (
+              "Create Event"
+            ) : (
+              "Update Event"
+            )}
+          </Button>
+        </div>
       </form>
-    </Form>
+    </div>
   );
 }

@@ -9,7 +9,7 @@ import { internal } from "./_generated/api";
  * Used for batch processing expired offers by event.
  */
 function groupByEvent(
-  offers: Array<{ eventId: Id<"events">; _id: Id<"waitingList"> }>
+  offers: Array<{ eventId: Id<"events">; _id: Id<"waitingList"> }>,
 ) {
   return offers.reduce(
     (acc, offer) => {
@@ -20,7 +20,7 @@ function groupByEvent(
       acc[eventId].push(offer);
       return acc;
     },
-    {} as Record<Id<"events">, typeof offers>
+    {} as Record<Id<"events">, typeof offers>,
   );
 }
 
@@ -38,7 +38,7 @@ export const getQueuePosition = query({
     const entry = await ctx.db
       .query("waitingList")
       .withIndex("by_user_event", (q) =>
-        q.eq("userId", userId).eq("eventId", eventId)
+        q.eq("userId", userId).eq("eventId", eventId),
       )
       .filter((q) => q.neq(q.field("status"), WAITING_LIST_STATUS.EXPIRED))
       .first();
@@ -54,9 +54,9 @@ export const getQueuePosition = query({
           q.lt(q.field("_creationTime"), entry._creationTime),
           q.or(
             q.eq(q.field("status"), WAITING_LIST_STATUS.WAITING),
-            q.eq(q.field("status"), WAITING_LIST_STATUS.OFFERED)
-          )
-        )
+            q.eq(q.field("status"), WAITING_LIST_STATUS.OFFERED),
+          ),
+        ),
       )
       .collect()
       .then((entries) => entries.length);
@@ -89,7 +89,7 @@ export const processQueue = mutation({
         if (!event) throw new Error("Event not found");
 
         const purchasedCount = await ctx.db
-          .query("tickets")
+          .query("purchases")
           .withIndex("by_event", (q) => q.eq("eventId", eventId))
           .collect()
           .then(
@@ -97,24 +97,24 @@ export const processQueue = mutation({
               tickets.filter(
                 (t) =>
                   t.status === TICKET_STATUS.VALID ||
-                  t.status === TICKET_STATUS.USED
-              ).length
+                  t.status === TICKET_STATUS.USED,
+              ).length,
           );
 
         const now = Date.now();
         const activeOffers = await ctx.db
           .query("waitingList")
           .withIndex("by_event_status", (q) =>
-            q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED)
+            q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED),
           )
           .collect()
           .then(
             (entries) =>
-              entries.filter((e) => (e.offerExpiresAt ?? 0) > now).length
+              entries.filter((e) => (e.offerExpiresAt ?? 0) > now).length,
           );
 
         return {
-          availableSpots: event.totalTickets - (purchasedCount + activeOffers),
+          availableSpots: purchasedCount + activeOffers,
         };
       });
 
@@ -124,7 +124,7 @@ export const processQueue = mutation({
     const waitingUsers = await ctx.db
       .query("waitingList")
       .withIndex("by_event_status", (q) =>
-        q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.WAITING)
+        q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.WAITING),
       )
       .order("asc")
       .take(availableSpots);
@@ -145,7 +145,7 @@ export const processQueue = mutation({
         {
           waitingListId: user._id,
           eventId,
-        }
+        },
       );
     }
   },
@@ -191,8 +191,8 @@ export const cleanupExpiredOffers = internalMutation({
       .filter((q) =>
         q.and(
           q.eq(q.field("status"), WAITING_LIST_STATUS.OFFERED),
-          q.lt(q.field("offerExpiresAt"), now)
-        )
+          q.lt(q.field("offerExpiresAt"), now),
+        ),
       )
       .collect();
 
@@ -205,8 +205,8 @@ export const cleanupExpiredOffers = internalMutation({
         offers.map((offer) =>
           ctx.db.patch(offer._id, {
             status: WAITING_LIST_STATUS.EXPIRED,
-          })
-        )
+          }),
+        ),
       );
 
       await processQueue(ctx, { eventId: eventId as Id<"events"> });

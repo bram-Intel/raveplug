@@ -28,7 +28,7 @@ async function TicketSuccess() {
           </p>
         </div>
 
-        <Ticket ticketId={latestTicket._id} />
+        <Ticket purchaseId={latestTicket._id} />
       </div>
     </div>
   );

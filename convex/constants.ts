@@ -14,7 +14,7 @@ export const WAITING_LIST_STATUS: Record<string, Doc<"waitingList">["status"]> =
     EXPIRED: "expired",
   } as const;
 
-export const TICKET_STATUS: Record<string, Doc<"tickets">["status"]> = {
+export const TICKET_STATUS: Record<string, Doc<"purchases">["status"]> = {
   VALID: "valid",
   USED: "used",
   REFUNDED: "refunded",

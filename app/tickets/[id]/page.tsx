@@ -1,7 +1,6 @@
 "use client";
 
 import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import { useUser } from "@clerk/nextjs";
 import { redirect, useParams } from "next/navigation";
@@ -13,25 +12,26 @@ import { useEffect } from "react";
 export default function TicketPage() {
   const params = useParams();
   const { user } = useUser();
-  const ticket = useQuery(api.tickets.getTicketWithDetails, {
-    ticketId: params.id as Id<"tickets">,
+  const userPurchase = useQuery(api.tickets.getUserPurchases, {
+    userId: user?.id ?? "",
   });
+  const ticket = userPurchase?.filter((t) => t._id === params.id);
 
   useEffect(() => {
-    if (!user) {
-      redirect("/");
-    }
+    if (user?.id) {
+      if (!ticket || ticket[0].userId !== user.id) {
+        redirect("/tickets");
+      }
 
-    if (!ticket || ticket.userId !== user.id) {
-      redirect("/tickets");
+      if (!ticket[0].event) {
+        redirect("/tickets");
+      }
+      return
     }
-
-    if (!ticket.event) {
-      redirect("/tickets");
-    }
+    redirect("/");
   }, [user, ticket]);
 
-  if (!ticket || !ticket.event) {
+  if (!ticket || !ticket[0].event) {
     return null;
   }
 
@@ -62,29 +62,30 @@ export default function TicketPage() {
 
           {/* Event Info Summary */}
           <div
-            className={`bg-white p-6 rounded-lg shadow-sm border ${ticket.event.is_cancelled ? "border-red-200" : "border-gray-100"}`}
+            className={`bg-white p-6 rounded-lg shadow-sm border ${ticket[0].event.is_cancelled ? "border-red-200" : "border-gray-100"}`}
           >
             <h1 className="text-2xl font-bold text-gray-900">
-              {ticket.event.name}
+              {ticket[0].event.name}
             </h1>
             <p className="mt-1 text-gray-600">
-              {new Date(ticket.event.eventDate).toLocaleDateString()} at{" "}
-              {ticket.event.location}
+              {new Date(ticket[0].event.eventDate).toLocaleDateString()} at{" "}
+              {ticket[0].event.venue.location}
             </p>
             <div className="mt-4 flex items-center gap-4">
               <span
-                className={`px-3 py-1 rounded-full text-sm font-medium ${ticket.event.is_cancelled
+                className={`px-3 py-1 rounded-full text-sm font-medium ${ticket[0].event.is_cancelled
                     ? "bg-red-50 text-red-700"
                     : "bg-green-50 text-green-700"
                   }`}
               >
-                {ticket.event.is_cancelled ? "Cancelled" : "Valid Ticket"}
+                {ticket[0].event.is_cancelled ? "Cancelled" : "Valid Ticket"}
               </span>
               <span className="text-sm text-gray-500">
-                Purchased on {new Date(ticket.purchasedAt).toLocaleDateString()}
+                Purchased on{" "}
+                {new Date(ticket[0].purchasedAt).toLocaleDateString()}
               </span>
             </div>
-            {ticket.event.is_cancelled && (
+            {ticket[0].event.is_cancelled && (
               <p className="mt-4 text-sm text-red-600">
                 This event has been cancelled. A refund will be processed if it
                 hasn&apos;t been already.
@@ -94,26 +95,26 @@ export default function TicketPage() {
         </div>
 
         {/* Ticket Component */}
-        <Ticket ticketId={ticket._id} />
+        <Ticket purchaseId={ticket[0]._id} />
 
         {/* Additional Information */}
         <div
-          className={`mt-8 rounded-lg p-4 ${ticket.event.is_cancelled
+          className={`mt-8 rounded-lg p-4 ${ticket[0].event.is_cancelled
               ? "bg-red-50 border-red-100 border"
               : "bg-blue-50 border-blue-100 border"
             }`}
         >
           <h3
-            className={`text-sm font-medium ${ticket.event.is_cancelled ? "text-red-900" : "text-blue-900"
+            className={`text-sm font-medium ${ticket[0].event.is_cancelled ? "text-red-900" : "text-blue-900"
               }`}
           >
             Need Help?
           </h3>
           <p
-            className={`mt-1 text-sm ${ticket.event.is_cancelled ? "text-red-700" : "text-blue-700"
+            className={`mt-1 text-sm ${ticket[0].event.is_cancelled ? "text-red-700" : "text-blue-700"
               }`}
           >
-            {ticket.event.is_cancelled
+            {ticket[0].event.is_cancelled
               ? "For questions about refunds or cancellations, please contact our support team at team@papareact-tickr.com"
               : "If you have any issues with your ticket, please contact our support team at team@papareact-tickr.com"}
           </p>

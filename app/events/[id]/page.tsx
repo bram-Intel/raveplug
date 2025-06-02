@@ -9,28 +9,27 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronUp,
-  Ticket,
-  CircleArrowRight,
-  LoaderCircle,
   PencilIcon,
   Check,
-  XCircle,
+  Clock,
+  OctagonXIcon,
 } from "lucide-react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
-import { Id } from "@/convex/_generated/dataModel";
+import { Doc, Id } from "@/convex/_generated/dataModel";
 import { api } from "@/convex/_generated/api";
 import { useStorageUrl } from "@/lib/utils";
 import Spinner from "@/components/Spinner";
 import Link from "next/link";
 import Image from "next/image";
 import { SignInButton, useUser } from "@clerk/nextjs";
-import JoinQueue from "@/components/JoinQueue";
 import { Button } from "@/components/ui/button";
-import PurchaseTicket from "@/components/PurchaseTicket";
 import { formatValue } from "@/lib/helper";
+import { toast } from "sonner";
+import { getConvexClient } from "@/lib/convex";
+import Paystack from "@paystack/inline-js";
 
 export default function EventDetailPage() {
   const [showAll, setShowAll] = useState(false);
@@ -38,21 +37,24 @@ export default function EventDetailPage() {
   const params = useParams();
   const { user } = useUser();
   const router = useRouter();
-  const userTicket = useQuery(api.tickets.getUserTicketForEvent, {
+  const [selectedTicket, setSelectedTicket] = useState<Doc<"tickets"> | null>(
+    null,
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const userTicket = useQuery(api.purchases.getUserTicketForEvent, {
     eventId: params.id as Id<"events">,
     userId: user?.id ?? "",
   });
   const event = useQuery(api.events.getById, {
     eventId: params.id as Id<"events">,
   });
+  const tickets = useQuery(api.tickets.getEventTickets, {
+    eventId: event?._id as Id<"events">,
+  });
   const availability = useQuery(api.events.getEventAvailability, {
     eventId: params.id as Id<"events">,
   });
   const imageUrl = useStorageUrl(event?.imageStorageId);
-  const queuePosition = useQuery(api.waitingList.getQueuePosition, {
-    eventId: params.id as Id<"events">,
-    userId: user?.id ?? "",
-  });
 
   if (!event || !availability) {
     return (
@@ -87,50 +89,80 @@ export default function EventDetailPage() {
   const isPastEvent = event.eventDate < Date.now();
 
   const isEventOwner = user?.id === event?.userId;
+  const eventID = event._id;
 
-  const renderQueuePosition = () => {
-    if (!queuePosition || queuePosition.status !== "waiting") return null;
+  const pubKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY!;
 
-    if (availability.purchasedCount >= availability.totalTickets) {
-      return (
-        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
-          <div className="flex items-center">
-            <Ticket className="w-5 h-5 text-gray-400 mr-2" />
-            <span className="text-gray-600">Event is sold out</span>
-          </div>
-        </div>
-      );
+  const handlePurchase = async (
+    price: number | undefined,
+    ticketId: Id<"tickets">,
+  ) => {
+    if (!user) return;
+    if (!selectedTicket) {
+      toast.error("Please select a ticket type");
+      return;
     }
 
-    if (queuePosition.position === 2) {
-      return (
-        <div className="flex flex-col lg:flex-row items-center justify-between p-3 bg-amber-50 rounded-lg border border-amber-100">
-          <div className="flex items-center">
-            <CircleArrowRight className="w-5 h-5 text-amber-500 mr-2" />
-            <span className="text-amber-700 font-medium">
-              You&apos;re next in line! (Queue position:{" "}
-              {queuePosition.position})
-            </span>
-          </div>
-          <div className="flex items-center">
-            <LoaderCircle className="w-4 h-4 mr-1 animate-spin text-amber-500" />
-            <span className="text-amber-600 text-sm">Waiting for ticket</span>
-          </div>
-        </div>
-      );
-    }
+    const convex = getConvexClient();
 
-    return (
-      <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-100">
-        <div className="flex items-center">
-          <LoaderCircle className="w-4 h-4 mr-2 animate-spin text-blue-500" />
-          <span className="text-blue-700">Queue position</span>
-        </div>
-        <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
-          #{queuePosition.position}
-        </span>
-      </div>
-    );
+    const event = await convex.query(api.events.getById, { eventId: eventID });
+    if (!event) throw new Error("Event not found");
+
+    if (price) {
+      const email = await convex.query(api.users.getUserEmail, {
+        userId: user.id,
+      });
+
+      const subAccountCode = await convex.query(
+        api.users.getUsersPaystackAccountCode,
+        {
+          userId: event.userId, // Assuming this is the organizer or seller
+        },
+      );
+
+      try {
+        setIsLoading(true);
+        const popup = new Paystack();
+        popup.newTransaction({
+          key: pubKey ?? "",
+          email: email ?? "",
+          amount: price * 100,
+          subaccountCode: subAccountCode ?? "",
+          onSuccess: async (transaction) => {
+            try {
+              const result = await convex.mutation(api.events.purchaseTicket, {
+                eventId: eventID,
+                userId: user.id,
+                ticketId: ticketId,
+                paymentInfo: {
+                  paymentIntentId: transaction.reference as string,
+                  amount: price ?? 0,
+                },
+              });
+              console.log("Ticket purchase successful: ", result);
+              toast.success("Ticket purchase successful");
+            } catch (error) {
+              console.error("Error processing ticket purchase:", error);
+              toast.error("Error processing ticket purchase:");
+            }
+          },
+          onCancel: () => {
+            toast.error("Transaction cancelled.");
+          },
+          onError: (error) => {
+            console.log("error", error);
+            toast.error("Error during transaction");
+          },
+        });
+      } catch (error) {
+        console.error("Error creating checkout session:", error);
+        toast.error("Error creating transaction");
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      toast.error("Price is invalid");
+    }
   };
 
   const renderTicketStatus = () => {
@@ -168,25 +200,6 @@ export default function EventDetailPage() {
           >
             View your ticket
           </button>
-        </div>
-      );
-    }
-
-    if (queuePosition) {
-      return (
-        <div className="mt-4">
-          {queuePosition.status === "offered" && (
-            <PurchaseTicket eventId={event._id} />
-          )}
-          {renderQueuePosition()}
-          {queuePosition.status === "expired" && (
-            <div className="p-3 bg-red-50 rounded-lg border border-red-100">
-              <span className="text-red-700 font-medium flex items-center">
-                <XCircle className="w-5 h-5 mr-2" />
-                Offer expired
-              </span>
-            </div>
-          )}
         </div>
       );
     }
@@ -236,10 +249,17 @@ export default function EventDetailPage() {
                   </div>
                 </div>
                 <div className="flex items-center">
+                  <Clock className="h-5 w-5 text-primary-600 mr-2" />
+                  <div>
+                    <p className="text-sm text-gray-500">Time</p>
+                    <p className="font-medium">{event.time}</p>
+                  </div>
+                </div>
+                <div className="flex items-center">
                   <MapPin className="h-5 w-5 text-primary-600 mr-2" />
                   <div>
                     <p className="text-sm text-gray-500">Venue</p>
-                    <p className="font-medium">{event.location}</p>
+                    <p className="font-medium">{event.venue.name}</p>
                   </div>
                 </div>
               </div>
@@ -275,13 +295,14 @@ export default function EventDetailPage() {
                 </h2>
                 <div className="flex flex-col md:flex-row md:items-center justify-between">
                   <div>
-                    <h3 className="font-medium text-lg">{event.location}</h3>
+                    <h3 className="font-medium text-lg">{event.venue.name}</h3>
                     <p className="text-gray-600">
-                      {event.location}, {event.location}
+                      {event.venue.address}, {event.venue.city},{" "}
+                      {event.venue.state} {event.venue.zipCode}
                     </p>
                   </div>
                   <Link
-                    href={`https://maps.google.com/?q=${event.location},${event.location},${event.location}`}
+                    href={`https://maps.google.com/?q=${event.venue.address},${event.venue.city},${event.venue.state}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-3 md:mt-0 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 bg-secondary text-secondary-foreground hover:bg-secondary/85 focus:ring-gray-500;"
@@ -341,26 +362,108 @@ export default function EventDetailPage() {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="bg-white rounded-xl shadow-soft p-6 sticky top-24"
             >
-              <h2 className="text-xl font-semibold mb-6">Tickets</h2>
-              <div className="border border-gray-200 rounded-lg p-4 hover:border-primary-300 transition-colors">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-semibold text-lg">
-                    ₦{formatValue(event.price)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-600">
-                    {availability.isSoldOut ? "Sold Out" : "Available"}
-                  </span>
-                </div>
-              </div>
-              <div className="mb-6 mt-2">
+              <h2 className="text-xl font-semibold mb-3">Tickets</h2>
+              <h3 className="font-semibold mb-6">Select ticket to purchase</h3>
+
+              <div className="space-y-4">
+                {tickets?.map((ticket) => {
+                  const available =
+                    (ticket.totalQuantity || 0) - (ticket.soldQuantity || 0);
+                  const isSelected = selectedTicket?._id === ticket._id;
+
+                  return (
+                    <div
+                      key={ticket._id}
+                      className={`border rounded-lg p-6 cursor-pointer transition-all ${available === 0
+                          ? "border-gray-200 bg-gray-50 cursor-not-allowed opacity-60"
+                          : isSelected
+                            ? "border-primary bg-primary/5"
+                            : "border-gray-200 hover:border-primary/50"
+                        }`}
+                      onClick={() => available > 0 && setSelectedTicket(ticket)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2">
+                            <h3 className="text-lg font-semibold text-gray-900">
+                              {ticket.name}
+                            </h3>
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${ticket.type === "vip"
+                                  ? "bg-purple-100 text-purple-800"
+                                  : ticket.type === "premium"
+                                    ? "bg-blue-100 text-blue-800"
+                                    : "bg-green-100 text-green-800"
+                                }`}
+                            >
+                              {ticket.type}
+                            </span>
+                          </div>
+                          <div className="text-sm text-gray-600">
+                            {available > 0 ? (
+                              <span className="text-green-600">
+                                {available} tickets available
+                              </span>
+                            ) : (
+                              <span className="text-red-600">Sold out</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-2xl font-bold text-gray-900">
+                            {`₦${formatValue((ticket.price ?? 0).toFixed(2))}`}
+                          </div>
+                          <div className="text-sm text-gray-600">
+                            per ticket
+                          </div>
+                        </div>
+                      </div>
+
+                      {isSelected && available > 0 && (
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <div className="flex items-center gap-4">
+                            <div className="text-sm text-gray-600">
+                              Total:{" "}
+                              {`₦${formatValue((ticket.price ?? 0).toFixed(2))}`}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
                 {user ? (
                   <div>
-                    <JoinQueue
-                      eventId={params.id as Id<"events">}
-                      userId={user.id}
-                    />
+                    {isEventOwner ? (
+                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-muted text-muted-foreground rounded-lg">
+                        <OctagonXIcon className="w-5 h-5" />
+                        <span>You cannot buy a ticket for your own event</span>
+                      </div>
+                    ) : isPastEvent ? (
+                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-muted text-muted-foreground rounded-lg cursor-not-allowed">
+                        <Clock className="w-5 h-5" />
+                        <span>Event has ended</span>
+                      </div>
+                    ) : (
+                      selectedTicket && (
+                        <div className="pt-6 border-t">
+                          <button
+                            onClick={() =>
+                              handlePurchase(
+                                selectedTicket.price,
+                                selectedTicket._id,
+                              )
+                            }
+                            className="w-full bg-primary text-white py-4 rounded-lg font-semibold text-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {isLoading
+                              ? "Processing..."
+                              : `Purchase Ticket - ₦${formatValue((selectedTicket.price ?? 0).toFixed(2))}`}
+                          </button>
+                        </div>
+                      )
+                    )}
                     <div onClick={(e) => e.stopPropagation()}>
                       {!isPastEvent && renderTicketStatus()}
                     </div>
@@ -373,6 +476,7 @@ export default function EventDetailPage() {
                   </SignInButton>
                 )}
               </div>
+              <div className="mb-6 mt-2"></div>
               <div className="text-sm text-gray-600">
                 <div className="flex items-start mb-2">
                   <CreditCard className="h-4 w-4 mr-2 mt-0.5 text-gray-500" />

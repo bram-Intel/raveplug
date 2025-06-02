@@ -7,17 +7,10 @@ import { Id } from "@/convex/_generated/dataModel";
 import { Calendar, MapPin, Clock } from "lucide-react";
 import { useStorageUrl } from "@/lib/utils";
 import Image from "next/image";
-import { formatValue } from "@/lib/helper";
 import Link from "next/link";
 import { format } from "date-fns";
 
-export default function EventCard({
-  eventId,
-  featured = true,
-}: {
-  eventId: Id<"events">;
-  featured?: boolean;
-}) {
+export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
   const event = useQuery(api.events.getById, { eventId });
   const availability = useQuery(api.events.getEventAvailability, { eventId });
   const imageUrl = useStorageUrl(event?.imageStorageId);
@@ -34,7 +27,7 @@ export default function EventCard({
     <motion.div
       whileHover={{ y: -5 }}
       transition={{ duration: 0.2 }}
-      className={`bg-white rounded-xl shadow-soft overflow-hidden transition-shadow hover:shadow-medium group ${featured ? "col-span-2 md:col-span-2" : "col-span-1"}`}
+      className={`bg-white rounded-xl shadow-soft overflow-hidden transition-shadow hover:shadow-medium group ${event.featured ? "col-span-2 md:col-span-2" : "col-span-1"}`}
     >
       <Link href={`/events/${event._id}`} className="block h-full">
         <div className="relative">
@@ -50,7 +43,7 @@ export default function EventCard({
             )}
             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/70"></div>
           </div>
-          {featured && (
+          {event.featured && (
             <div className="absolute top-3 left-3">
               <span className="badge badge-primary bg-primary rounded-xl text-white px-3 py-1">
                 Featured
@@ -72,16 +65,11 @@ export default function EventCard({
           </div>
           <div className="flex items-center text-sm text-gray-600 mb-4">
             <MapPin className="h-4 w-4 mr-1" />
-            <span>{event.location}</span>
+            <span>
+              {event.venue.name}, {event.venue.location}
+            </span>
           </div>
           <div className="flex justify-between items-center">
-            <div>
-              <div className="">
-                <span className="px-4 rounded-lg bg-green-200/90 text-black backdrop-blur-sm">
-                  ₦{formatValue(event.price)}
-                </span>
-              </div>
-            </div>
             <span className="text-blue-600 text-sm font-medium group-hover:underline">
               Get Tickets
             </span>

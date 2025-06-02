@@ -3,14 +3,7 @@
 import { api } from "@/convex/_generated/api";
 import { useQuery } from "convex/react";
 import { useUser } from "@clerk/nextjs";
-import {
-  CalendarDays,
-  Edit,
-  Ticket,
-  Ban,
-  Banknote,
-  InfoIcon,
-} from "lucide-react";
+import { CalendarDays, Edit, Ticket, Ban, InfoIcon } from "lucide-react";
 import Link from "next/link";
 import { useStorageUrl } from "@/lib/utils";
 import Image from "next/image";
@@ -145,21 +138,6 @@ function SellerEventCard({
                       </span>
                     </>
                   )}
-                </p>
-              </div>
-
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <div className="flex items-center gap-2 text-gray-600 mb-1">
-                  <Banknote className="w-4 h-4" />
-                  <span className="text-sm font-medium">
-                    {event.is_cancelled ? "Amount Refunded" : "Revenue"}
-                  </span>
-                </div>
-                <p className="text-2xl font-semibold text-gray-900">
-                  ₦
-                  {event.is_cancelled
-                    ? event.metrics.refundedTickets * event.price
-                    : event.metrics.revenue}
                 </p>
               </div>
 

@@ -1,20 +1,27 @@
-import EventForm from "@/components/EventForm";
+import { EventForm } from "@/components/EventForm";
+import { redirect } from "next/navigation";
 
-export default function NewEventPage() {
+export default function Page() {
+  async function onSubmit() {
+    "use server";
+    redirect("/seller");
+  }
   return (
-    <div className="max-w-3xl mx-auto p-6 pt-40 md:pt-24 pb-16">
-      <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-800 px-6 py-8 text-white">
-          <h2 className="text-2xl font-bold">Create New Event</h2>
-          <p className="text-blue-100 mt-2">
-            List your event and start selling tickets
-          </p>
-        </div>
-
-        <div className="p-6">
-          <EventForm mode="create" />
-        </div>
+    <div className="mt-40 md:mt-32 p-2">
+      <div className="flex items-center gap-4 mb-8">
+        <form action={onSubmit}>
+          <button
+            type="submit"
+            className="text-primary hover:underline flex items-center gap-2"
+          >
+            ← Back to Dashboard
+          </button>
+        </form>
+        <h1 className="sm:text-3xl font-bold text-gray-900">
+          Create New Event
+        </h1>
       </div>
+      <EventForm mode="create" />
     </div>
   );
 }

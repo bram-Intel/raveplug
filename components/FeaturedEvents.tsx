@@ -19,10 +19,10 @@ export default function FeaturedEvents() {
     );
   }
 
-  const upcomingEvents = events
-    .filter((event) => event.eventDate > Date.now())
+  const featuredEvents = events
+    .filter((event) => event.featured === true)
     .sort((a, b) => a.eventDate - b.eventDate)
-    .slice(0, 3);
+  console.log(featuredEvents)
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -48,7 +48,7 @@ export default function FeaturedEvents() {
 
       <div className="flex justify-between items-center mb-8">
         <motion.h2
-          className="text-3xl font-bold"
+          className="md:text-3xl font-bold"
           initial={{ opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
@@ -73,7 +73,7 @@ export default function FeaturedEvents() {
       </div>
 
       <div className="w-full  ">
-        {upcomingEvents.length > 0 ? (
+        {featuredEvents.length > 0 ? (
           <motion.div
             className="grid grid-cols-1 w-full md:grid-cols-3 lg:grid-cols-3 gap-6"
             variants={containerVariants}
@@ -81,7 +81,7 @@ export default function FeaturedEvents() {
             whileInView="visible"
             viewport={{ once: true }}
           >
-            {upcomingEvents.map((event) => (
+            {featuredEvents.map((event) => (
               <motion.div key={event._id} variants={itemVariants}>
                 <EventCard eventId={event._id} />
               </motion.div>
@@ -92,10 +92,10 @@ export default function FeaturedEvents() {
             <div className="bg-gray-50 rounded-lg p-12 text-center mb-12">
               <Ticket className="w-12 h-12 text-gray-400 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900">
-                No upcoming events
+                No featured events
               </h3>
               <p className="text-gray-600 mt-1">
-                Check back later for new events
+                Check back later for featured events
               </p>
             </div>
           </div>

@@ -2,20 +2,20 @@
 
 import { api } from "@/convex/_generated/api";
 import { useQuery } from "convex/react";
-import { useUser } from "@clerk/nextjs";
+import {  SignInButton, useUser } from "@clerk/nextjs";
 import TicketCard from "@/components/TicketCard";
 import { Ticket } from "lucide-react";
 
 export default function MyTicketsPage() {
   const { user } = useUser();
-  const tickets = useQuery(api.events.getUserTickets, {
+  const userPurchase = useQuery(api.tickets.getUserPurchases, {
     userId: user?.id ?? "",
   });
 
-  if (!tickets) return null;
+  if (!userPurchase) return null;
 
-  const validTickets = tickets.filter((t) => t.status === "valid");
-  const otherTickets = tickets.filter((t) => t.status !== "valid");
+  const validTickets = userPurchase.filter((t) => t.status === "valid");
+  const otherTickets = userPurchase.filter((t) => t.status !== "valid");
 
   const upcomingTickets = validTickets.filter(
     (t) => t.event && t.event.eventDate > Date.now(),
@@ -38,7 +38,7 @@ export default function MyTicketsPage() {
             <div className="flex items-center gap-2 text-gray-600">
               <Ticket className="w-5 h-5" />
               <span className="font-medium">
-                {tickets.length} Total Tickets
+                {userPurchase.length} Total Tickets
               </span>
             </div>
           </div>
@@ -51,7 +51,14 @@ export default function MyTicketsPage() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {upcomingTickets.map((ticket) => (
-                <TicketCard key={ticket._id} ticketId={ticket._id} />
+                <TicketCard
+                  key={ticket._id}
+                  event={ticket.event}
+                  ticket={ticket.ticket ?? undefined}
+                  status={ticket.status}
+                  purchasedAt={ticket.purchasedAt}
+                  purchaseId={ticket._id}
+                />
               ))}
             </div>
           </div>
@@ -64,7 +71,14 @@ export default function MyTicketsPage() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {pastTickets.map((ticket) => (
-                <TicketCard key={ticket._id} ticketId={ticket._id} />
+                <TicketCard
+                  key={ticket._id}
+                  event={ticket.event}
+                  ticket={ticket.ticket ?? undefined}
+                  status={ticket.status}
+                  purchasedAt={ticket.purchasedAt}
+                  purchaseId={ticket._id}
+                />
               ))}
             </div>
           </div>
@@ -77,21 +91,45 @@ export default function MyTicketsPage() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {otherTickets.map((ticket) => (
-                <TicketCard key={ticket._id} ticketId={ticket._id} />
+                <TicketCard
+                  key={ticket._id}
+                  event={ticket.event}
+                  ticket={ticket.ticket ?? undefined}
+                  status={ticket.status}
+                  purchasedAt={ticket.purchasedAt}
+                  purchaseId={ticket._id}
+                />
               ))}
             </div>
           </div>
         )}
 
-        {tickets.length === 0 && (
+        {userPurchase.length === 0 && (
           <div className="text-center py-12">
-            <Ticket className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900">
-              No tickets yet
-            </h3>
-            <p className="text-gray-600 mt-1">
-              When you purchase tickets, they&apos;ll appear here
-            </p>
+            {!user?.id ? (
+              <div className="space-y-4">
+                <Ticket className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900">
+                  Sign in to view you tickets
+                </h3>
+                <p className="text-gray-600 mt-1">
+                  When you purchase tickets, they&apos;ll appear here
+                </p>
+                <div className="p-2 px-4 bg-primary text-primary-foreground shadow hover:bg-primary/90 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 ">
+                  <SignInButton />
+                </div>
+              </div>
+            ) : (
+              <div>
+                <Ticket className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900">
+                  No tickets yet
+                </h3>
+                <p className="text-gray-600 mt-1">
+                  When you purchase tickets, they&apos;ll appear here
+                </p>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -2,14 +2,12 @@ import { query, mutation } from "./_generated/server";
 import { ConvexError, v } from "convex/values";
 import { DURATIONS, WAITING_LIST_STATUS, TICKET_STATUS } from "./constants";
 import { components, internal } from "./_generated/api";
-import { processQueue } from "./waitingList";
 import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 
 export type Metrics = {
   soldTickets: number;
   refundedTickets: number;
   cancelledTickets: number;
-  revenue: number;
 };
 
 // Initialize rate limiter
@@ -27,6 +25,7 @@ export const get = query({
     return await ctx.db
       .query("events")
       .filter((q) => q.eq(q.field("is_cancelled"), undefined))
+      .filter((q) => q.eq(q.field("active"), true))
       .collect();
   },
 });
@@ -42,22 +41,22 @@ export const create = mutation({
   args: {
     name: v.string(),
     description: v.string(),
-    location: v.string(),
     eventDate: v.number(), // Store as timestamp
-    price: v.number(),
-    totalTickets: v.number(),
     userId: v.string(),
+    category: v.string(),
+    time: v.string(),
+    active: v.boolean(),
+    venue: v.object({
+      name: v.string(),
+      location: v.string(),
+      address: v.string(),
+      city: v.string(),
+      state: v.string(),
+      zipCode: v.string(),
+    }),
   },
   handler: async (ctx, args) => {
-    const eventId = await ctx.db.insert("events", {
-      name: args.name,
-      description: args.description,
-      location: args.location,
-      eventDate: args.eventDate,
-      price: args.price,
-      totalTickets: args.totalTickets,
-      userId: args.userId,
-    });
+    const eventId = await ctx.db.insert("events", { ...args, active: false });
     return eventId;
   },
 });
@@ -71,7 +70,7 @@ export const checkAvailability = query({
 
     // Count total purchased tickets
     const purchasedCount = await ctx.db
-      .query("tickets")
+      .query("purchases")
       .withIndex("by_event", (q) => q.eq("eventId", eventId))
       .collect()
       .then(
@@ -79,8 +78,8 @@ export const checkAvailability = query({
           tickets.filter(
             (t) =>
               t.status === TICKET_STATUS.VALID ||
-              t.status === TICKET_STATUS.USED
-          ).length
+              t.status === TICKET_STATUS.USED,
+          ).length,
       );
 
     // Count current valid offers
@@ -88,18 +87,28 @@ export const checkAvailability = query({
     const activeOffers = await ctx.db
       .query("waitingList")
       .withIndex("by_event_status", (q) =>
-        q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED)
+        q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED),
       )
       .collect()
       .then(
-        (entries) => entries.filter((e) => (e.offerExpiresAt ?? 0) > now).length
+        (entries) =>
+          entries.filter((e) => (e.offerExpiresAt ?? 0) > now).length,
       );
 
-    const availableSpots = event.totalTickets - (purchasedCount + activeOffers);
-
+    if (event.totalTickets) {
+      const availableSpots =
+        event.totalTickets - (purchasedCount + activeOffers);
+      return {
+        available: availableSpots > 0,
+        availableSpots,
+        totalTickets: event.totalTickets,
+        purchasedCount,
+        activeOffers,
+      };
+    }
     return {
-      available: availableSpots > 0,
-      availableSpots,
+      available: false,
+      availableSpots: 0,
       totalTickets: event.totalTickets,
       purchasedCount,
       activeOffers,
@@ -117,8 +126,8 @@ export const joinWaitingList = mutation({
     if (!status.ok) {
       throw new ConvexError(
         `You've joined the waiting list too many times. Please wait ${Math.ceil(
-          status.retryAfter / (60 * 1000)
-        )} minutes before trying again.`
+          status.retryAfter / (60 * 1000),
+        )} minutes before trying again.`,
       );
     }
 
@@ -127,7 +136,7 @@ export const joinWaitingList = mutation({
     const existingEntry = await ctx.db
       .query("waitingList")
       .withIndex("by_user_event", (q) =>
-        q.eq("userId", userId).eq("eventId", eventId)
+        q.eq("userId", userId).eq("eventId", eventId),
       )
       .filter((q) => q.neq(q.field("status"), WAITING_LIST_STATUS.EXPIRED))
       .first();
@@ -162,7 +171,7 @@ export const joinWaitingList = mutation({
         {
           waitingListId,
           eventId,
-        }
+        },
       );
     } else {
       // If no tickets available, add to waiting list
@@ -190,45 +199,18 @@ export const joinWaitingList = mutation({
 export const purchaseTicket = mutation({
   args: {
     eventId: v.id("events"),
+    ticketId: v.id("tickets"),
     userId: v.string(),
-    waitingListId: v.id("waitingList"),
     paymentInfo: v.object({
       paymentIntentId: v.string(),
       amount: v.number(),
     }),
   },
-  handler: async (ctx, { eventId, userId, waitingListId, paymentInfo }) => {
+  handler: async (ctx, { eventId, userId, ticketId, paymentInfo }) => {
     console.log("Starting purchaseTicket handler", {
       eventId,
       userId,
-      waitingListId,
     });
-
-    // Verify waiting list entry exists and is valid
-    const waitingListEntry = await ctx.db.get(waitingListId);
-    console.log("Waiting list entry:", waitingListEntry);
-
-    if (!waitingListEntry) {
-      console.error("Waiting list entry not found");
-      throw new Error("Waiting list entry not found");
-    }
-
-    if (waitingListEntry.status !== WAITING_LIST_STATUS.OFFERED) {
-      console.error("Invalid waiting list status", {
-        status: waitingListEntry.status,
-      });
-      throw new Error(
-        "Invalid waiting list status - ticket offer may have expired"
-      );
-    }
-
-    if (waitingListEntry.userId !== userId) {
-      console.error("User ID mismatch", {
-        waitingListUserId: waitingListEntry.userId,
-        requestUserId: userId,
-      });
-      throw new Error("Waiting list entry does not belong to this user");
-    }
 
     // Verify event exists and is active
     const event = await ctx.db.get(eventId);
@@ -247,23 +229,21 @@ export const purchaseTicket = mutation({
     try {
       console.log("Creating ticket with payment info", paymentInfo);
       // Create ticket with payment info
-      await ctx.db.insert("tickets", {
+      await ctx.db.insert("purchases", {
         eventId,
         userId,
+        ticketId,
         purchasedAt: Date.now(),
         status: TICKET_STATUS.VALID,
         paymentIntentId: paymentInfo.paymentIntentId,
         amount: paymentInfo.amount,
       });
 
-      console.log("Updating waiting list status to purchased");
-      await ctx.db.patch(waitingListId, {
-        status: WAITING_LIST_STATUS.PURCHASED,
+      const ticket = await ctx.db.get(ticketId);
+      // Update ticket sold quantity
+      await ctx.db.patch(ticketId, {
+        soldQuantity: (ticket?.soldQuantity || 0) + 1,
       });
-
-      console.log("Processing queue for next person");
-      // Process queue for next person
-      await processQueue(ctx, { eventId });
 
       console.log("Purchase ticket completed successfully");
     } catch (error) {
@@ -278,7 +258,7 @@ export const getUserTickets = query({
   args: { userId: v.string() },
   handler: async (ctx, { userId }) => {
     const tickets = await ctx.db
-      .query("tickets")
+      .query("purchases")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .collect();
 
@@ -289,7 +269,7 @@ export const getUserTickets = query({
           ...ticket,
           event,
         };
-      })
+      }),
     );
 
     return ticketsWithEvents;
@@ -312,7 +292,7 @@ export const getUserWaitingList = query({
           ...entry,
           event,
         };
-      })
+      }),
     );
 
     return entriesWithEvents;
@@ -327,7 +307,7 @@ export const getEventAvailability = query({
 
     // Count total purchased tickets
     const purchasedCount = await ctx.db
-      .query("tickets")
+      .query("purchases")
       .withIndex("by_event", (q) => q.eq("eventId", eventId))
       .collect()
       .then(
@@ -335,8 +315,8 @@ export const getEventAvailability = query({
           tickets.filter(
             (t) =>
               t.status === TICKET_STATUS.VALID ||
-              t.status === TICKET_STATUS.USED
-          ).length
+              t.status === TICKET_STATUS.USED,
+          ).length,
       );
 
     // Count current valid offers
@@ -344,21 +324,31 @@ export const getEventAvailability = query({
     const activeOffers = await ctx.db
       .query("waitingList")
       .withIndex("by_event_status", (q) =>
-        q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED)
+        q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED),
       )
       .collect()
       .then(
-        (entries) => entries.filter((e) => (e.offerExpiresAt ?? 0) > now).length
+        (entries) =>
+          entries.filter((e) => (e.offerExpiresAt ?? 0) > now).length,
       );
 
     const totalReserved = purchasedCount + activeOffers;
+    if (event.totalTickets) {
+      return {
+        isSoldOut: totalReserved >= event.totalTickets,
+        totalTickets: event.totalTickets,
+        purchasedCount,
+        activeOffers,
+        remainingTickets: Math.max(0, event.totalTickets - totalReserved),
+      };
+    }
 
     return {
-      isSoldOut: totalReserved >= event.totalTickets,
-      totalTickets: event.totalTickets,
+      isSoldOut: false,
+      totalTickets: 0,
       purchasedCount,
       activeOffers,
-      remainingTickets: Math.max(0, event.totalTickets - totalReserved),
+      remainingTickets: 0,
     };
   },
 });
@@ -376,7 +366,7 @@ export const search = query({
       return (
         event.name.toLowerCase().includes(searchTermLower) ||
         event.description.toLowerCase().includes(searchTermLower) ||
-        event.location.toLowerCase().includes(searchTermLower)
+        event.venue.location.toLowerCase().includes(searchTermLower)
       );
     });
   },
@@ -394,30 +384,29 @@ export const getSellerEvents = query({
     const eventsWithMetrics = await Promise.all(
       events.map(async (event) => {
         const tickets = await ctx.db
-          .query("tickets")
+          .query("purchases")
           .withIndex("by_event", (q) => q.eq("eventId", event._id))
           .collect();
 
         const validTickets = tickets.filter(
-          (t) => t.status === "valid" || t.status === "used"
+          (t) => t.status === "valid" || t.status === "used",
         );
         const refundedTickets = tickets.filter((t) => t.status === "refunded");
         const cancelledTickets = tickets.filter(
-          (t) => t.status === "cancelled"
+          (t) => t.status === "cancelled",
         );
 
         const metrics: Metrics = {
           soldTickets: validTickets.length,
           refundedTickets: refundedTickets.length,
           cancelledTickets: cancelledTickets.length,
-          revenue: validTickets.length * event.price,
         };
 
         return {
           ...event,
           metrics,
         };
-      })
+      }),
     );
 
     return eventsWithMetrics;
@@ -429,32 +418,25 @@ export const updateEvent = mutation({
     eventId: v.id("events"),
     name: v.string(),
     description: v.string(),
-    location: v.string(),
     eventDate: v.number(),
-    price: v.number(),
-    totalTickets: v.number(),
+    userId: v.string(),
+    category: v.string(),
+    time: v.string(),
+    active: v.boolean(),
+    venue: v.object({
+      name: v.string(),
+      location: v.string(),
+      address: v.string(),
+      city: v.string(),
+      state: v.string(),
+      zipCode: v.string(),
+    }),
   },
   handler: async (ctx, args) => {
     const { eventId, ...updates } = args;
 
-    // Get current event to check tickets sold
     const event = await ctx.db.get(eventId);
     if (!event) throw new Error("Event not found");
-
-    const soldTickets = await ctx.db
-      .query("tickets")
-      .withIndex("by_event", (q) => q.eq("eventId", eventId))
-      .filter((q) =>
-        q.or(q.eq(q.field("status"), "valid"), q.eq(q.field("status"), "used"))
-      )
-      .collect();
-
-    // Ensure new total tickets is not less than sold tickets
-    if (updates.totalTickets < soldTickets.length) {
-      throw new Error(
-        `Cannot reduce total tickets below ${soldTickets.length} (number of tickets already sold)`
-      );
-    }
 
     await ctx.db.patch(eventId, updates);
     return eventId;
@@ -469,16 +451,16 @@ export const cancelEvent = mutation({
 
     // Get all valid tickets for this event
     const tickets = await ctx.db
-      .query("tickets")
+      .query("purchases")
       .withIndex("by_event", (q) => q.eq("eventId", eventId))
       .filter((q) =>
-        q.or(q.eq(q.field("status"), "valid"), q.eq(q.field("status"), "used"))
+        q.or(q.eq(q.field("status"), "valid"), q.eq(q.field("status"), "used")),
       )
       .collect();
 
     if (tickets.length > 0) {
       throw new Error(
-        "Cannot cancel event with active tickets. Please refund all tickets first."
+        "Cannot cancel event with active tickets. Please refund all tickets first.",
       );
     }
 
@@ -500,4 +482,3 @@ export const cancelEvent = mutation({
     return { success: true };
   },
 });
-

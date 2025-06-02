@@ -10,7 +10,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { MapPin, Menu, Ticket } from "lucide-react";
+import { Menu, Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const links = [
@@ -64,10 +64,6 @@ function Header() {
           <div className="hidden lg:flex items-center space-x-10">
             <div className="relative">
               <SearchBar />
-            </div>
-            <div className="flex items-center space-x-1">
-              <MapPin className="h-4 w-4 text-gray-500" />
-              <span className="text-sm text-gray-700">New York</span>
             </div>
 
             <div className="btn btn-primary">

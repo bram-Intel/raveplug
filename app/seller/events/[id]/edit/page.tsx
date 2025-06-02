@@ -4,8 +4,8 @@ import { useParams } from "next/navigation";
 import { api } from "@/convex/_generated/api";
 import { useQuery } from "convex/react";
 import { Id } from "@/convex/_generated/dataModel";
-import EventForm from "@/components/EventForm";
 import { AlertCircle } from "lucide-react";
+import { EventForm } from "@/components/EventForm";
 
 export default function EditEventPage() {
   const params = useParams();
@@ -13,10 +13,12 @@ export default function EditEventPage() {
     eventId: params.id as Id<"events">,
   });
 
-  if (!event) return null;
+  if (!event) {
+    console.log("no");
+  }
 
   return (
-    <div className="max-w-3xl pt-40 md:pt-24 pb-16 mx-auto p-6">
+    <div className="max-w-6xl pt-40 md:pt-24 pb-16 mx-auto p-6">
       <div className="bg-white rounded-lg shadow-lg overflow-hidden">
         <div className="bg-gradient-to-r from-blue-600 to-blue-800 px-6 py-8 text-white">
           <h2 className="text-2xl font-bold">Edit Event</h2>
@@ -35,8 +37,7 @@ export default function EditEventPage() {
               </p>
             </div>
           </div>
-
-          <EventForm mode="edit" initialData={event} />
+          {event ? <EventForm mode="edit" event={event} /> : <div></div>}
         </div>
       </div>
     </div>

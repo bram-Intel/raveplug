@@ -210,7 +210,9 @@ const CarouselSlide: React.FC<CarouselSlideProps> = ({ eventId, isActive }) => {
             </div>
             <div className="flex items-center">
               <MapPin className="w-4 h-4 mr-1" />
-              <span className="text-sm md:text-base">{event?.location}</span>
+              <span className="text-sm md:text-base">
+                {event?.venue.name}, {event?.venue.location}
+              </span>
             </div>
           </div>
 

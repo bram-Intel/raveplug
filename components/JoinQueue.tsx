@@ -22,7 +22,7 @@ export default function JoinQueue({
     eventId,
     userId,
   });
-  const userTicket = useQuery(api.tickets.getUserTicketForEvent, {
+  const userTicket = useQuery(api.purchases.getUserTicketForEvent, {
     eventId,
     userId,
   });

@@ -8,23 +8,23 @@ export function Scanner() {
 
   return (
     <div>
-      <QrReader
-        onResult={(result, error) => {
-          if (result) {
-            console.log(data);
-            console.log(result)
-            setData(result?.toString());
-            setDatas(result.getText())
-          }
+      <div>
+        <QrReader
+          onResult={(result, error) => {
+            if (!!result) {
+              console.log(data);
+              console.log(result);
+              setData(result?.toString());
+              setDatas(result.getText());
+            }
 
-          if (error) {
-            console.log(error);
-          }
-        }}
-        //this is facing mode : "environment " it will open backcamera of the smartphone and if not found will
-        // open the front camera
-        constraints={{ facingMode: "environment", width: 250, height:250 }}
-      />
+            if (!!error) {
+              console.log(error);
+            }
+          }}
+          constraints={{ facingMode: "environment", width: 250, height: 250 }}
+        />
+      </div>
       <div className="pl-10">{data}</div>
       <div className="pl-10">{datas}</div>
     </div>

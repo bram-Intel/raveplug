@@ -3,7 +3,7 @@
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useMutation } from "convex/react";
-import { Html5QrcodeScanner } from "html5-qrcode";
+import { Html5Qrcode } from "html5-qrcode";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 
@@ -28,7 +28,7 @@ export default function Scanner() {
   const updateTicketStatus = useMutation(api.tickets.updatePurchaseStatus);
 
   useEffect(() => {
-    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+    const html5QrCode = new Html5Qrcode("reader");
 
     const qrCodeSuccessCallback = (
       decodedText: string,
@@ -45,56 +45,51 @@ export default function Scanner() {
       console.warn(err);
     };
 
-    const html5QrCode = new Html5QrcodeScanner("reader", config, true);
+    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
 
-    html5QrCode.render(qrCodeSuccessCallback, qrCodeErrorCallback);
+    html5QrCode.start(
+      { facingMode: "environment" },
+      config,
+      qrCodeSuccessCallback,
+      qrCodeErrorCallback,
+    );
 
     // Cleanup function to stop the scanner when the component unmounts
-    return () => { };
+    return () => {
+      html5QrCode.stop();
+    };
   }, []);
 
   useEffect(() => {
     async function fetchTicketValidity() {
       if (scanResult) {
-        try {
-          const ticket: {
-            purchaseId: string;
-            ticketOwner: string;
-            ticketId: string;
-            eventId: string;
-            status: string;
-          } = JSON.parse(scanResult);
+        const ticket: {
+          purchaseId: string;
+          ticketOwner: string;
+          ticketId: string;
+          eventId: string;
+          status: string;
+        } = JSON.parse(scanResult);
 
-          if (params.id !== ticket.eventId) {
-            setValidity(false);
-            setError("Check ticket");
-          } else if (ticket.status !== "valid") {
-            setValidity(false);
-            setError("Ticket is not valid");
-          } else {
-            await updateTicketStatus({
-              userId: ticket.ticketOwner,
-              purchaseId: ticket.purchaseId as Id<"purchases">,
-              status: "used",
-            });
+        if (params.id !== ticket.eventId) {
+          setValidity(false);
+          setError("Check ticket");
+        } else if (ticket.status !== "valid") {
+          setValidity(false);
+          setError("Ticket is not valid");
+        } else {
+          await updateTicketStatus({
+            userId: ticket.ticketOwner,
+            purchaseId: ticket.purchaseId as Id<"purchases">,
+            status: "used",
+          });
 
-            setTicketData({
-              purchaseId: ticket.purchaseId,
-              ticketOwner: ticket.ticketOwner,
-              ticketId: ticket.ticketId,
-              eventId: ticket.eventId,
-              status: ticket.status,
-            });
-          }
-        } catch (err) {
-          console.error("Error fetching ticket validity:", err);
-          setError("Internal error while fetching data.");
           setTicketData({
-            purchaseId: "",
-            ticketOwner: "",
-            ticketId: "",
-            eventId: "",
-            status: "",
+            purchaseId: ticket.purchaseId,
+            ticketOwner: ticket.ticketOwner,
+            ticketId: ticket.ticketId,
+            eventId: ticket.eventId,
+            status: ticket.status,
           });
         }
       }

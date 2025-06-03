@@ -90,7 +90,7 @@ export default function Scanner() {
             setError("");
           }
         } catch (err) {
-          console.error("Error fetching ticket validity:", err);
+          console.log("Error fetching ticket validity:", err);
           setError("Internal error while fetching data.");
           setTicketData({
             purchaseId: "",
@@ -104,8 +104,7 @@ export default function Scanner() {
     }
 
     fetchTicketValidity();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.id, scanResult]);
+  }, [params.id, scanResult, updateTicketStatus]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 py-10">

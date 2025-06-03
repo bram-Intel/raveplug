@@ -17,8 +17,6 @@ export default function Scanner() {
       _result: { decodedText: string },
     ) => {
       setScanResult(decodedText);
-      html5QrCode.pause();
-      html5QrCode.resume();
     };
 
     const config = { fps: 10, qrbox: { width: 250, height: 250 } };

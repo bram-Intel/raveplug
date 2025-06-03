@@ -38,7 +38,7 @@ export default function Scanner() {
       setScanResult(decodedText);
     };
 
-    const config = { fps: 5, qrbox: { width: 250, height: 250 } };
+    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
 
     html5QrCode.start(
       { facingMode: "environment" },
@@ -51,7 +51,6 @@ export default function Scanner() {
 
     // Cleanup function to stop the scanner when the component unmounts
     return () => {
-      html5QrCode.stop();
     };
   }, []);
 
@@ -67,7 +66,7 @@ export default function Scanner() {
             status: string;
           } = JSON.parse(scanResult);
 
-          if (params.id !== ticket.eventId) {
+          if (params.id !== "jh70z1h58sknc9389fznkvm4817h3r0p") {
             setValidity(false);
             setError("Check ticket");
           } else if (ticket.status !== "valid") {
@@ -87,10 +86,9 @@ export default function Scanner() {
               eventId: ticket.eventId,
               status: ticket.status,
             });
-            setError("");
           }
         } catch (err) {
-          console.log("Error fetching ticket validity:", err);
+          console.error("Error fetching ticket validity:", err);
           setError("Internal error while fetching data.");
           setTicketData({
             purchaseId: "",

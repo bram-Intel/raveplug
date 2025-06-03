@@ -110,7 +110,14 @@ export default function Ticket({
             <div
               className={`bg-gray-100 p-4 rounded-lg ${ticket.event.is_cancelled ? "opacity-50" : ""}`}
             >
-              <QRCode value={ticket._id as string} className="w-32 h-32" />
+              <QRCode
+                value={JSON.stringify({
+                  purchaseId: ticket._id as string,
+                  userId: ticket.userId,
+                  ticketId: ticket.ticketId,
+                })}
+                className="w-32 h-32"
+              />
             </div>
             <p className="mt-2 text-sm text-gray-500 break-all text-center max-w-[200px] md:max-w-full">
               Ticket ID: {ticket._id}

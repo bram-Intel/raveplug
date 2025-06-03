@@ -5,7 +5,11 @@ import { useState, useEffect } from "react";
 
 export default function Scanner() {
   const [scanResult, setScanResult] = useState<string>("");
-  const [guestData, setGuestData] = useState<{ name: string }>({ name: "" });
+  const [ticketData, setTicketData] = useState<{
+    purchaseId: string;
+    ticketOwner: string;
+    ticketId: string;
+  }>({ purchaseId: "", ticketOwner: "", ticketId: "" });
   const [error, setError] = useState<string>("");
 
   useEffect(() => {
@@ -40,12 +44,22 @@ export default function Scanner() {
     async function fetchTicketValidity() {
       if (scanResult) {
         try {
-          setGuestData({ name: scanResult });
+          const ticket: {
+            purchaseId: string;
+            ticketOwner: string;
+            ticketId: string;
+          } = JSON.parse(scanResult);
+
+          setTicketData({
+            purchaseId: ticket.purchaseId,
+            ticketOwner: ticket.ticketOwner,
+            ticketId: ticket.ticketId,
+          });
           setError("");
         } catch (err) {
           console.error("Error fetching ticket validity:", err);
           setError("Internal error while fetching data.");
-          setGuestData({ name: "" });
+          setTicketData({ purchaseId: "", ticketOwner: "", ticketId: "" });
         }
       }
     }
@@ -70,13 +84,14 @@ export default function Scanner() {
         </div>
       )}
 
-      {guestData && (
+      {ticketData && (
         <div className="bg-white rounded-md shadow-md p-6">
           <h2 className="text-xl font-semibold mb-2 text-gray-800">
             Ticket Validity
           </h2>
           <p className="text-gray-700 mb-1">
-            <span className="font-semibold">Purchase Id:</span> {guestData.name}
+            <span className="font-semibold">Purchase Id:</span>
+            {ticketData.purchaseId}
           </p>
         </div>
       )}

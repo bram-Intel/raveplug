@@ -10,13 +10,20 @@ import { useState, useEffect } from "react";
 
 export default function Scanner() {
   const [scanResult, setScanResult] = useState<string>("");
+  const [test, setTest] = useState<string>("");
   const [ticketData, setTicketData] = useState<{
     purchaseId: string;
     ticketOwner: string;
     ticketId: string;
     eventId: string;
     status: string;
-  }>({ purchaseId: "", ticketOwner: "", ticketId: "", eventId: "", status:"" });
+  }>({
+    purchaseId: "",
+    ticketOwner: "",
+    ticketId: "",
+    eventId: "",
+    status: "",
+  });
   const [error, setError] = useState<string>("");
   const [validity, setValidity] = useState<boolean>();
   const params = useParams<{ id: string }>();
@@ -33,7 +40,7 @@ export default function Scanner() {
       setScanResult(decodedText);
     };
 
-    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+    const config = { fps: 5, qrbox: { width: 250, height: 250 } };
 
     html5QrCode.start(
       { facingMode: "environment" },
@@ -62,6 +69,8 @@ export default function Scanner() {
             status: string;
           } = JSON.parse(scanResult);
 
+  setTest(scanResult);
+
           if (params.id !== ticket.eventId || ticket.status !== "valid") {
             setValidity(false);
             return;
@@ -72,17 +81,17 @@ export default function Scanner() {
             purchaseId: ticket.purchaseId as Id<"purchases">,
             status: "used",
           });
-      
+
           setTicketData({
             purchaseId: ticket.purchaseId,
             ticketOwner: ticket.ticketOwner,
             ticketId: ticket.ticketId,
             eventId: ticket.eventId,
-            status:ticket.status
+            status: ticket.status,
           });
           setError("");
         } catch (err) {
-          await TrackErrors(err)
+          await TrackErrors(err);
           console.error("Error fetching ticket validity:", err);
           setError("Internal error while fetching data.");
           setTicketData({
@@ -103,6 +112,9 @@ export default function Scanner() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 py-10">
       <h1 className="text-3xl font-bold mb-6 text-gray-800">Ticket Scanner</h1>
+       {params.id && <div>{params.id}</div>}
+
+      {test != "" && <div>{JSON.parse(test)}</div>}
 
       <div
         id="reader"

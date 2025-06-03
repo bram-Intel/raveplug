@@ -1,27 +1,35 @@
-'use client';
+"use client";
 
-import { Html5Qrcode } from 'html5-qrcode';
-import { useState, useEffect } from 'react';
+import { Html5Qrcode } from "html5-qrcode";
+import { useState, useEffect } from "react";
 
 export default function Scanner() {
-  const [scanResult, setScanResult] = useState(null);
-  const [guestData, setGuestData] = useState<{name:string}>({name: ""});
+  const [scanResult, setScanResult] = useState<string>("");
+  const [guestData, setGuestData] = useState<{ name: string }>({ name: "" });
   const [error, setError] = useState<string>("");
 
   useEffect(() => {
-    const html5QrCode = new Html5Qrcode('reader');
+    const html5QrCode = new Html5Qrcode("reader");
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const qrCodeSuccessCallback = (decodedText:any ) => {
+    const qrCodeSuccessCallback = (
+      _decodedText: string,
+      result: { decodedText: string },
+    ) => {
       // Stop scanning once a QR code is scanned
-      html5QrCode.stop();
-      setScanResult(decodedText);
+      html5QrCode.resume();
+      setScanResult(result.decodedText);
     };
 
     const config = { fps: 10, qrbox: { width: 250, height: 250 } };
 
-    html5QrCode
-      .start({ facingMode: 'environment' }, config, qrCodeSuccessCallback, (err) => {console.log(err)} )
+    html5QrCode.start(
+      { facingMode: "environment" },
+      config,
+      qrCodeSuccessCallback,
+      (err) => {
+        console.log(err);
+      },
+    );
 
     // Cleanup function to stop the scanner when the component unmounts
     return () => {
@@ -33,12 +41,12 @@ export default function Scanner() {
     async function fetchGuestData() {
       if (scanResult) {
         try {
-          setGuestData({name:"elameen"});
+          setGuestData({ name: scanResult });
           setError("");
         } catch (err) {
-          console.error('Error fetching guest data:', err);
-          setError('Internal error while fetching data.');
-          setGuestData({name:""});
+          console.error("Error fetching guest data:", err);
+          setError("Internal error while fetching data.");
+          setGuestData({ name: "" });
         }
       }
     }
@@ -48,15 +56,14 @@ export default function Scanner() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 py-10">
-      <h1 className="text-3xl font-bold mb-6 text-gray-800">Guest Check-in</h1>
+      <h1 className="text-3xl font-bold mb-6 text-gray-800">Ticket Scanner</h1>
 
-      <div id="reader" className="relative w-64 h-64 mb-4 rounded-md shadow-md overflow-hidden">
+      <div
+        id="reader"
+        className="relative w-64 h-64 mb-4 rounded-md shadow-md overflow-hidden"
+      >
         {/* The QR code scanner will be rendered here */}
       </div>
-
-      {scanResult && !guestData && !error && (
-        <p className="text-lg text-gray-700 mb-4">Scanning registration number: {scanResult}</p>
-      )}
 
       {error && (
         <div className="bg-red-200 text-red-700 border border-red-500 rounded-md p-4 mb-4">
@@ -66,9 +73,11 @@ export default function Scanner() {
 
       {guestData && (
         <div className="bg-white rounded-md shadow-md p-6">
-          <h2 className="text-xl font-semibold mb-2 text-gray-800">Guest Information</h2>
+          <h2 className="text-xl font-semibold mb-2 text-gray-800">
+            Ticket Validity
+          </h2>
           <p className="text-gray-700 mb-1">
-            <span className="font-semibold">Name:</span> {guestData.name}
+            <span className="font-semibold">Purchase Id:</span> {guestData.name}
           </p>
         </div>
       )}

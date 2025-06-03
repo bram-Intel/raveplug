@@ -44,14 +44,11 @@ export default function Scanner() {
       { facingMode: "environment" },
       config,
       qrCodeSuccessCallback,
-      (err) => {
-        console.log(err);
-      },
+      undefined,
     );
 
     // Cleanup function to stop the scanner when the component unmounts
-    return () => {
-    };
+    return () => { };
   }, []);
 
   useEffect(() => {
@@ -66,7 +63,7 @@ export default function Scanner() {
             status: string;
           } = JSON.parse(scanResult);
 
-          if (params.id !== "jh70z1h58sknc9389fznkvm4817h3r0p") {
+          if (params.id !== ticket.eventId) {
             setValidity(false);
             setError("Check ticket");
           } else if (ticket.status !== "valid") {

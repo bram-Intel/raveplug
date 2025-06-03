@@ -3,7 +3,7 @@
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useMutation } from "convex/react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5QrcodeScanner } from "html5-qrcode";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 
@@ -28,7 +28,7 @@ export default function Scanner() {
   const updateTicketStatus = useMutation(api.tickets.updatePurchaseStatus);
 
   useEffect(() => {
-    const html5QrCode = new Html5Qrcode("reader");
+    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
 
     const qrCodeSuccessCallback = (
       decodedText: string,
@@ -38,14 +38,16 @@ export default function Scanner() {
       setScanResult(decodedText);
     };
 
-    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+    const qrCodeErrorCallback = (
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      err: any,
+    ) => {
+      console.warn(err);
+    };
 
-    html5QrCode.start(
-      { facingMode: "environment" },
-      config,
-      qrCodeSuccessCallback,
-      undefined,
-    );
+    const html5QrCode = new Html5QrcodeScanner("reader", config, true);
+
+    html5QrCode.render(qrCodeSuccessCallback, qrCodeErrorCallback);
 
     // Cleanup function to stop the scanner when the component unmounts
     return () => { };

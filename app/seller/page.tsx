@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { EllipsisVertical } from "lucide-react";
+import { CircleAlert, EllipsisVertical, } from "lucide-react";
 import Link from "next/link";
 
 export default function DashBoardPage() {
@@ -80,6 +80,12 @@ export default function DashBoardPage() {
         </div>
       ) : (
         <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
+          <div className="px-6 py-4 bg-muted">
+            <p className="text-muted-foreground flex gap-1">
+              <CircleAlert />
+              Add tickets to enable events
+            </p>
+          </div>
           <div className="px-6 py-4 border-b bg-gray-50">
             <h2 className="text-lg font-semibold text-gray-900">Your Events</h2>
           </div>
@@ -166,7 +172,14 @@ export default function DashBoardPage() {
                               Edit Event
                             </Link>
                           </DropdownMenuItem>
-                          <DropdownMenuItem>Delete Event</DropdownMenuItem>
+                          <DropdownMenuItem>
+                            <Link href={`/scan/${event._id}`}>
+                              Scan Tickets
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem disabled={true}>
+                            Delete Event
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </td>

@@ -115,6 +115,8 @@ export default function Ticket({
                   purchaseId: ticket._id as string,
                   userId: ticket.userId,
                   ticketId: ticket.ticketId,
+                  eventId: ticket.eventId,
+                  status: ticket.status,
                 })}
                 className="w-32 h-32"
               />

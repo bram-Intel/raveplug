@@ -1,6 +1,5 @@
 "use client";
 
-import TrackErrors from "@/app/actions/trackErrors";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useMutation } from "convex/react";
@@ -10,7 +9,6 @@ import { useState, useEffect } from "react";
 
 export default function Scanner() {
   const [scanResult, setScanResult] = useState<string>("");
-  const [test, setTest] = useState<string>("");
   const [ticketData, setTicketData] = useState<{
     purchaseId: string;
     ticketOwner: string;
@@ -69,29 +67,29 @@ export default function Scanner() {
             status: string;
           } = JSON.parse(scanResult);
 
-  setTest(scanResult);
-
-          if (params.id !== ticket.eventId || ticket.status !== "valid") {
+          if (params.id !== ticket.eventId) {
             setValidity(false);
-            return;
+            setError("Check ticket");
+          } else if (ticket.status !== "valid") {
+            setValidity(false);
+            setError("Ticket is not valid");
+          } else {
+            await updateTicketStatus({
+              userId: ticket.ticketOwner,
+              purchaseId: ticket.purchaseId as Id<"purchases">,
+              status: "used",
+            });
+
+            setTicketData({
+              purchaseId: ticket.purchaseId,
+              ticketOwner: ticket.ticketOwner,
+              ticketId: ticket.ticketId,
+              eventId: ticket.eventId,
+              status: ticket.status,
+            });
+            setError("");
           }
-
-          await updateTicketStatus({
-            userId: ticket.ticketOwner,
-            purchaseId: ticket.purchaseId as Id<"purchases">,
-            status: "used",
-          });
-
-          setTicketData({
-            purchaseId: ticket.purchaseId,
-            ticketOwner: ticket.ticketOwner,
-            ticketId: ticket.ticketId,
-            eventId: ticket.eventId,
-            status: ticket.status,
-          });
-          setError("");
         } catch (err) {
-          await TrackErrors(err);
           console.error("Error fetching ticket validity:", err);
           setError("Internal error while fetching data.");
           setTicketData({
@@ -112,10 +110,6 @@ export default function Scanner() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 py-10">
       <h1 className="text-3xl font-bold mb-6 text-gray-800">Ticket Scanner</h1>
-       {params.id && <div>{params.id}</div>}
-
-      {test != "" && <div>{JSON.parse(test)}</div>}
-
       <div
         id="reader"
         className="relative w-64 h-64 mb-4 rounded-md shadow-md overflow-hidden"

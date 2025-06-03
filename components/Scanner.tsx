@@ -18,6 +18,7 @@ export default function Scanner() {
     ) => {
       setScanResult(decodedText);
       html5QrCode.pause();
+      html5QrCode.resume();
     };
 
     const config = { fps: 10, qrbox: { width: 250, height: 250 } };
@@ -33,7 +34,7 @@ export default function Scanner() {
 
     // Cleanup function to stop the scanner when the component unmounts
     return () => {
-      html5QrCode.resume();
+      html5QrCode.stop();
     };
   }, []);
 

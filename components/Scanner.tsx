@@ -1,5 +1,6 @@
 "use client";
 
+import TrackErrors from "@/app/actions/trackErrors";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useMutation } from "convex/react";
@@ -81,6 +82,7 @@ export default function Scanner() {
           });
           setError("");
         } catch (err) {
+          await TrackErrors(err)
           console.error("Error fetching ticket validity:", err);
           setError("Internal error while fetching data.");
           setTicketData({

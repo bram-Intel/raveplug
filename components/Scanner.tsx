@@ -12,12 +12,12 @@ export default function Scanner() {
     const html5QrCode = new Html5Qrcode("reader");
 
     const qrCodeSuccessCallback = (
-      _decodedText: string,
-      result: { decodedText: string },
+      decodedText: string,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      _result: { decodedText: string },
     ) => {
-      // Stop scanning once a QR code is scanned
-      html5QrCode.resume();
-      setScanResult(result.decodedText);
+      setScanResult(decodedText);
+      html5QrCode.pause();
     };
 
     const config = { fps: 10, qrbox: { width: 250, height: 250 } };
@@ -33,25 +33,25 @@ export default function Scanner() {
 
     // Cleanup function to stop the scanner when the component unmounts
     return () => {
-      html5QrCode.stop();
+      html5QrCode.resume();
     };
   }, []);
 
   useEffect(() => {
-    async function fetchGuestData() {
+    async function fetchTicketValidity() {
       if (scanResult) {
         try {
           setGuestData({ name: scanResult });
           setError("");
         } catch (err) {
-          console.error("Error fetching guest data:", err);
+          console.error("Error fetching ticket validity:", err);
           setError("Internal error while fetching data.");
           setGuestData({ name: "" });
         }
       }
     }
 
-    fetchGuestData();
+    fetchTicketValidity();
   }, [scanResult]);
 
   return (

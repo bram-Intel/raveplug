@@ -68,7 +68,7 @@ export default function ScannerPage() {
         status: string;
       } = JSON.parse(data);
 
-      const payload = { ticketData: data, currentEventId: params.id };
+      const payload = { ticketData: ticket, currentEventId: params.id };
 
       const res = await fetch("/api/scanner", {
         method: "PUT",

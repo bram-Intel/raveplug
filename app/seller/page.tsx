@@ -173,7 +173,7 @@ export default function DashBoardPage() {
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem>
-                            <Link href={`/scan/${event._id}`}>
+                            <Link href={`/scanner/${event._id}`}>
                               Scan Tickets
                             </Link>
                           </DropdownMenuItem>

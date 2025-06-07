@@ -23,8 +23,8 @@ export default function Scanner() {
     eventId: "",
     status: "",
   });
-  const [error, _setError] = useState<string>("");
-  const [validity, _setValidity] = useState<boolean>();
+  const [error, setError] = useState<boolean>(false);
+  const [success, setSuccess] = useState<boolean>(false);
   //const params = useParams<{ id: string }>();
   const updateTicketStatus = useMutation(api.tickets.updatePurchaseStatus);
 
@@ -64,6 +64,9 @@ export default function Scanner() {
   useEffect(() => {
     async function fetchTicketValidity() {
       if (scanResult) {
+        setSuccess(true)
+        setError(false)
+
         const ticket: {
           purchaseId: string;
           ticketOwner: string;
@@ -79,7 +82,9 @@ export default function Scanner() {
             eventId: ticket.eventId,
             status: ticket.status,
           });
-
+      }else{
+        setError(true)
+        setSuccess(false)
       }
     }
 
@@ -87,7 +92,7 @@ export default function Scanner() {
   }, [ scanResult, updateTicketStatus]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 py-10">
+    <div className="flex flex-col items-center sm:mt-24 mt-10 justify-center min-h-screen bg-gray-100 py-10">
       <h1 className="text-3xl font-bold mb-6 text-gray-800">Ticket Scanner</h1>
       <div
         id="reader"
@@ -107,13 +112,14 @@ export default function Scanner() {
           <h2 className="text-xl font-semibold mb-2 text-gray-800">
             Ticket Validity
           </h2>
-          {validity ? (
+          {success && (
             <div className="p-4 rounded-lg bg-green-100">
               <div className="text-green-700">Ticket is valid</div>
             </div>
-          ) : (
-            <div className="p-4 rounded-lg bg-red-100">
-              <div className="text-red-700">Ticket is invalid</div>
+          )}
+          {error && (
+            <div className="p-4 rounded-lg bg-green-100">
+              <div className="text-green-700">Ticket is invalid</div>
             </div>
           )}
           <p className="text-gray-700 mb-1">

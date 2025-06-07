@@ -9,6 +9,7 @@ import {
   centerText,
 } from "@yudiel/react-qr-scanner";
 import { useParams } from "next/navigation";
+import { toast } from "sonner";
 
 const styles = {
   container: {
@@ -55,6 +56,7 @@ export default function ScannerPage() {
         return undefined;
     }
   }
+  toast(params.id);
 
   const handleScan = async (data: string) => {
     setPause(true);
@@ -67,7 +69,7 @@ export default function ScannerPage() {
         status: string;
       } = JSON.parse(data);
 
-      const payload = {ticketData: data, currentEventId: params.id}
+      const payload = { ticketData: data, currentEventId: params.id };
 
       const res = await fetch("/api/scanner", {
         method: "PUT",
@@ -84,7 +86,7 @@ export default function ScannerPage() {
       } else {
         setSuccess(false);
         setError(result.errorMessage);
-        alert(result.errorMessage);
+        toast(result.errorMessage);
         setTicketData({
           purchaseId: "",
           ticketOwner: "",
@@ -102,7 +104,7 @@ export default function ScannerPage() {
         status: "",
       });
       console.log(error);
-      alert(error);
+      toast("error scanning tickets");
     } finally {
       setPause(false);
     }
@@ -175,7 +177,9 @@ export default function ScannerPage() {
         paused={pause}
       />
       {success && (
-        <div className="bg-green-100 flex justify-center items-center font-extrabold text-green-700 p-3">Ticket Valid</div>
+        <div className="bg-green-100 flex justify-center items-center font-extrabold text-green-700 p-3">
+          Ticket Valid
+        </div>
       )}
       {error != "" && (
         <div className="bg-red-100 flex justify-center items-center font-extrabold text-red-700 p-2">

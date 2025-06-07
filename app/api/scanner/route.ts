@@ -9,7 +9,7 @@ export async function PUT(req: NextRequest) {
         if (args.currentEventId !== args.ticketData.eventId) {
             return Response.json({
                 success: false,
-                errorMessage: "Ticket not for this event",
+                errorMessage: `Ticket not for this event, ${args.currentEventId} != ${args.ticketData.eventId} `,
             });
         } else if (args.ticketData.status === "used") {
             return Response.json({
@@ -24,8 +24,11 @@ export async function PUT(req: NextRequest) {
             });
             return Response.json({ success: true });
         }
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (_e) {
-        return Response.json({ success: false, errorMessage: "Error scanning ticket. Try again." });
+        return Response.json({
+            success: false,
+            errorMessage: "Error scanning ticket. Try again.",
+        });
     }
 }

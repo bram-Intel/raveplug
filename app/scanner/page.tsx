@@ -8,9 +8,7 @@ import {
   boundingBox,
   centerText,
 } from "@yudiel/react-qr-scanner";
-import { api } from "@/convex/_generated/api";
-import { useMutation } from "convex/react";
-import { Id } from "@/convex/_generated/dataModel";
+import ScanTicket from "../actions/scanTicket";
 
 const styles = {
   container: {
@@ -41,7 +39,6 @@ export default function ScannerPage() {
     eventId: "",
     status: "",
   });
-  const updateTicketStatus = useMutation(api.tickets.updatePurchaseStatus);
 
   const devices = useDevices();
 
@@ -69,16 +66,31 @@ export default function ScannerPage() {
         status: string;
       } = JSON.parse(data);
 
-      if (ticket.status == "used") {
+      const { success } = await ScanTicket(
+        ticket,
+        "jh70z1h58sknc9389fznkvm4817h3r0p",
+      );
+      if (success) {
+        setTicketData({
+          purchaseId: ticket.purchaseId,
+          ticketOwner: ticket.ticketOwner,
+          ticketId: ticket.ticketId,
+          eventId: ticket.eventId,
+          status: ticket.status,
+        });
+        setSuccess(true);
+        setTicketData(ticket);
+        setError("");
+      } else {
         setSuccess(false);
         setError("Ticket has been used");
-      } else {
-        await updateTicketStatus({
-          userId: ticket.ticketOwner,
-          purchaseId: ticket.purchaseId as Id<"purchases">,
-          status: "used",
+        setTicketData({
+          purchaseId: "",
+          ticketOwner: "",
+          ticketId: "",
+          eventId: "",
+          status: "",
         });
-        setTicketData(ticket);
       }
     } catch (error: unknown) {
       console.log(error);
@@ -157,7 +169,9 @@ export default function ScannerPage() {
         <div className="bg-green-100 text-green-700 p-3">Ticket Valid</div>
       )}
       {error != "" && (
-        <div className="bg-red-100 text-red-700 p-2">Ticket Invalid: {error}</div>
+        <div className="bg-red-100 text-red-700 p-2">
+          Ticket Invalid: {error}
+        </div>
       )}
 
       {ticketData && <div className="text-wrap">{ticketData.status}</div>}

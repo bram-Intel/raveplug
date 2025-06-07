@@ -52,8 +52,8 @@ export default function ScannerPage() {
   };
 
   return (
-    <div>
-      {data && <div>{data}</div>}
+    <div className="mt-40 sm:mt-24 p-2">
+      {data && <div className="text-wrap">{data}</div>}
       <div style={styles.controls}>
         <select onChange={(e) => setDeviceId(e.target.value)}>
           <option value={undefined}>Select a device</option>

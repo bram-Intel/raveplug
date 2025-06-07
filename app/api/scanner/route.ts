@@ -9,7 +9,7 @@ export async function PUT(req: NextRequest) {
         if (args.currentEventId !== args.ticketData.eventId) {
             return Response.json({
                 success: false,
-                errorMessage: `Ticket not for this event, ${args.currentEventId} != ${args.ticketData.eventId} ${args.ticketData.status}`,
+                errorMessage: "Ticket not for this event",
             });
         } else if (args.ticketData.status === "used") {
             return Response.json({

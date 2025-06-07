@@ -176,7 +176,7 @@ export default function ScannerPage() {
         paused={pause}
       />
       {success && (
-        <div className="bg-green-100 flex justify-center items-center font-extrabold text-green-700 p-3">
+        <div className="bg-green-100 flex justify-center items-center font-extrabold text-green-700 p-2">
           Ticket Valid
         </div>
       )}
@@ -185,8 +185,6 @@ export default function ScannerPage() {
           Ticket Invalid: {error}
         </div>
       )}
-
-      {ticketData && <div className="text-wrap">{ticketData.status}</div>}
     </div>
   );
 }

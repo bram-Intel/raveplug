@@ -1,10 +1,11 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
+//import { Id } from "@/convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { Html5Qrcode } from "html5-qrcode";
-import { useParams } from "next/navigation";
+//import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 
 export default function Scanner() {
@@ -22,9 +23,9 @@ export default function Scanner() {
     eventId: "",
     status: "",
   });
-  const [error, setError] = useState<string>("");
-  const [validity, setValidity] = useState<boolean>();
-  const params = useParams<{ id: string }>();
+  const [error, _setError] = useState<string>("");
+  const [validity, _setValidity] = useState<boolean>();
+  //const params = useParams<{ id: string }>();
   const updateTicketStatus = useMutation(api.tickets.updatePurchaseStatus);
 
   useEffect(() => {
@@ -71,19 +72,6 @@ export default function Scanner() {
           status: string;
         } = JSON.parse(scanResult);
 
-        if (params.id !== ticket.eventId) {
-          setValidity(false);
-          setError("Check ticket");
-        } else if (ticket.status !== "valid") {
-          setValidity(false);
-          setError("Ticket is not valid");
-        } else {
-          await updateTicketStatus({
-            userId: ticket.ticketOwner,
-            purchaseId: ticket.purchaseId as Id<"purchases">,
-            status: "used",
-          });
-
           setTicketData({
             purchaseId: ticket.purchaseId,
             ticketOwner: ticket.ticketOwner,
@@ -91,12 +79,12 @@ export default function Scanner() {
             eventId: ticket.eventId,
             status: ticket.status,
           });
-        }
+
       }
     }
 
     fetchTicketValidity();
-  }, [params.id, scanResult, updateTicketStatus]);
+  }, [ scanResult, updateTicketStatus]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 py-10">

@@ -102,6 +102,7 @@ export default function ScannerPage() {
         status: "",
       });
       console.log(error);
+      alert(error);
     } finally {
       setPause(false);
     }

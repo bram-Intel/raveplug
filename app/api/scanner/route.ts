@@ -6,13 +6,26 @@ import { Id } from "@/convex/_generated/dataModel";
 export async function PUT(req: NextRequest) {
     const args = await req.json();
     try {
-        await fetchMutation(api.tickets.updatePurchaseStatus, {
-            userId: args.userId,
-            purchaseId: args.purchaseId as Id<"purchases">,
-            status: "used",
-        });
-        return Response.json({ success: true });
-    } catch (e: unknown) {
-        return Response.json({ success: false, errorMessage: e});
+        if (args.currentEventId !== args.ticketData.eventId) {
+            return Response.json({
+                success: false,
+                errorMessage: "Ticket not for this event",
+            });
+        } else if (args.ticketData.status === "used") {
+            return Response.json({
+                success: false,
+                errorMessage: "Ticket has been used",
+            });
+        } else {
+            await fetchMutation(api.tickets.updatePurchaseStatus, {
+                userId: args.ticketData.userId,
+                purchaseId: args.ticketData.purchaseId as Id<"purchases">,
+                status: "used",
+            });
+            return Response.json({ success: true });
+        }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (_e) {
+        return Response.json({ success: false, errorMessage: "Error scanning ticket. Try again." });
     }
 }

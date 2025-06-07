@@ -1,6 +1,12 @@
 "use client";
 
-import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import {
+  SignInButton,
+  SignOutButton,
+  SignedIn,
+  SignedOut,
+  UserButton,
+} from "@clerk/nextjs";
 import Link from "next/link";
 import SearchBar from "./SearchBar";
 import {
@@ -76,41 +82,46 @@ function Header() {
             </div>
           </div>
           {/* Mobile Menu */}
-          <Sheet>
-            <SheetTrigger
-              className={`lg:hidden mt-4 bg-white p-4 ${isScrolled ? "" : "bg-white/0 text-black"}`}
-            >
-              <Menu className="w-6 h-6 " />
-            </SheetTrigger>
-            <SheetContent className="space-y-6" side="left">
-              <SheetHeader>
-                <SheetTitle>You only live once!</SheetTitle>
-              </SheetHeader>
-              <div className="space-y-6">
-                <nav className="flex flex-col space-y-3">
-                  {links.map((link, idx) => (
-                    <Link
-                      key={idx}
-                      href={link.href}
-                      className="text-base font-medium text-gray-700 hover:text-primary-600 transition-colors "
-                    >
-                      {link.name}
-                    </Link>
-                  ))}
-                </nav>
-                <div className="flex justify-between items-center">
-                  <div className="">
-                    <SignedOut>
-                      <SignInButton />
-                    </SignedOut>
+          <div className="flex justify-between items-center lg:hidden gap-3">
+            <Sheet>
+              <SheetTrigger
+                className={`lg:hidden bg-white ${isScrolled ? "" : "bg-white/0 text-black"}`}
+              >
+                <Menu className="w-6 h-6 " />
+              </SheetTrigger>
+              <SheetContent className="space-y-6" side="left">
+                <SheetHeader>
+                  <SheetTitle>You only live once!</SheetTitle>
+                </SheetHeader>
+                <div className="space-y-56">
+                  <nav className="flex flex-col space-y-3">
+                    {links.map((link, idx) => (
+                      <Link
+                        key={idx}
+                        href={link.href}
+                        className="text-base bg-muted p-4 font-medium text-gray-700 rounded-lg hover:text-primary-600 transition-colors "
+                      >
+                        {link.name}
+                      </Link>
+                    ))}
+                  </nav>
+                  <div className="text-base bg-muted rounded-lg p-4 font-medium bg-red-100 hover:text-primary-600 transition-colors ">
                     <SignedIn>
-                      <UserButton />
+                      <SignOutButton />
                     </SignedIn>
                   </div>
                 </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+              </SheetContent>
+            </Sheet>
+            <div>
+              <SignedOut>
+                <SignInButton />
+              </SignedOut>
+              <SignedIn>
+                <UserButton />
+              </SignedIn>
+            </div>
+          </div>
         </div>
         <div className="lg:hidden">
           <SearchBar />

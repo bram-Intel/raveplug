@@ -7,6 +7,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import SyncUserWithConvex from "@/components/SyncUserWithConvex";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteFooter } from "@/components/Footer";
+import NextTopLoader from "nextjs-toploader";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -38,6 +39,7 @@ export default function RootLayout({
           <ConvexClientProvider>
             <Header />
             <SyncUserWithConvex />
+            <NextTopLoader showSpinner={false} />
             {children}
             <SiteFooter />
 

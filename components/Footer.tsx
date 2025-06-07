@@ -15,8 +15,7 @@ export function SiteFooter() {
                 style={{ animationDelay: "0.3s" }}
               >
                 <div className="relative group">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
-                  <div className="relative bg-white p-2 rounded-xl shadow-2xl">
+                  <div className="relative bg-white p-2 px-4 rounded-xl shadow-2xl">
                     <span className="text-red-600">Rave</span>{" "}
                     <span className="text-purple-600">Plug</span>
                   </div>

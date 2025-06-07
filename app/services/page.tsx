@@ -1,6 +1,6 @@
 export default function ServicesPage() {
   return (
-    <div className="h-screen justify-center items-center text-3xl">
+    <div className="mt-40 sm:mt-24 flex justify-center items-center text-3xl">
       <p>Coming Soon...</p>
     </div>
   );

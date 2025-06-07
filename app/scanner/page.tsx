@@ -8,6 +8,7 @@ import {
   boundingBox,
   centerText,
 } from "@yudiel/react-qr-scanner";
+import { useParams } from "next/navigation";
 
 const styles = {
   container: {
@@ -20,6 +21,7 @@ const styles = {
 };
 
 export default function ScannerPage() {
+  const params = useParams<{ id: string }>();
   const [deviceId, setDeviceId] = useState<string | undefined>(undefined);
   const [tracker, setTracker] = useState<string | undefined>("centerText");
   const [pause, setPause] = useState<boolean>(false);
@@ -65,20 +67,24 @@ export default function ScannerPage() {
         status: string;
       } = JSON.parse(data);
 
+      const payload = {ticketData: data, currentEventId: params.id}
+
       const res = await fetch("/api/scanner", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
-        body: data,
+        body: JSON.stringify(payload),
       });
       const result = await res.json();
       if (result.success) {
         setSuccess(true);
         setTicketData(ticket);
+        setError("");
       } else {
         setSuccess(false);
         setError(result.errorMessage);
+        alert(result.errorMessage);
         setTicketData({
           purchaseId: "",
           ticketOwner: "",
@@ -164,14 +170,14 @@ export default function ScannerPage() {
           tracker: getTracker(),
         }}
         allowMultiple={true}
-        scanDelay={2000}
+        scanDelay={4000}
         paused={pause}
       />
       {success && (
-        <div className="bg-green-100 text-green-700 p-3">Ticket Valid</div>
+        <div className="bg-green-100 flex justify-center items-center font-extrabold text-green-700 p-3">Ticket Valid</div>
       )}
       {error != "" && (
-        <div className="bg-red-100 text-red-700 p-2">
+        <div className="bg-red-100 flex justify-center items-center font-extrabold text-red-700 p-2">
           Ticket Invalid: {error}
         </div>
       )}

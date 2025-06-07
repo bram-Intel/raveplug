@@ -56,7 +56,6 @@ export default function ScannerPage() {
         return undefined;
     }
   }
-  toast(params.id);
 
   const handleScan = async (data: string) => {
     setPause(true);

@@ -28,7 +28,8 @@ export default function ScannerPage() {
   const [pause, setPause] = useState<boolean>(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string>("");
-  const [ticketData, setTicketData] = useState<{
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_ticketData, setTicketData] = useState<{
     purchaseId: string;
     ticketOwner: string;
     ticketId: string;

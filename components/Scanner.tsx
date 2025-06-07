@@ -1,11 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import { api } from "@/convex/_generated/api";
-//import { Id } from "@/convex/_generated/dataModel";
-import { useMutation } from "convex/react";
+import ScanTicket from "@/app/actions/scanTicket";
 import { Html5Qrcode } from "html5-qrcode";
-//import { useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 
 export default function Scanner() {
@@ -24,9 +21,8 @@ export default function Scanner() {
     status: "",
   });
   const [error, setError] = useState<boolean>(false);
-  const [success, setSuccess] = useState<boolean>(false);
-  //const params = useParams<{ id: string }>();
-  const updateTicketStatus = useMutation(api.tickets.updatePurchaseStatus);
+  const [isSuccess, setIsSuccess] = useState<boolean>(false);
+  const params = useParams<{ id: string }>();
 
   useEffect(() => {
     const html5QrCode = new Html5Qrcode("reader");
@@ -64,9 +60,6 @@ export default function Scanner() {
   useEffect(() => {
     async function fetchTicketValidity() {
       if (scanResult) {
-        setSuccess(true)
-        setError(false)
-
         const ticket: {
           purchaseId: string;
           ticketOwner: string;
@@ -75,6 +68,8 @@ export default function Scanner() {
           status: string;
         } = JSON.parse(scanResult);
 
+        const { success } = await ScanTicket(ticket, params.id);
+        if (success) {
           setTicketData({
             purchaseId: ticket.purchaseId,
             ticketOwner: ticket.ticketOwner,
@@ -82,14 +77,17 @@ export default function Scanner() {
             eventId: ticket.eventId,
             status: ticket.status,
           });
-      }else{
-        setError(true)
-        setSuccess(false)
+          setIsSuccess(true);
+          setError(false);
+        } else {
+          setError(true);
+          setIsSuccess(false);
+        }
       }
     }
 
     fetchTicketValidity();
-  }, [ scanResult, updateTicketStatus]);
+  }, [scanResult, params.id]);
 
   return (
     <div className="flex flex-col items-center sm:mt-24 mt-10 justify-center min-h-screen bg-gray-100 py-10">
@@ -101,25 +99,19 @@ export default function Scanner() {
         {/* The QR code scanner will be rendered here */}
       </div>
 
-      {error && (
-        <div className="bg-red-200 text-red-700 border border-red-500 rounded-md p-4 mb-4">
-          {error}
-        </div>
-      )}
-
       {ticketData && (
         <div className="bg-white rounded-md shadow-md p-6">
           <h2 className="text-xl font-semibold mb-2 text-gray-800">
             Ticket Validity
           </h2>
-          {success && (
+          {isSuccess && (
             <div className="p-4 rounded-lg bg-green-100">
               <div className="text-green-700">Ticket is valid</div>
             </div>
           )}
           {error && (
-            <div className="p-4 rounded-lg bg-green-100">
-              <div className="text-green-700">Ticket is invalid</div>
+            <div className="p-4 rounded-lg bg-red-100">
+              <div className="text-red-700">Ticket is invalid</div>
             </div>
           )}
           <p className="text-gray-700 mb-1">

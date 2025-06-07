@@ -8,7 +8,6 @@ import {
   boundingBox,
   centerText,
 } from "@yudiel/react-qr-scanner";
-import ScanTicket from "../actions/scanTicket";
 
 const styles = {
   container: {
@@ -66,24 +65,20 @@ export default function ScannerPage() {
         status: string;
       } = JSON.parse(data);
 
-      const { success } = await ScanTicket(
-        ticket,
-        "jh70z1h58sknc9389fznkvm4817h3r0p",
-      );
-      if (success) {
-        setTicketData({
-          purchaseId: ticket.purchaseId,
-          ticketOwner: ticket.ticketOwner,
-          ticketId: ticket.ticketId,
-          eventId: ticket.eventId,
-          status: ticket.status,
-        });
+      const res = await fetch("/api/scanner", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: data,
+      });
+      const result = await res.json();
+      if (result.success) {
         setSuccess(true);
         setTicketData(ticket);
-        setError("");
       } else {
         setSuccess(false);
-        setError("Ticket has been used");
+        setError(result.errorMessage);
         setTicketData({
           purchaseId: "",
           ticketOwner: "",
@@ -93,6 +88,13 @@ export default function ScannerPage() {
         });
       }
     } catch (error: unknown) {
+      setTicketData({
+        purchaseId: "",
+        ticketOwner: "",
+        ticketId: "",
+        eventId: "",
+        status: "",
+      });
       console.log(error);
     } finally {
       setPause(false);

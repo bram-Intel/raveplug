@@ -8,6 +8,9 @@ import {
   boundingBox,
   centerText,
 } from "@yudiel/react-qr-scanner";
+import { api } from "@/convex/_generated/api";
+import { useMutation } from "convex/react";
+import { Id } from "@/convex/_generated/dataModel";
 
 const styles = {
   container: {
@@ -22,8 +25,23 @@ const styles = {
 export default function ScannerPage() {
   const [deviceId, setDeviceId] = useState<string | undefined>(undefined);
   const [tracker, setTracker] = useState<string | undefined>("centerText");
-  const [pause, setPause] = useState(false);
-  const [data, setData] = useState("");
+  const [pause, setPause] = useState<boolean>(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string>("");
+  const [ticketData, setTicketData] = useState<{
+    purchaseId: string;
+    ticketOwner: string;
+    ticketId: string;
+    eventId: string;
+    status: string;
+  }>({
+    purchaseId: "",
+    ticketOwner: "",
+    ticketId: "",
+    eventId: "",
+    status: "",
+  });
+  const updateTicketStatus = useMutation(api.tickets.updatePurchaseStatus);
 
   const devices = useDevices();
 
@@ -43,7 +61,25 @@ export default function ScannerPage() {
   const handleScan = async (data: string) => {
     setPause(true);
     try {
-      setData(data);
+      const ticket: {
+        purchaseId: string;
+        ticketOwner: string;
+        ticketId: string;
+        eventId: string;
+        status: string;
+      } = JSON.parse(data);
+
+      if (ticket.status == "used") {
+        setSuccess(false);
+        setError("Ticket has been used");
+      } else {
+        await updateTicketStatus({
+          userId: ticket.ticketOwner,
+          purchaseId: ticket.purchaseId as Id<"purchases">,
+          status: "used",
+        });
+        setTicketData(ticket);
+      }
     } catch (error: unknown) {
       console.log(error);
     } finally {
@@ -53,7 +89,6 @@ export default function ScannerPage() {
 
   return (
     <div className="mt-40 sm:mt-24 p-2">
-      {data && <div className="text-wrap">{data}</div>}
       <div style={styles.controls}>
         <select onChange={(e) => setDeviceId(e.target.value)}>
           <option value={undefined}>Select a device</option>
@@ -118,6 +153,14 @@ export default function ScannerPage() {
         scanDelay={2000}
         paused={pause}
       />
+      {success && (
+        <div className="bg-green-100 text-green-700 p-3">Ticket Valid</div>
+      )}
+      {error != "" && (
+        <div className="bg-red-100 text-red-700 p-2">Ticket Invalid: {error}</div>
+      )}
+
+      {ticketData && <div className="text-wrap">{ticketData.status}</div>}
     </div>
   );
 }

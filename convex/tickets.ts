@@ -473,12 +473,6 @@ export const updatePurchaseStatus = mutation({
     if (!purchase) {
       throw new Error("Purchase not found");
     }
-
-    // Verify ownership
-    if (purchase.userId !== args.userId) {
-      throw new Error("You can only update your own purchases");
-    }
-
     await ctx.db.patch(args.purchaseId, {
       status: args.status,
     });

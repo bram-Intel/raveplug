@@ -40,8 +40,8 @@ function Header() {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 p-4 transition-all duration-300 ${isScrolled
-          ? "bg-white shadow-md py-3"
-          : "bg-transparent text-gray-900 py-5"
+        ? "bg-white shadow-md py-3"
+        : "bg-transparent text-gray-900 py-5"
         }`}
     >
       <div className="container-custom">
@@ -83,36 +83,38 @@ function Header() {
           </div>
           {/* Mobile Menu */}
           <div className="flex justify-between items-center lg:hidden gap-3">
-            <Sheet>
-              <SheetTrigger
-                className={`lg:hidden bg-white ${isScrolled ? "" : "bg-white/0 text-black"}`}
-              >
-                <Menu className="w-6 h-6 " />
-              </SheetTrigger>
-              <SheetContent className="space-y-6" side="left">
-                <SheetHeader>
-                  <SheetTitle>You only live once!</SheetTitle>
-                </SheetHeader>
-                <div className="space-y-56">
-                  <nav className="flex flex-col space-y-3">
-                    {links.map((link, idx) => (
-                      <Link
-                        key={idx}
-                        href={link.href}
-                        className="text-base bg-muted p-4 font-medium text-gray-700 rounded-lg hover:text-primary-600 transition-colors "
-                      >
-                        {link.name}
-                      </Link>
-                    ))}
-                  </nav>
-                  <div className="text-base bg-muted rounded-lg p-4 font-medium bg-red-100 hover:text-primary-600 transition-colors ">
-                    <SignedIn>
-                      <SignOutButton />
-                    </SignedIn>
+            <SignedIn>
+              <Sheet>
+                <SheetTrigger
+                  className={`lg:hidden bg-white ${isScrolled ? "" : "bg-white/0 text-black"}`}
+                >
+                  <Menu className="w-6 h-6 " />
+                </SheetTrigger>
+                <SheetContent className="space-y-6" side="left">
+                  <SheetHeader>
+                    <SheetTitle>You only live once!</SheetTitle>
+                  </SheetHeader>
+                  <div className="space-y-56">
+                    <nav className="flex flex-col space-y-3">
+                      {links.map((link, idx) => (
+                        <Link
+                          key={idx}
+                          href={link.href}
+                          className="text-base bg-muted p-4 font-medium text-gray-700 rounded-lg hover:text-primary-600 transition-colors "
+                        >
+                          {link.name}
+                        </Link>
+                      ))}
+                    </nav>
+                    <div className="text-base bg-muted rounded-lg p-4 font-medium bg-red-100 hover:text-primary-600 transition-colors ">
+                      <SignedIn>
+                        <SignOutButton />
+                      </SignedIn>
+                    </div>
                   </div>
-                </div>
-              </SheetContent>
-            </Sheet>
+                </SheetContent>
+              </Sheet>
+            </SignedIn>
             <div>
               <SignedOut>
                 <SignInButton />

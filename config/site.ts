@@ -16,22 +16,22 @@ export const siteConfig = {
       items: [
         {
           title: "About",
-          href: "/",
+          href: "/about",
           external: false,
         },
         {
           title: "Contact",
-          href: "/",
+          href: "/contact",
           external: false,
         },
         {
           title: "Terms",
-          href: "/",
+          href: "/terms",
           external: false,
         },
         {
           title: "Privacy",
-          href: "",
+          href: "/privacy",
           external: false,
         },
       ],

@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { Shell } from "./shell";
 import { siteConfig } from "@/config/site";
+import logo from "@/images/logo.png"
+import Image from "next/image";
 
 export function SiteFooter() {
   return (
@@ -10,17 +12,7 @@ export function SiteFooter() {
         <section className="flex flex-col gap-10 lg:flex-row lg:gap-20">
           <section>
             <Link href="/" className="flex w-fit items-center space-x-2">
-              <div
-                className="max-w-3xl mx-auto animate-scale-in"
-                style={{ animationDelay: "0.3s" }}
-              >
-                <div className="relative group">
-                  <div className="relative bg-white p-2 px-4 rounded-xl shadow-2xl">
-                    <span className="text-red-600">Rave</span>{" "}
-                    <span className="text-purple-600">Plug</span>
-                  </div>
-                </div>
-              </div>
+              <Image src={logo} alt="logo" width={100} height={100} className="bg-black rounded-lg" />
               <span className="sr-only">Home</span>
             </Link>
           </section>

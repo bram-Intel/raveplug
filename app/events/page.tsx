@@ -5,6 +5,8 @@ import { useQuery } from "convex/react";
 import Spinner from "@/components/Spinner";
 import { api } from "@/convex/_generated/api";
 import EventCard from "@/components/EventCard";
+import raveCartoon from "@/images/rave-cartoon.png";
+import Image from "next/image";
 
 const EventListingPage: React.FC = () => {
   const events = useQuery(api.events.get);
@@ -47,15 +49,19 @@ const EventListingPage: React.FC = () => {
           >
             All Events
           </motion.h1>
-          <motion.p
-            className="text-gray-600 max-w-2xl mx-auto"
+          <motion.div
+            className="text-gray-600 max-w-2xl h-20 sm:h-44 mx-auto bg-black relative"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            Browse and book tickets for the best events in your area. Use
-            filters to find exactly what you&apos;re looking for.
-          </motion.p>
+            <Image
+              src={raveCartoon}
+              alt="rave cartoon"
+              fill
+              className="object-cover"
+            />
+          </motion.div>
         </div>
 
         <div className="flex justify-between items-center mb-6">

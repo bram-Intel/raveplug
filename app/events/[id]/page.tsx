@@ -375,10 +375,10 @@ export default function EventDetailPage() {
                     <div
                       key={ticket._id}
                       className={`border rounded-lg p-6 cursor-pointer transition-all ${available === 0
-                          ? "border-gray-200 bg-gray-50 cursor-not-allowed opacity-60"
-                          : isSelected
-                            ? "border-primary bg-primary/5"
-                            : "border-gray-200 hover:border-primary/50"
+                        ? "border-gray-200 bg-gray-50 cursor-not-allowed opacity-60"
+                        : isSelected
+                          ? "border-primary bg-primary/5"
+                          : "border-gray-200 hover:border-primary/50"
                         }`}
                       onClick={() => available > 0 && setSelectedTicket(ticket)}
                     >
@@ -390,10 +390,10 @@ export default function EventDetailPage() {
                             </h3>
                             <span
                               className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${ticket.type === "vip"
-                                  ? "bg-purple-100 text-purple-800"
-                                  : ticket.type === "premium"
-                                    ? "bg-blue-100 text-blue-800"
-                                    : "bg-green-100 text-green-800"
+                                ? "bg-purple-100 text-purple-800"
+                                : ticket.type === "premium"
+                                  ? "bg-blue-100 text-blue-800"
+                                  : "bg-green-100 text-green-800"
                                 }`}
                             >
                               {ticket.type}
@@ -402,7 +402,7 @@ export default function EventDetailPage() {
                           <div className="text-sm text-gray-600">
                             {available > 0 ? (
                               <span className="text-green-600">
-                                {available} tickets available
+                                Tickets available
                               </span>
                             ) : (
                               <span className="text-red-600">Sold out</span>

@@ -21,8 +21,8 @@ const services = [
     icon: "https://img.icons8.com/ios/50/airplane-take-off.png",
   },
   {
-    id: "merchandise",
-    name: "Merchandise",
+    id: "otherServices",
+    name: "Other Services",
     icon: "https://img.icons8.com/ios/50/shirt.png",
   },
 ];
@@ -56,7 +56,7 @@ export default function OtherServices() {
           transition={{ duration: 0.5 }}
         >
           <h2 className="text-3xl font-bold mb-8 text-center">
-            Find Events By Category
+            Other Services by Rave Plug
           </h2>
         </motion.div>
 

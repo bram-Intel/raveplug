@@ -128,21 +128,6 @@ export default function Contact() {
               </p>
 
               <div className="space-y-6">
-                <div className="flex items-start space-x-4">
-                  <div className="bg-primary/10 p-3 rounded-full">
-                    <MapPin className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1">Office Address</h3>
-                    <p className="text-muted-foreground">
-                      123 Adetokunbo Street
-                      <br />
-                      Wuse 2
-                      <br />
-                      Garki, Abuja.
-                    </p>
-                  </div>
-                </div>
 
                 <div className="flex items-start space-x-4">
                   <div className="bg-primary/10 p-3 rounded-full">
@@ -150,7 +135,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">Phone Number</h3>
-                    <p className="text-muted-foreground">090276382732</p>
+                    <p className="text-muted-foreground">+234 707 920 1179</p>
                   </div>
                 </div>
 

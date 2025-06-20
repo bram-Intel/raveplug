@@ -1,7 +1,10 @@
 export type SiteConfig = typeof siteConfig;
 
 const links = {
-  x: "/",
+  snap: "/",
+  instagram: "",
+  tiktok: "",
+  whatsapp: ""
 };
 
 export const siteConfig = {
@@ -40,10 +43,25 @@ export const siteConfig = {
       title: "Social",
       items: [
         {
-          title: "X",
-          href: links.x,
+          title: "Snap",
+          href: links.snap,
           external: true,
         },
+{
+          title: "Instagram",
+          href: links.instagram,
+          external: true,
+        },
+{
+          title: "TikTok",
+          href: links.tiktok,
+          external: true,
+        },
+{
+          title: "Whatsapp",
+          href: links.whatsapp,
+          external: true,
+        }
       ],
     },
     {

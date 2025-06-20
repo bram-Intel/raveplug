@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Shell } from "./shell";
 import { siteConfig } from "@/config/site";
-import logo from "@/images/logo.png"
+import logo from "@/images/ravelogo2.png";
 import Image from "next/image";
 
 export function SiteFooter() {
@@ -12,7 +12,13 @@ export function SiteFooter() {
         <section className="flex flex-col gap-10 lg:flex-row lg:gap-20">
           <section>
             <Link href="/" className="flex w-fit items-center space-x-2">
-              <Image src={logo} alt="logo" width={100} height={100} className="bg-black rounded-lg" />
+              <Image
+                src={logo}
+                alt="logo"
+                width={100}
+                height={100}
+                className=""
+              />
               <span className="sr-only">Home</span>
             </Link>
           </section>

@@ -127,7 +127,7 @@ export default function Page() {
               <h3 className="text-xl font-semibold mb-3">Community First</h3>
               <p className="text-muted-foreground">
                 We’re building for the people. Every rave, concert, or meetup is
-                about connection.
+                about networking.
               </p>
             </div>
 
@@ -179,7 +179,7 @@ export default function Page() {
                 height={120}
                 className="rounded-full mx-auto mb-4"
               />
-              <h3 className="text-xl font-semibold mb-2">KC</h3>
+              <h3 className="text-xl font-semibold mb-2">Iduma Kelechi Steve</h3>
               <p className="text-primary mb-3">CEO & Founder</p>
               <p className="text-sm text-muted-foreground">
                 Visionary leader with 5+ years of experience in the entertainment industry.
@@ -194,10 +194,10 @@ export default function Page() {
                 height={120}
                 className="rounded-full mx-auto mb-4"
               />
-              <h3 className="text-xl font-semibold mb-2">Zich</h3>
-              <p className="text-primary mb-3">CTO</p>
+              <h3 className="text-xl font-semibold mb-2">Chita Ezichi Kenechi</h3>
+              <p className="text-primary mb-3">COO</p>
               <p className="text-sm text-muted-foreground">
-                An expert passionate about building the best.
+                An industry expert with years of experience when it comes to managing companies.
               </p>
             </Card>
 
@@ -209,7 +209,7 @@ export default function Page() {
                 height={120}
                 className="rounded-full mx-auto mb-4"
               />
-              <h3 className="text-xl font-semibold mb-2">Gampyal</h3>
+              <h3 className="text-xl font-semibold mb-2">Gampyal Shagaya</h3>
               <p className="text-primary mb-3">Head of Design</p>
               <p className="text-sm text-muted-foreground">
                 Creative director focused on user experience and bringing

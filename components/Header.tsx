@@ -11,7 +11,6 @@ import Link from "next/link";
 import SearchBar from "./SearchBar";
 import {
   Sheet,
-  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,

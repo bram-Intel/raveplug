@@ -4,6 +4,13 @@ import { Shell } from "./shell";
 import { siteConfig } from "@/config/site";
 import logo from "@/images/ravelogo2.png";
 import Image from "next/image";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faInstagram,
+  faSnapchat,
+  faTiktok,
+  faWhatsapp,
+} from "@fortawesome/free-brands-svg-icons";
 
 export function SiteFooter() {
   return (
@@ -43,6 +50,33 @@ export function SiteFooter() {
                 </ul>
               </div>
             ))}
+
+            <div className="flex gap-6">
+              <Link href="https://snapchat.com/raveplug" target="_blank">
+                <FontAwesomeIcon
+                  icon={faSnapchat}
+                  className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"
+                />
+              </Link>
+              <Link href="https://wa.me/2347079201179" target="_blank">
+                <FontAwesomeIcon
+                  icon={faWhatsapp}
+                  className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"
+                />
+              </Link>
+              <Link href="https://instagram.com/raveplug" target="_blank">
+                <FontAwesomeIcon
+                  icon={faInstagram}
+                  className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"
+                />
+              </Link>
+              <Link href="https://www.tiktok.com/raveplug" target="_blank">
+                <FontAwesomeIcon
+                  icon={faTiktok}
+                  className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"
+                />
+              </Link>
+            </div>
           </section>
         </section>
         <section className="flex items-center space-x-4">

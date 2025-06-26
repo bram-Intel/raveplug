@@ -4,7 +4,7 @@ const links = {
   snap: "/",
   instagram: "",
   tiktok: "",
-  whatsapp: ""
+  whatsapp: "",
 };
 
 export const siteConfig = {
@@ -35,46 +35,6 @@ export const siteConfig = {
         {
           title: "Privacy",
           href: "/privacy",
-          external: false,
-        },
-      ],
-    },
-    {
-      title: "Social",
-      items: [
-        {
-          title: "Snap",
-          href: links.snap,
-          external: true,
-        },
-{
-          title: "Instagram",
-          href: links.instagram,
-          external: true,
-        },
-{
-          title: "TikTok",
-          href: links.tiktok,
-          external: true,
-        },
-{
-          title: "Whatsapp",
-          href: links.whatsapp,
-          external: true,
-        }
-      ],
-    },
-    {
-      title: "Events",
-      items: [
-        {
-          title: "Events in Abuja",
-          href: "/search?q=abuja",
-          external: false,
-        },
-        {
-          title: "Events in Lagos",
-          href: "/search?q=lagos",
           external: false,
         },
       ],

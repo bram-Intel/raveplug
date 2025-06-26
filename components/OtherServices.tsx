@@ -12,18 +12,8 @@ const services = [
   },
   {
     id: "manageEvents",
-    name: "Event Creation & Promotion",
+    name: "Event Management & Promotion",
     icon: "https://img.icons8.com/dotty/80/event-accepted.png",
-  },
-  {
-    id: "travels",
-    name: "Travels & Hospitality",
-    icon: "https://img.icons8.com/ios/50/airplane-take-off.png",
-  },
-  {
-    id: "otherServices",
-    name: "Other Services",
-    icon: "https://img.icons8.com/ios/50/shirt.png",
   },
 ];
 
@@ -61,7 +51,7 @@ export default function OtherServices() {
         </motion.div>
 
         <motion.div
-          className="grid grid-cols-2 md:flex justify-between items-center gap-4"
+          className="grid grid-cols-2 gap-4 md:px-52"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -69,7 +59,7 @@ export default function OtherServices() {
         >
           {services.map((service) => (
             <motion.div
-              className="h-full md:w-80"
+              className="h-full "
               key={service.id}
               variants={itemVariants}
             >
@@ -83,7 +73,7 @@ export default function OtherServices() {
                   height={50}
                   alt={service.name}
                 />
-                <h3 className="text-lg font-medium">{service.name}</h3>
+                <h3 className="md:text-lg font-medium">{service.name}</h3>
               </Link>
             </motion.div>
           ))}

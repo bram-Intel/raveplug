@@ -8,17 +8,58 @@ import QRCode from "react-qr-code";
 import Spinner from "./Spinner";
 import { useStorageUrl } from "@/lib/utils";
 import Image from "next/image";
+import * as htmlToImage from "html-to-image";
+import { useEffect, useRef } from "react";
 
 export default function Ticket({
   purchaseId,
+  sendToEmail = false,
 }: {
   purchaseId: Id<"purchases">;
+  sendToEmail?: boolean;
 }) {
   const ticket = useQuery(api.purchases.getTicketWithDetails, { purchaseId });
   const user = useQuery(api.users.getUserById, {
     userId: ticket?.userId ?? "",
   });
   const imageUrl = useStorageUrl(ticket?.event?.imageStorageId);
+  const qrCodeContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (sendToEmail && ticket && qrCodeContainerRef.current) {
+      const nodeToConvert = qrCodeContainerRef.current;
+
+      htmlToImage
+        .toPng(nodeToConvert)
+        .then(async (dataUrl) => {
+          try {
+            const response = await fetch("/api/email", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                qrCodeImage: dataUrl,
+                email: user?.email,
+              }),
+            });
+
+            if (response.ok) {
+              const result = await response.json();
+              console.log("Email sent successfully:", result);
+            } else {
+              const errorResult = await response.json();
+              console.error("Failed to send email:", errorResult);
+            }
+          } catch (error) {
+            console.error("Error sending email request:", error);
+          }
+        })
+        .catch((err) => {
+          console.error("Error converting QR code to image:", err);
+        });
+    }
+  }, [sendToEmail, ticket, user]);
 
   if (!ticket || !ticket.event || !user) {
     return <Spinner />;
@@ -108,6 +149,8 @@ export default function Ticket({
           {/* Right Column - QR Code */}
           <div className="flex flex-col items-center justify-center sm:border-l border-gray-200 pl-6">
             <div
+              id="my-image"
+              ref={qrCodeContainerRef}
               className={`bg-gray-100 p-4 rounded-lg ${ticket.event.is_cancelled ? "opacity-50" : ""}`}
             >
               <QRCode

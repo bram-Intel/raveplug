@@ -19,10 +19,14 @@ export default function FeaturedEvents() {
     );
   }
 
-  const featuredEvents = events
+  const upcomingEvents = events
+    .filter((event) => event.eventDate > Date.now())
+    .sort((a, b) => a.eventDate - b.eventDate);
+
+  const featuredEvents = upcomingEvents
     .filter((event) => event.featured === true)
-    .sort((a, b) => a.eventDate - b.eventDate)
-  console.log(featuredEvents)
+    .sort((a, b) => a.eventDate - b.eventDate);
+  console.log(featuredEvents);
 
   const containerVariants = {
     hidden: { opacity: 0 },

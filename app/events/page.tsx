@@ -65,7 +65,11 @@ const EventListingPage: React.FC = () => {
         </div>
 
         <div className="flex justify-between items-center mb-6">
-          <p className="text-gray-600">Showing {events.length} events</p>
+          <p className="text-gray-600">
+            Showing{" "}
+            {events.filter((event) => event.eventDate > Date.now()).length}{" "}
+            events
+          </p>
         </div>
 
         <motion.div
@@ -74,12 +78,50 @@ const EventListingPage: React.FC = () => {
           initial="hidden"
           animate="visible"
         >
-          {events.length > 0 ? (
-            events.map((event) => (
-              <motion.div key={event._id} variants={itemVariants}>
-                <EventCard eventId={event._id} />
-              </motion.div>
-            ))
+          {events.filter((event) => event.eventDate > Date.now()).length > 0 ? (
+            events
+              .filter((event) => event.eventDate > Date.now())
+              .sort((a, b) => a.eventDate - b.eventDate)
+              .map((event) => (
+                <motion.div key={event._id} variants={itemVariants}>
+                  <EventCard eventId={event._id} />
+                </motion.div>
+              ))
+          ) : (
+            <div className="col-span-3 py-20 text-center">
+              <h3 className="text-xl font-medium mb-2">No events found</h3>
+              <p className="text-gray-600">
+                Try adjusting your filters or search criteria
+              </p>
+            </div>
+          )}
+        </motion.div>
+
+        <h2 className="text-3xl">Past Events</h2>
+
+        <div className="flex mt-5 justify-between items-center mb-6">
+          <p className="text-gray-600">
+            Showing{" "}
+            {events.filter((event) => event.eventDate < Date.now()).length}{" "}
+            events
+          </p>
+        </div>
+
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {events.filter((event) => event.eventDate < Date.now()).length > 0 ? (
+            events
+              .filter((event) => event.eventDate < Date.now())
+              .sort((a, b) => a.eventDate - b.eventDate)
+              .map((event) => (
+                <motion.div key={event._id} variants={itemVariants}>
+                  <EventCard eventId={event._id} />
+                </motion.div>
+              ))
           ) : (
             <div className="col-span-3 py-20 text-center">
               <h3 className="text-xl font-medium mb-2">No events found</h3>

@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {  Phone, Mail, Send } from "lucide-react";
+import { Phone, Mail, Send } from "lucide-react";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -23,12 +23,34 @@ export default function Contact() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+      const response = await fetch("/api/email/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          fullName: formData.name,
+          subject: formData.subject,
+          message: formData.message,
+        }),
+      });
 
-    alert("Thank you for your message! We'll get back to you soon.");
-    setFormData({ name: "", email: "", subject: "", message: "" });
-    setIsSubmitting(false);
+      if (response.ok) {
+        const result = await response.json();
+        console.log("Email sent successfully:", result);
+        alert("Thank you for your message! We'll get back to you soon.");
+        setFormData({ name: "", email: "", subject: "", message: "" });
+      } else {
+        const errorResult = await response.json();
+        console.error("Failed to send email:", errorResult);
+      }
+    } catch (error) {
+      console.error("Error sending email request:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (
@@ -128,14 +150,14 @@ export default function Contact() {
               </p>
 
               <div className="space-y-6">
-
                 <div className="flex items-start space-x-4">
                   <div className="bg-primary/10 p-3 rounded-full">
                     <Phone className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">Phone Number</h3>
-                    <p className="text-muted-foreground">+234 707 920 1179</p>
+                    <p className="text-muted-foreground">+234 704 172 0078</p>
+                    <p className="text-muted-foreground">+234 703 992 0330</p>
                   </div>
                 </div>
 

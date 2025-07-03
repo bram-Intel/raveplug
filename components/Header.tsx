@@ -39,10 +39,11 @@ function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 p-4 transition-all duration-300 ${isScrolled
+      className={`fixed top-0 left-0 right-0 z-50 p-4 transition-all duration-300 ${
+        isScrolled
           ? "bg-white shadow-md py-3"
           : "bg-transparent text-gray-900 py-5"
-        }`}
+      }`}
     >
       <div className="container-custom">
         <div className="flex items-center justify-between">
@@ -118,7 +119,9 @@ function Header() {
             </SignedIn>
             <div>
               <SignedOut>
-                <SignInButton />
+                <div className=" border border-black rounded-md px-2">
+                  <SignInButton />
+                </div>
               </SignedOut>
               <SignedIn>
                 <UserButton />

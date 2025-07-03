@@ -3,7 +3,7 @@ export type SiteConfig = typeof siteConfig;
 const links = {
   snap: "/",
   instagram: "",
-  tiktok: "",
+  tiktok: "https://www.tiktok.com/@theraveplugng",
   whatsapp: "",
 };
 

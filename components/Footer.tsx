@@ -6,7 +6,6 @@ import logo from "@/images/ravelogo2.png";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faInstagram,
   faSnapchat,
   faTiktok,
   faWhatsapp,
@@ -64,13 +63,10 @@ export function SiteFooter() {
                   className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"
                 />
               </Link>
-              <Link href="https://instagram.com/raveplug" target="_blank">
-                <FontAwesomeIcon
-                  icon={faInstagram}
-                  className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"
-                />
-              </Link>
-              <Link href="https://www.tiktok.com/raveplug" target="_blank">
+              <Link
+                href="https://www.tiktok.com/@theraveplugng"
+                target="_blank"
+              >
                 <FontAwesomeIcon
                   icon={faTiktok}
                   className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"

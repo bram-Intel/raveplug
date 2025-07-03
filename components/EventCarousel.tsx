@@ -33,7 +33,7 @@ export const EventCarousel: React.FC = () => {
 
   const events = useQuery(api.events.get);
 
-  const totalSlides = 3;
+  const totalSlides = 1;
 
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev === totalSlides - 1 ? 0 : prev + 1));
@@ -157,9 +157,10 @@ const CarouselIndicators: React.FC<CarouselIndicatorsProps> = ({
             w-2.5 h-2.5 md:w-3 md:h-3 rounded-full 
             transition-all duration-300 ease-in-out
             focus:outline-none focus:ring-2 focus:ring-blue-400
-            ${current === index
-              ? "bg-white scale-110 shadow-md"
-              : "bg-white bg-opacity-50 hover:bg-opacity-75"
+            ${
+              current === index
+                ? "bg-white scale-110 shadow-md"
+                : "bg-white bg-opacity-50 hover:bg-opacity-75"
             }
           `}
           onClick={() => onChange(index)}

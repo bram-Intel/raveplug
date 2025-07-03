@@ -7,7 +7,7 @@ export async function POST(req: Request) {
     const { name, phone, email, service, event } = await req.json();
 
     const { data, error } = await resend.emails.send({
-      from: "onboarding@resend.dev",
+      from: "services@raveplugng.com",
       to: "raveplugng@gmail.com",
       subject: "Service Support - Rave Plug",
       html: `<p>Service support form</p>

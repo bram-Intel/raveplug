@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import logo from "@/images/ravelogo2.png";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPhone } from '@fortawesome/free-solid-svg-icons'
 import {
   faSnapchat,
   faTiktok,
@@ -60,6 +61,12 @@ export function SiteFooter() {
               <Link href="https://wa.me/2347054879560" target="_blank">
                 <FontAwesomeIcon
                   icon={faWhatsapp}
+                  className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"
+                />
+              </Link>
+              <Link href="tel:07041720078" target="_blank">
+                <FontAwesomeIcon
+                  icon={faPhone}
                   className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"
                 />
               </Link>

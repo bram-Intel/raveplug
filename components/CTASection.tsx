@@ -28,15 +28,15 @@ export default function CTASection() {
             your favorite artists or teams are coming to town.
           </p>
           <div>
-            <div className="px-6 py-2 rounded-md bg-[#DAA06D]">
-              <SignedOut>
+            <SignedOut>
+              <div className="px-6 py-2 rounded-md bg-[#DAA06D]">
                 <SignInButton />
-              </SignedOut>
-            </div>
+              </div>
+            </SignedOut>
             <SignedIn>
               <Link
                 href="/events"
-                className=" inline-flex bg-secondary items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 hover:bg-secondary/90 py-3 px-8 rounded-lg text-base font-medium"
+                className=" inline-flex bg-[#DAA06D]  items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 hover:bg-secondary/90 py-3 px-8 rounded-lg text-base font-medium"
               >
                 <Bookmark className="h-4 w-4 mr-1" />
                 View Events

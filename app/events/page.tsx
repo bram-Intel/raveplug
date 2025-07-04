@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import EventCard from "@/components/EventCard";
 import raveCartoon from "@/images/rave-cartoon.png";
 import Image from "next/image";
+import Link from "next/link";
 
 const EventListingPage: React.FC = () => {
   const events = useQuery(api.events.get);
@@ -40,6 +41,8 @@ const EventListingPage: React.FC = () => {
   return (
     <div className="pt-40 md:pt-24 pb-16 px-6">
       <div className="container-custom">
+
+        <Link href="/privacy">Privacy</Link>
         <div className="text-center mb-8">
           <motion.h1
             className="text-3xl font-bold mb-4"

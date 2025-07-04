@@ -1,7 +1,6 @@
 "use client";
 import { Calendar, Ticket, User } from "lucide-react";
 import SearchBar from "./SearchBar";
-import Link from "next/link";
 
 export default function HeroSection() {
   return (
@@ -39,7 +38,6 @@ export default function HeroSection() {
             15+ Events Monthly
           </span>
         </div>
-        <Link href="/privacy">Privacy</Link>
       </div>
     </section>
   );

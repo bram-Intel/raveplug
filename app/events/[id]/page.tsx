@@ -512,11 +512,6 @@ export default function EventDetailPage() {
 
 const faqs = [
   {
-    question: "What's the refund policy?",
-    answer:
-      "Tickets can be refunded up to 14 days before the event date. After that, tickets are non-refundable but can be resold through our official resale platform.",
-  },
-  {
     question: "Are there age restrictions for this event?",
     answer:
       "This event is open to all ages. However, attendees under 16 years must be accompanied by an adult (18+).",

@@ -27,11 +27,11 @@ export default function HeroSection() {
         <div className="flex flex-wrap mt-6 justify-center gap-4 text-sm text-gray-600">
           <span className="flex items-center gap-1">
             <User className="h-4 w-4 text-purple-600" />
-            50+ Happy Customers
+            100+ Happy Customers
           </span>
           <span className="flex items-center gap-1">
             <Ticket className="h-4 w-4 text-blue-600" />
-            400+ Tickets Sold
+            500+ Tickets Sold
           </span>
           <span className="flex items-center gap-1">
             <Calendar className="h-4 w-4 text-pink-600" />

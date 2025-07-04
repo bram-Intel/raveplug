@@ -51,13 +51,13 @@ export function SiteFooter() {
             ))}
 
             <div className="flex gap-6">
-              <Link href="https://snapchat.com/raveplug" target="_blank">
+              <Link href="https://snapchat.com/add/theraveplugng" target="_blank">
                 <FontAwesomeIcon
                   icon={faSnapchat}
                   className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"
                 />
               </Link>
-              <Link href="https://wa.me/2347079201179" target="_blank">
+              <Link href="https://wa.me/2347054879560" target="_blank">
                 <FontAwesomeIcon
                   icon={faWhatsapp}
                   className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"

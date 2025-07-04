@@ -7,13 +7,13 @@ import PopularEvents from "@/components/PopularEvents";
 
 export default function Home() {
   return (
-    <div className="">
+    <main className="">
       <HeroSection />
       <FeaturedEvents />
       <EventCarousel />
       <PopularEvents />
       <OtherServices />
       <CTASection />
-    </div>
+    </main>
   );
 }

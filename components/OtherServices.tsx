@@ -37,7 +37,7 @@ export default function OtherServices() {
   };
 
   return (
-    <section className="py-16 bg-white px-6">
+    <section className="py-16 bg-[#EADDCA] px-6">
       <div className="container-custom">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -65,7 +65,7 @@ export default function OtherServices() {
             >
               <Link
                 href={`/services`}
-                className="bg-secondary flex flex-col justify-center items-center hover:bg-secondary/85 h-full rounded-xl p-6 text-center transition-colors"
+                className="bg-[#C19A6B]/20 flex flex-col justify-center items-center hover:bg-secondary/85 h-full rounded-xl p-6 text-center transition-colors"
               >
                 <Image
                   src={service.icon}

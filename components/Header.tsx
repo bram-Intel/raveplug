@@ -74,9 +74,11 @@ function Header() {
             </div>
 
             <div className="btn btn-primary">
+              <div className="bg-[#DAA06D] px-4 py-2 rounded-md hover:bg-[#DAA06D]/80 hover:cursor-pointer">
               <SignedOut>
                 <SignInButton />
               </SignedOut>
+              </div>
               <SignedIn>
                 <UserButton />
               </SignedIn>

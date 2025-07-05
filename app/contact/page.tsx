@@ -38,8 +38,6 @@ export default function Contact() {
       });
 
       if (response.ok) {
-        const result = await response.json();
-        console.log("Email sent successfully:", result);
         alert("Thank you for your message! We'll get back to you soon.");
         setFormData({ name: "", email: "", subject: "", message: "" });
       } else {

@@ -27,7 +27,7 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
     <motion.div
       whileHover={{ y: -5 }}
       transition={{ duration: 0.2 }}
-      className={`bg-white rounded-xl shadow-soft overflow-hidden transition-shadow hover:shadow-medium group ${event.featured ? "col-span-2 md:col-span-2" : "col-span-1"}`}
+      className={`bg-white rounded-xl shadow-soft border overflow-hidden transition-shadow hover:shadow-medium group ${event.featured ? "col-span-2 md:col-span-2" : "col-span-1"}`}
     >
       <Link href={`/events/${event._id}`} className="block h-full">
         <div className="relative">

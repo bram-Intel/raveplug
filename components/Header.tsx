@@ -42,7 +42,7 @@ function Header() {
       className={`fixed top-0 left-0 right-0 z-50 p-4 transition-all duration-300 ${
         isScrolled
           ? "bg-white shadow-md py-3"
-          : "bg-transparent text-gray-900 py-5"
+          : "bg-transparent text-white   py-5"
       }`}
     >
       <div className="container-custom">
@@ -50,7 +50,7 @@ function Header() {
           <Link href="/" className="flex items-center">
             <Ticket className="h-8 w-8 text-black" />
             <span
-              className={`ml-2 text-xl font-bold text-gray-900 ${isScrolled ? "" : "text-primary-600"}`}
+              className={`ml-2 text-xl font-bold text-black ${isScrolled ? "" : "text-primary-600"}`}
             >
               RavePlug
             </span>
@@ -61,7 +61,7 @@ function Header() {
               <Link
                 key={idx}
                 href={link.href}
-                className="text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors "
+                className="text-sm font-medium  hover:text-primary-600 transition-colors "
               >
                 {link.name}
               </Link>
@@ -119,9 +119,9 @@ function Header() {
                 </SheetContent>
               </Sheet>
             </SignedIn>
-            <div>
+            <div className="mb-4">
               <SignedOut>
-                <div className=" border border-black rounded-md px-2">
+                <div className={` rounded-md px-4 py-1 ${isScrolled && "border border-purple-300"}`}>
                   <SignInButton />
                 </div>
               </SignedOut>

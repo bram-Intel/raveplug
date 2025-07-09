@@ -3,6 +3,8 @@ import CTASection from "@/components/CTASection";
 import FeaturedEvents from "@/components/FeaturedEvents";
 import HeroSection from "@/components/Hero";
 import OtherServices from "@/components/OtherServices";
+import Reviews from "@/components/Reviews";
+import StatsSection from "@/components/StatsSection";
 import UpcomingEvents from "@/components/UpcomingEvents";
 import VideoSection from "@/components/VideoSection";
 
@@ -15,6 +17,8 @@ export default function Home() {
       <VideoSection />
       <UpcomingEvents />
       <OtherServices />
+      <Reviews />
+      <StatsSection />
       <CTASection />
     </main>
   );

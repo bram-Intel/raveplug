@@ -79,8 +79,8 @@ export default function Component() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center mt-40 md:mt-24 justify-center p-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <Card className="w-full max-w-md ">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">
             Request Our Services

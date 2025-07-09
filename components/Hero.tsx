@@ -19,7 +19,7 @@ export default function HeroSection() {
       />
       <div className="relative max-w-7xl mx-auto text-center">
         <h1 className="text-4xl md:text-7xl font-bold mb-6">
-          <span className="bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-red-400 via-red-600 to-red-700 bg-clip-text text-transparent">
             Find Your Next
           </span>{" "}
           <br className="sm:hidden" />

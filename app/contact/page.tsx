@@ -61,7 +61,7 @@ export default function Contact() {
   };
 
   return (
-    <div className=" mt-40 sm:mt-24 min-h-screen bg-background">
+    <div className="min-h-screen bg-foreground text-background">
       {/* Main Contact Section */}
       <section className="py-20 px-4 md:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
@@ -124,7 +124,7 @@ export default function Contact() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full"
+                  className="w-full bg-red-700"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -142,7 +142,7 @@ export default function Contact() {
             {/* Contact Information */}
             <div>
               <h2 className="text-3xl font-bold mb-6">Get in touch</h2>
-              <p className="text-muted-foreground mb-8">
+              <p className="mb-8">
                 We&apos;re here to help and answer any question you might have.
                 We look forward to hearing from you.
               </p>
@@ -150,31 +150,29 @@ export default function Contact() {
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <div className="bg-primary/10 p-3 rounded-full">
-                    <Phone className="h-5 w-5 text-primary" />
+                    <Phone className="h-5 w-5 " />
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">Phone Number</h3>
-                    <p className="text-muted-foreground">+234 704 172 0078</p>
-                    <p className="text-muted-foreground">+234 703 992 0330</p>
+                    <p className="">+234 704 172 0078</p>
+                    <p className="">+234 703 992 0330</p>
                   </div>
                 </div>
 
                 <div className="flex items-start space-x-4">
                   <div className="bg-primary/10 p-3 rounded-full">
-                    <Mail className="h-5 w-5 text-primary" />
+                    <Mail className="h-5 w-5 " />
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">Email Address</h3>
-                    <p className="text-muted-foreground">
-                      raveplugng@gmail.com
-                    </p>
+                    <p className="">raveplugng@gmail.com</p>
                   </div>
                 </div>
               </div>
 
               {/* Response Time */}
-              <Card className="mt-8 p-6 bg-primary/5 border-primary/20">
-                <h3 className="font-semibold mb-2 text-primary">
+              <Card className="mt-8 p-6 border-primary/20">
+                <h3 className="font-semibold mb-2 ">
                   Quick Response
                 </h3>
                 <p className="text-sm text-muted-foreground">

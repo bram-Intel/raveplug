@@ -13,6 +13,7 @@ import {
   Check,
   Clock,
   OctagonXIcon,
+  RefreshCw,
 } from "lucide-react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
@@ -21,7 +22,6 @@ import { useQuery } from "convex/react";
 import { Doc, Id } from "@/convex/_generated/dataModel";
 import { api } from "@/convex/_generated/api";
 import { useStorageUrl } from "@/lib/utils";
-import Spinner from "@/components/Spinner";
 import Link from "next/link";
 import Image from "next/image";
 import { SignInButton, useUser } from "@clerk/nextjs";
@@ -58,15 +58,25 @@ export default function EventDetailPage() {
 
   if (!event || !availability) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Spinner />
+      <div className="min-h-screen bg-black text-white">
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <div className="text-center">
+              <RefreshCw className="h-12 w-12 text-red-500 mx-auto mb-4 animate-spin" />
+              <h2 className="text-2xl font-bold mb-2">Loading...</h2>
+              <p className="text-gray-400">
+                Please wait while we fetch the correct information.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!event) {
     return (
-      <div className="pt-40 md:pt-24 pb-16 text-center">
+      <div className="pb-16 text-center">
         <div className="container-custom">
           <h2 className="text-2xl font-bold mb-4">Event Not Found</h2>
           <p className="mb-6">
@@ -126,6 +136,7 @@ export default function EventDetailPage() {
         popup.newTransaction({
           key: pubKey ?? "",
           email: email ?? "",
+          transactionCharge: 50000,
           amount: price * 100,
           subaccountCode: subAccountCode ?? "",
           onSuccess: async (transaction) => {
@@ -139,7 +150,7 @@ export default function EventDetailPage() {
                   amount: price ?? 0,
                 },
               });
-              router.push("/tickets/purchase-success")
+              router.push("/tickets/purchase-success");
               console.log("Ticket purchase successful: ", result);
               toast.success("Ticket purchase successful");
             } catch (error) {
@@ -209,7 +220,7 @@ export default function EventDetailPage() {
   };
 
   return (
-    <div className="pt-40 md:pt-24 pb-16">
+    <div className="pb-16">
       <div className="relative">
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-transparent h-80"></div>
         <div className="h-80 w-full overflow-hidden">
@@ -231,7 +242,7 @@ export default function EventDetailPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="bg-white rounded-xl shadow-soft p-6 mb-8"
+              className="bg-black border border-red-300 text-white rounded-xl shadow-soft p-6 mb-8"
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between mb-4">
                 <div>
@@ -361,7 +372,7 @@ export default function EventDetailPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="bg-white rounded-xl shadow-soft p-6 sticky top-24"
+              className="bg-neutral-900 border border-red-300 text-white rounded-xl shadow-soft p-6 sticky top-24"
             >
               <h2 className="text-xl font-semibold mb-3">Tickets</h2>
               <h3 className="font-semibold mb-6">Select ticket to purchase</h3>
@@ -375,32 +386,34 @@ export default function EventDetailPage() {
                   return (
                     <div
                       key={ticket._id}
-                      className={`border rounded-lg p-6 cursor-pointer transition-all ${available === 0
-                        ? "border-gray-200 bg-gray-50 cursor-not-allowed opacity-60"
-                        : isSelected
-                          ? "border-primary bg-primary/5"
-                          : "border-gray-200 hover:border-primary/50"
-                        }`}
+                      className={`border-red-300 border rounded-lg p-6 cursor-pointer transition-all ${
+                        available === 0
+                          ? "border-gray-200 bg-gray-50 cursor-not-allowed opacity-60"
+                          : isSelected
+                            ? "border-secondary bg-primary/5"
+                            : "border-gray-200 hover:border-primary/50"
+                      }`}
                       onClick={() => available > 0 && setSelectedTicket(ticket)}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-lg font-semibold text-white">
                               {ticket.name}
                             </h3>
                             <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${ticket.type === "vip"
-                                ? "bg-purple-100 text-purple-800"
-                                : ticket.type === "premium"
-                                  ? "bg-blue-100 text-blue-800"
-                                  : "bg-green-100 text-green-800"
-                                }`}
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
+                                ticket.type === "vip"
+                                  ? "bg-purple-100 text-purple-800"
+                                  : ticket.type === "premium"
+                                    ? "bg-blue-100 text-blue-800"
+                                    : "bg-green-100 text-green-800"
+                              }`}
                             >
                               {ticket.type}
                             </span>
                           </div>
-                          <div className="text-sm text-gray-600">
+                          <div className="text-sm text-white">
                             {available > 0 ? (
                               <span className="text-green-600">
                                 Tickets available
@@ -411,12 +424,10 @@ export default function EventDetailPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-gray-900">
+                          <div className="text-2xl font-bold text-white">
                             {`₦${formatValue((ticket.price ?? 0).toFixed(2))}`}
                           </div>
-                          <div className="text-sm text-gray-600">
-                            per ticket
-                          </div>
+                          <div className="text-sm text-white">per ticket</div>
                         </div>
                       </div>
 
@@ -437,12 +448,12 @@ export default function EventDetailPage() {
                 {user ? (
                   <div>
                     {isEventOwner ? (
-                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-muted text-muted-foreground rounded-lg">
+                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-neutral-700 text-white rounded-lg">
                         <OctagonXIcon className="w-5 h-5" />
                         <span>You cannot buy a ticket for your own event</span>
                       </div>
                     ) : isPastEvent ? (
-                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-muted text-muted-foreground rounded-lg cursor-not-allowed">
+                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-neutral-700 text-muted rounded-lg cursor-not-allowed">
                         <Clock className="w-5 h-5" />
                         <span>Event has ended</span>
                       </div>
@@ -456,7 +467,7 @@ export default function EventDetailPage() {
                                 selectedTicket._id,
                               )
                             }
-                            className="w-full bg-primary text-white py-4 rounded-lg font-semibold text-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-secondary border border-red-300 text-white py-4 rounded-lg font-semibold text-lg hover:bg-secondary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {isLoading
                               ? "Processing..."
@@ -471,7 +482,7 @@ export default function EventDetailPage() {
                   </div>
                 ) : (
                   <SignInButton>
-                    <Button className="w-full bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg">
+                    <Button className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg">
                       Sign in to buy tickets
                     </Button>
                   </SignInButton>
@@ -526,10 +537,5 @@ const faqs = [
     question: "Is there parking available at the venue?",
     answer:
       "Yes, the venue offers paid parking facilities. We recommend arriving early or using public transportation as parking spaces are limited.",
-  },
-  {
-    question: "Can I transfer my tickets to someone else?",
-    answer:
-      "Yes, tickets can be transferred to another person through your account up to 24 hours before the event.",
   },
 ];

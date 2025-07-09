@@ -37,7 +37,7 @@ export default function OtherServices() {
   };
 
   return (
-    <section className="py-16 px-6 bg-neutral-700">
+    <section className="py-16 px-6 bg-neutral-800">
       <div className="container-custom">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

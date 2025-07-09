@@ -1,7 +1,7 @@
 export default function Page() {
   return (
-    <div className="mt-40 md:mt-24 ">
-      <div className="sm:px-20 px-5 py-5 border-t grid gap-2">
+    <div className="text-white">
+      <div className="sm:px-20 px-5 py-5 grid gap-2">
         <h1 className="text-xl font-bold">TERMS AND CONDITIONS</h1>
 
         <p className="text-wrap leading-10">

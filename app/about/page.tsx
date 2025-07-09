@@ -14,7 +14,7 @@ export default function Page() {
           <div className="mb-4 rounded-lg">About Our Company</div>
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
             We&apos;re building the future of{" "}
-            <span className="text-primary">Events</span>
+            <span className="text-[#EADDCA]  ">Events</span>
           </h1>
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
             Founded in 2025, we&apos;re a passionate team dedicated to creating
@@ -23,7 +23,7 @@ export default function Page() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/contact">
-              <Button size="lg">Get in Touch</Button>
+              <Button size="lg" className="bg-[#EADDCA]  ">Get in Touch</Button>
             </Link>
             <Link href="/events">
               <Button variant="outline" size="lg">

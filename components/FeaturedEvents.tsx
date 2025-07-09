@@ -26,7 +26,6 @@ export default function FeaturedEvents() {
   const featuredEvents = upcomingEvents
     .filter((event) => event.featured === true)
     .sort((a, b) => a.eventDate - b.eventDate);
-  console.log(featuredEvents);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -47,12 +46,10 @@ export default function FeaturedEvents() {
   };
 
   return (
-    <div className="max-w-7xl bg-gray-100 mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Header */}
-
+    <div className="max-w-7xl bg-neutral-900 mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="flex justify-between items-center mb-8">
         <motion.h2
-          className="md:text-3xl font-bold"
+          className="md:text-3xl font-bold text-red-200"
           initial={{ opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
@@ -68,7 +65,7 @@ export default function FeaturedEvents() {
         >
           <Link
             href="/events"
-            className="text-primary font-medium flex items-center hover:underline"
+            className="text-red-400 font-medium flex items-center hover:underline"
           >
             <span>View All</span>
             <ArrowRight className="ml-1 h-4 w-4" />
@@ -93,12 +90,12 @@ export default function FeaturedEvents() {
           </motion.div>
         ) : (
           <div>
-            <div className="bg-gray-50 rounded-lg p-12 text-center mb-12">
+            <div className="bg-neutral-700 rounded-lg p-12 text-center mb-12">
               <Ticket className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900">
+              <h3 className="text-lg font-medium text-black">
                 No featured events
               </h3>
-              <p className="text-gray-600 mt-1">
+              <p className="text-gray-200 mt-1">
                 Check back later for featured events
               </p>
             </div>

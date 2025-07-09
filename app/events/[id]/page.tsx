@@ -139,6 +139,7 @@ export default function EventDetailPage() {
                   amount: price ?? 0,
                 },
               });
+              router.push("/tickets/purchase-success")
               console.log("Ticket purchase successful: ", result);
               toast.success("Ticket purchase successful");
             } catch (error) {

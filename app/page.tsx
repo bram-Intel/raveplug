@@ -1,17 +1,19 @@
+import Browse from "@/components/BrowseSection";
 import CTASection from "@/components/CTASection";
-import { EventCarousel } from "@/components/EventCarousel";
 import FeaturedEvents from "@/components/FeaturedEvents";
 import HeroSection from "@/components/Hero";
 import OtherServices from "@/components/OtherServices";
-import PopularEvents from "@/components/PopularEvents";
+import UpcomingEvents from "@/components/UpcomingEvents";
+import VideoSection from "@/components/VideoSection";
 
 export default function Home() {
   return (
-    <main className="">
+    <main className="bg-black text-white">
       <HeroSection />
+      <Browse />
       <FeaturedEvents />
-      <EventCarousel />
-      <PopularEvents />
+      <VideoSection />
+      <UpcomingEvents />
       <OtherServices />
       <CTASection />
     </main>

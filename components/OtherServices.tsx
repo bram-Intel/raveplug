@@ -37,7 +37,7 @@ export default function OtherServices() {
   };
 
   return (
-    <section className="py-16 bg-[#EADDCA] px-6">
+    <section className="py-16 px-6 bg-neutral-700">
       <div className="container-custom">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -46,7 +46,7 @@ export default function OtherServices() {
           transition={{ duration: 0.5 }}
         >
           <h2 className="text-3xl font-bold mb-8 text-center">
-            Other Services by Rave Plug
+            Other Services by <span className="text-red-400">Rave Plug</span>
           </h2>
         </motion.div>
 
@@ -65,7 +65,7 @@ export default function OtherServices() {
             >
               <Link
                 href={`/services`}
-                className="bg-[#C19A6B]/20 flex flex-col justify-center items-center hover:bg-secondary/85 h-full rounded-xl p-6 text-center transition-colors"
+                className="bg-neutral-600 border border-red-200 flex flex-col justify-center items-center hover:bg-secondary/85 h-full rounded-xl p-6 text-center transition-colors"
               >
                 <Image
                   src={service.icon}

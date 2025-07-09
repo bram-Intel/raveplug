@@ -8,7 +8,7 @@ import { ArrowRight, Ticket } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
-export default function PopularEvents() {
+export default function UpcomingEvents() {
   const events = useQuery(api.events.get);
 
   if (!events) {
@@ -43,18 +43,18 @@ export default function PopularEvents() {
   };
 
   return (
-    <div className="max-w-7xl bg-gray-100 mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="max-w-7xl bg-neutral-900 mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Header */}
 
       <div className="flex justify-between items-center mb-8">
         <motion.h2
-          className="text-3xl font-bold"
+          className="md:text-3xl font-bold text-red-200"
           initial={{ opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-         Popular Events
+          Upcoming Events
         </motion.h2>
         <motion.div
           initial={{ opacity: 0, x: 20 }}
@@ -64,7 +64,7 @@ export default function PopularEvents() {
         >
           <Link
             href="/events"
-            className="text-primary font-medium flex items-center hover:underline"
+            className="text-red-400 font-medium flex items-center hover:underline"
           >
             <span>View All</span>
             <ArrowRight className="ml-1 h-4 w-4" />
@@ -89,12 +89,12 @@ export default function PopularEvents() {
           </motion.div>
         ) : (
           <div>
-            <div className="bg-gray-50 rounded-lg p-12 text-center mb-12">
+            <div className="bg-neutral-700 rounded-lg p-12 text-center mb-12">
               <Ticket className="w-12 h-12 text-gray-400 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900">
                 No upcoming events
               </h3>
-              <p className="text-gray-600 mt-1">
+              <p className="text-neutral-200 mt-1">
                 Check back later for new events
               </p>
             </div>

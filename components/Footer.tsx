@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 import logo from "@/images/ravelogo2.png";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPhone } from '@fortawesome/free-solid-svg-icons'
+import { faPhone } from "@fortawesome/free-solid-svg-icons";
 import {
   faSnapchat,
   faTiktok,
@@ -14,7 +14,7 @@ import {
 
 export function SiteFooter() {
   return (
-    <footer className="w-full mt-28 border-t bg-background px-6">
+    <footer className="w-full bg-black text-white px-6">
       <Shell>
         <section className="flex flex-col gap-10 lg:flex-row lg:gap-20">
           <section>
@@ -24,7 +24,7 @@ export function SiteFooter() {
                 alt="logo"
                 width={100}
                 height={100}
-                className=""
+                className="bg-red-400 rounded-lg"
               />
               <span className="sr-only">Home</span>
             </Link>
@@ -32,7 +32,9 @@ export function SiteFooter() {
           <section className="grid flex-1 grid-cols-1 gap-10 xxs:grid-cols-2 sm:grid-cols-4">
             {siteConfig.footerNav.map((item) => (
               <div key={item.title} className="space-y-3">
-                <h4 className="text-base font-medium">{item.title}</h4>
+                <h4 className="font-extrabold text-xl text-red-400">
+                  {item.title}
+                </h4>
                 <ul className="space-y-2.5">
                   {item.items.map((link) => (
                     <li key={link.title}>
@@ -52,7 +54,10 @@ export function SiteFooter() {
             ))}
 
             <div className="flex gap-6">
-              <Link href="https://snapchat.com/add/theraveplugng" target="_blank">
+              <Link
+                href="https://snapchat.com/add/theraveplugng"
+                target="_blank"
+              >
                 <FontAwesomeIcon
                   icon={faSnapchat}
                   className="w-7 h-7 text-muted-foreground hover:cursor-pointer hover:text-white"

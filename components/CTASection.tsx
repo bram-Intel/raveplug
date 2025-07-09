@@ -8,14 +8,14 @@ import { Card, CardContent } from "./ui/card";
 
 export default function CTASection() {
   return (
-    <section className="py-16 bg-[#EADDCA] border-t border-t-black">
+    <section className="py-16 bg-neutral-500 border-t border-t-black">
       <div className="mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         <div className="max-w-3xl mx-auto text-center">
           <div className="mb-12">
             <h2
               className="text-3xl md:text-4xl font-black mb-6 leading-tight text-center"
               style={{
-                background: `url('/bg.png') center/cover`,
+                background: `url('/rave.jpeg') center/cover`,
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 WebkitTextFillColor: "transparent",
@@ -75,16 +75,16 @@ function NewsletterSection() {
 
   if (isSubscribed) {
     return (
-      <section className=" px-4 ">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className=" px-4 py-2 border border-red-300 rounded-lg ">
+        <div className="max-w-4xl mx-auto text-center space-y-4">
           <div className="mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-800 rounded-full mb-4">
               <CheckCircle2 className="h-8 w-8 text-green-600" />
             </div>
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
               Welcome to the Community! 🎉
             </h2>
-            <p className="text-lg text-gray-600 mb-6">
+            <p className="text-lg text-white mb-6">
               Thank you for subscribing! Check your email for a confirmation
               message and your first exclusive content.
             </p>
@@ -96,13 +96,13 @@ function NewsletterSection() {
 
   return (
     <div className="space-y-8">
-      <Card className="px-5 p-3 shadow-lg border-0 bg-[#EADDCA]  backdrop-blur-sm">
-        <CardContent className="p-0">
+      <Card className="px-5 p-5 shadow-lg border-0 bg-neutral-600  backdrop-blur-sm">
+        <CardContent className="p-0 space-y-8">
           <div className="mb-6">
-            <h3 className="text-2xl font-semibold text-gray-900 mb-2">
+            <h3 className="text-2xl font-semibold text-white mb-2">
               Subscribe Now
             </h3>
-            <p className="text-gray-600">
+            <p className="text-white">
               Join thousands of professionals who trust us for their weekly dose
               of insights.
             </p>
@@ -121,7 +121,7 @@ function NewsletterSection() {
             </div>
             <Button
               type="submit"
-              className="w-full h-12 text-base bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-700 hover:to-purple-700"
+              className="w-full h-12 text-base bg-gradient-to-r from-red-500 to-red-800 hover:from-red-700 hover:to-purple-red"
               disabled={isLoading}
             >
               {isLoading ? (

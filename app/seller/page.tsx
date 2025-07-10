@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CircleAlert, EllipsisVertical, } from "lucide-react";
+import { CircleAlert, EllipsisVertical } from "lucide-react";
 import Link from "next/link";
 
 export default function DashBoardPage() {
@@ -24,7 +24,7 @@ export default function DashBoardPage() {
   if (!events) return null;
 
   return (
-    <div className="mt-40 md:mt-24 p-6">
+    <div className="p-6 text-white">
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-0 item-center justify-between mb-8">
         <div>
           <h1 className="md:text-3xl font-bold text-gray-900 sm:mb-2">

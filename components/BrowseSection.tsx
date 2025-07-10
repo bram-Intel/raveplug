@@ -60,7 +60,7 @@ export default function Browse() {
           ].map((genre) => (
             <Card
               key={genre.name}
-              className="bg-gradient-to-br ${genre.color} border-0 hover:scale-105 transition-transform cursor-pointer"
+              className=" border-0 bg-black  hover:scale-105 transition-transform cursor-pointer"
             >
               <Link href={genre.href}>
                 <CardContent className="p-6 text-center">

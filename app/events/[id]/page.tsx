@@ -467,7 +467,7 @@ export default function EventDetailPage() {
                                 selectedTicket._id,
                               )
                             }
-                            className="w-full bg-secondary border border-red-300 text-white py-4 rounded-lg font-semibold text-lg hover:bg-secondary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-red-400 text-white py-4 rounded-lg font-semibold text-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {isLoading
                               ? "Processing..."

@@ -1,6 +1,6 @@
 export default function Page() {
   return (
-    <div className="mt-40 md:mt-24 ">
+    <div className=" bg-black text-white">
       <div className="sm:px-20 px-5 py-5 border-t grid gap-2">
         <h1 className="text-xl font-bold">PRIVACY POLICY</h1>
 
@@ -42,10 +42,10 @@ export default function Page() {
         <p className="text-wrap leading-10">
           On Ticket Purchase, the email address provided by you(User) can and
           may be accessible to the Event host associated with the purchased
-          tickets, the Email address can and may be accessible to Rave Plug
-          for sending promotional contents and periodic emails. Rave Plug
-          collects and uses your personal information to operate its website(s)
-          and deliver the services you have requested.
+          tickets, the Email address can and may be accessible to Rave Plug for
+          sending promotional contents and periodic emails. Rave Plug collects
+          and uses your personal information to operate its website(s) and
+          deliver the services you have requested.
         </p>
       </div>
     </div>

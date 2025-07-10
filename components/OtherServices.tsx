@@ -65,7 +65,7 @@ export default function OtherServices() {
             >
               <Link
                 href={`/services`}
-                className="bg-neutral-600 border border-red-200 flex flex-col justify-center items-center hover:bg-secondary/85 h-full rounded-xl p-6 text-center transition-colors"
+                className="bg-neutral-800 border border-red-200 flex flex-col justify-center items-center hover:bg-neutral-900 h-full rounded-xl p-6 text-center transition-colors"
               >
                 <Image
                   src={service.icon}

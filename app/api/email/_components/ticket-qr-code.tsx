@@ -79,13 +79,7 @@ export const TicketQRCodeEmail = ({
             <Heading style={h2}>📱 Your Entry QR Code</Heading>
             <div style={qrContainer}>
               <div style={qrCodeWrapper}>
-                {/* QR Code Placeholder - In actual implementation, you'd generate this */}
                 <QRCode value={qrCodeData} className="w-32 h-32" />
-
-                <div style={qrCodePlaceholder}>
-                  <Text style={qrCodeText}>QR CODE</Text>
-                  <Text style={qrCodeSubtext}>Scan at venue entrance</Text>
-                </div>
               </div>
               <Text style={qrInstructions}>
                 <strong>📲 How to use:</strong>
@@ -324,32 +318,6 @@ const qrCodeWrapper = {
   display: "flex",
   justifyContent: "center",
   marginBottom: "20px",
-};
-
-const qrCodePlaceholder = {
-  width: "128px",
-  height: "128px",
-  backgroundColor: "#ffffff",
-  border: "4px solid #dc2626",
-  borderRadius: "8px",
-  display: "flex",
-  flexDirection: "column" as const,
-  alignItems: "center",
-  justifyContent: "center",
-  margin: "0 auto",
-};
-
-const qrCodeText = {
-  color: "#000000",
-  fontSize: "14px",
-  fontWeight: "700",
-  margin: "0",
-};
-
-const qrCodeSubtext = {
-  color: "#666666",
-  fontSize: "10px",
-  margin: "4px 0 0 0",
 };
 
 const qrInstructions = {

@@ -1,195 +1,509 @@
 "use client";
 
-import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
-import { useQuery } from "convex/react";
-import { format } from "date-fns";
 import { useRouter } from "next/navigation";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CircleAlert, EllipsisVertical } from "lucide-react";
+import {
+  Plus,
+  Calendar,
+  MapPin,
+  Users,
+  Eye,
+  Edit,
+  QrCode,
+  Search,
+  MoreVertical,
+  Zap,
+  Star,
+  Clock,
+  AlertCircle,
+  CheckCircle,
+  BarChart3,
+  Target,
+} from "lucide-react";
 import Link from "next/link";
+import { format } from "date-fns";
 
 export default function DashBoardPage() {
   const { user } = useUser();
   const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState<
+    "all" | "active" | "inactive"
+  >("all");
+
   const events = useQuery(api.events.getSellerEvents, {
     userId: user?.id ?? "",
   });
 
-  if (!events) return null;
+  if (!events) {
+    return (
+      <div className="min-h-screen bg-black text-white">
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <div className="text-center">
+              <div className="relative mb-8">
+                <div className="w-20 h-20 border-4 border-red-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <Zap className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-8 w-8 text-red-500" />
+              </div>
+              <h2 className="text-2xl font-bold mb-2">Loading Dashboard...</h2>
+              <p className="text-gray-400">Fetching your event data</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Filter events based on search and status
+  const filteredEvents = events.filter((event) => {
+    const matchesSearch = event.name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      filterStatus === "all" ||
+      (filterStatus === "active" ? event.active : !event.active);
+    return matchesSearch && matchesStatus;
+  });
+
+  // Calculate stats
+  const totalEvents = events.length;
+  const activeEvents = events.filter((e) => e.active).length;
+  const upcomingEvents = events.filter((e) => e.eventDate > Date.now()).length;
+  const totalCategories = new Set(events.map((e) => e.category)).size;
+  const featuredEvents = events.filter((e) => e.featured).length;
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.2,
+      },
+    },
+  };
 
   return (
-    <div className="p-6 text-white">
-      <div className="flex flex-col sm:flex-row gap-4 sm:gap-0 item-center justify-between mb-8">
-        <div>
-          <h1 className="md:text-3xl font-bold text-gray-900 sm:mb-2">
-            Seller Dashboard
-          </h1>
-          <p className="text-sm md:text-lg text-gray-600">
-            Manage your events and track performance
-          </p>
-        </div>
-        <button
-          onClick={() => router.push("/seller/new-event")}
-          className="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-secondary hover:text-secondary-foreground transition-colors shadow-sm"
+    <div className="min-h-screen bg-black text-white">
+      {/* Animated Background */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-10 w-32 h-32 bg-red-500/5 rounded-full animate-pulse"></div>
+        <div className="absolute bottom-20 right-10 w-48 h-48 bg-red-500/3 rounded-full animate-pulse delay-1000"></div>
+        <div className="absolute top-1/2 left-1/4 w-24 h-24 bg-red-500/5 rounded-full animate-pulse delay-500"></div>
+      </div>
+
+      <div className="relative container mx-auto px-4 py-8">
+        {/* Header */}
+        <motion.div
+          className="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between mb-8"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
         >
-          + Create Event
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600 mb-1">Total Events</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {events.length}
-              </p>
-            </div>
-            <div className="text-3xl">🎫</div>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600 mb-1">Categories</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {new Set(events.map((e) => e.category)).size}
-              </p>
-            </div>
-            <div className="text-3xl">📊</div>
-          </div>
-        </div>
-      </div>
-
-      {events.length === 0 ? (
-        <div className="bg-white rounded-lg shadow-sm border p-12 text-center">
-          <div className="text-6xl mb-4">🎭</div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
-            No events yet
-          </h3>
-          <p className="text-gray-600 mb-6">
-            Create your first event to get started selling tickets
-          </p>
-        </div>
-      ) : (
-        <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-          <div className="px-6 py-4 bg-muted">
-            <p className="text-muted-foreground flex gap-1">
-              <CircleAlert />
-              Add tickets to enable events
+          <div>
+            <h1 className="text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r from-white via-red-500 to-white bg-clip-text text-transparent">
+              Seller Dashboard
+            </h1>
+            <p className="text-xl text-gray-300">
+              Manage your events and track performance
             </p>
           </div>
-          <div className="px-6 py-4 border-b bg-gray-50">
-            <h2 className="text-lg font-semibold text-gray-900">Your Events</h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Event
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Category
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Date & Time
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Venue
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {events.map((event) => (
-                  <tr key={event._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center">
-                        <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900 line-clamp-1">
-                            {event.name}
-                          </div>
-                          <div className="text-sm text-gray-500 flex items-center gap-1">
-                            {event.featured && (
-                              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
-                                Featured
-                              </span>
-                            )}
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Button
+              onClick={() => router.push("/seller/new-event")}
+              size="lg"
+              className="bg-red-600 hover:bg-red-700 text-white px-8 py-4 text-lg font-semibold shadow-lg hover:shadow-red-500/25"
+            >
+              <Plus className="h-5 w-5 mr-2" />
+              Create Event
+            </Button>
+          </motion.div>
+        </motion.div>
+
+        {/* Stats Cards */}
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.div>
+            <Card className="bg-gray-900/50 border-gray-800 hover:border-red-500/50 transition-all duration-300 backdrop-blur-sm">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-400 mb-1">Total Events</p>
+                    <p className="text-3xl font-bold text-white">
+                      {totalEvents}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-red-500/20 rounded-full">
+                    <Calendar className="h-8 w-8 text-red-500" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div>
+            <Card className="bg-gray-900/50 border-gray-800 hover:border-green-500/50 transition-all duration-300 backdrop-blur-sm">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-400 mb-1">Active Events</p>
+                    <p className="text-3xl font-bold text-white">
+                      {activeEvents}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-green-500/20 rounded-full">
+                    <CheckCircle className="h-8 w-8 text-green-500" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div>
+            <Card className="bg-gray-900/50 border-gray-800 hover:border-blue-500/50 transition-all duration-300 backdrop-blur-sm">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-400 mb-1">Upcoming</p>
+                    <p className="text-3xl font-bold text-white">
+                      {upcomingEvents}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-blue-500/20 rounded-full">
+                    <Clock className="h-8 w-8 text-blue-500" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div>
+            <Card className="bg-gray-900/50 border-gray-800 hover:border-yellow-500/50 transition-all duration-300 backdrop-blur-sm">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-400 mb-1">Featured</p>
+                    <p className="text-3xl font-bold text-white">
+                      {featuredEvents}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-yellow-500/20 rounded-full">
+                    <Star className="h-8 w-8 text-yellow-500" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div>
+            <Card className="bg-gray-900/50 border-gray-800 hover:border-purple-500/50 transition-all duration-300 backdrop-blur-sm">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-400 mb-1">Categories</p>
+                    <p className="text-3xl font-bold text-white">
+                      {totalCategories}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-purple-500/20 rounded-full">
+                    <Target className="h-8 w-8 text-purple-500" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </motion.div>
+
+        {/* Search and Filters */}
+        <motion.div
+          className="mb-8"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+        >
+          <Card className="bg-gray-900/50 border-gray-800 backdrop-blur-sm">
+            <CardContent className="p-6">
+              <div className="flex flex-col lg:flex-row gap-4 items-center">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                  <Input
+                    placeholder="Search your events..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 bg-gray-800/50 border-gray-700 text-white placeholder-gray-400"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant={filterStatus === "all" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setFilterStatus("all")}
+                    className={
+                      filterStatus === "all"
+                        ? "bg-red-600 hover:bg-red-700"
+                        : "border-gray-600 text-gray-300 bg-transparent"
+                    }
+                  >
+                    All
+                  </Button>
+                  <Button
+                    variant={filterStatus === "active" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setFilterStatus("active")}
+                    className={
+                      filterStatus === "active"
+                        ? "bg-red-600 hover:bg-red-700"
+                        : "border-gray-600 text-gray-300 bg-transparent"
+                    }
+                  >
+                    Active
+                  </Button>
+                  <Button
+                    variant={
+                      filterStatus === "inactive" ? "default" : "outline"
+                    }
+                    size="sm"
+                    onClick={() => setFilterStatus("inactive")}
+                    className={
+                      filterStatus === "inactive"
+                        ? "bg-red-600 hover:bg-red-700"
+                        : "border-gray-600 text-gray-300 bg-transparent"
+                    }
+                  >
+                    Inactive
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Events Content */}
+        <AnimatePresence mode="wait">
+          {filteredEvents.length === 0 ? (
+            <motion.div
+              key="empty-state"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.5 }}
+            >
+              <Card className="bg-gray-900/50 border-gray-800 backdrop-blur-sm">
+                <CardContent className="p-12 text-center">
+                  <div className="relative mb-8">
+                    <div className="w-32 h-32 bg-gray-800 rounded-full mx-auto flex items-center justify-center">
+                      <Calendar className="h-16 w-16 text-gray-600" />
+                    </div>
+                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                      <span className="text-white text-sm font-bold">0</span>
+                    </div>
+                  </div>
+                  <h3 className="text-2xl font-bold mb-4 text-gray-300">
+                    {events.length === 0 ? "No Events Yet" : "No Events Found"}
+                  </h3>
+                  <p className="text-gray-500 mb-8 max-w-md mx-auto">
+                    {events.length === 0
+                      ? "Create your first event to get started selling tickets and building your rave empire!"
+                      : "Try adjusting your search or filters to find your events."}
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                    <Button
+                      onClick={() => router.push("/seller/new-event")}
+                      className="bg-red-600 hover:bg-red-700"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create Your First Event
+                    </Button>
+                    {events.length > 0 && (
+                      <Button
+                        onClick={() => {
+                          setSearchTerm("");
+                          setFilterStatus("all");
+                        }}
+                        variant="outline"
+                        className="border-gray-600 text-gray-300 bg-transparent"
+                      >
+                        Clear Filters
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="events-list"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <Card className="bg-gray-900/50 border-gray-800 backdrop-blur-sm overflow-hidden">
+                <CardHeader className="bg-gray-800/50 border-b border-gray-700">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
+                      <BarChart3 className="h-6 w-6 text-red-500" />
+                      Your Events ({filteredEvents.length})
+                    </CardTitle>
+                    <div className="flex items-center gap-2 text-sm text-gray-400">
+                      <AlertCircle className="h-4 w-4" />
+                      Add tickets to enable events
+                    </div>
+                  </div>
+                </CardHeader>
+
+                <div className="overflow-x-auto">
+                  <motion.div
+                    variants={containerVariants}
+                    initial="hidden"
+                    animate="visible"
+                  >
+                    {filteredEvents.map((event, index) => (
+                      <motion.div
+                        key={event._id}
+                        custom={index}
+                        className="border-b border-gray-800 last:border-b-0 hover:bg-gray-800/30 transition-colors"
+                      >
+                        <div className="p-6">
+                          <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+                            {/* Event Info */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <h3 className="text-lg font-bold text-white truncate">
+                                      {event.name}
+                                    </h3>
+                                    {event.featured && (
+                                      <Badge className="bg-yellow-600 text-white">
+                                        <Star className="h-3 w-3 mr-1" />
+                                        Featured
+                                      </Badge>
+                                    )}
+                                  </div>
+
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                                    <div className="flex items-center gap-2 text-gray-300">
+                                      <Target className="h-4 w-4 text-red-500" />
+                                      <Badge
+                                        variant="outline"
+                                        className="border-gray-600 text-gray-300"
+                                      >
+                                        {event.category}
+                                      </Badge>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-gray-300">
+                                      <Calendar className="h-4 w-4 text-red-500" />
+                                      <span>
+                                        {format(
+                                          new Date(event.eventDate),
+                                          "MMM d, yyyy",
+                                        )}
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-gray-300">
+                                      <MapPin className="h-4 w-4 text-red-500" />
+                                      <span className="truncate">
+                                        {event.venue?.name}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Actions */}
+                                <div className="flex items-center gap-2">
+                                  <Button
+                                    asChild
+                                    size="sm"
+                                    variant="outline"
+                                    className="border-gray-600 text-gray-300 bg-transparent hover:bg-gray-700"
+                                  >
+                                    <Link href={`/events/${event._id}`}>
+                                      <Eye className="h-4 w-4 mr-1" />
+                                      View
+                                    </Link>
+                                  </Button>
+
+                                  <Link
+                                    href={`/scanner/${event._id}`}
+                                    className="flex border-gray-600 px-2 border p-1 rounded-md text-white bg-transparent items-center w-full"
+                                  >
+                                    <QrCode className="h-4 w-4 mr-2" />
+                                    Scan
+                                  </Link>
+
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        className="border-gray-600 text-gray-300 bg-transparent hover:bg-gray-700"
+                                      >
+                                        <MoreVertical className="h-4 w-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent className="bg-gray-800 border-gray-700">
+                                      <DropdownMenuItem className="text-gray-300 hover:bg-gray-700">
+                                        <Link
+                                          href={`/seller/events/${event._id}/tickets`}
+                                          className="flex items-center w-full"
+                                        >
+                                          <Users className="h-4 w-4 mr-2" />
+                                          Manage Tickets
+                                        </Link>
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem className="text-gray-300 hover:bg-gray-700">
+                                        <Link
+                                          href={`/seller/events/${event._id}/edit`}
+                                          className="flex items-center w-full"
+                                        >
+                                          <Edit className="h-4 w-4 mr-2" />
+                                          Edit Event
+                                        </Link>
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem className="text-gray-300 hover:bg-gray-700">
+                                        <Link
+                                          href={`/scanner/${event._id}`}
+                                          className="flex items-center w-full"
+                                        >
+                                          <QrCode className="h-4 w-4 mr-2" />
+                                          Scan Tickets
+                                        </Link>
+                                      </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                </div>
+                              </div>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                        {event.category}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      <div>
-                        {format(new Date(event?.eventDate), "EEE, MMM d, yyyy")}
-                      </div>
-                      <div className="text-gray-500">{event.time}</div>
-                    </td>
-                    <td className=" px-6 py-4 text-sm text-gray-900">
-                      <div className="line-clamp-1">{event.venue.name}</div>
-                      <div className="text-gray-500 line-clamp-1">
-                        {event.venue.city}, {event.venue.state}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${event.active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
-                      >
-                        {event.active ? "Active" : "Disabled"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger>
-                          <EllipsisVertical />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuItem>
-                            <Link href={`/seller/events/${event._id}/tickets`}>
-                              Manage Tickets
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Link href={`/seller/events/${event._id}/edit`}>
-                              Edit Event
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Link href={`/scanner/${event._id}`}>
-                              Scan Tickets
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem disabled={true}>
-                            Delete Event
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+                      </motion.div>
+                    ))}
+                  </motion.div>
+                </div>
+              </Card>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

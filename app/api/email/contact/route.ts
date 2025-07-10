@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import ContactFormEmail from "../_components/contact-email";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -9,13 +10,13 @@ export async function POST(req: Request) {
     const { data, error } = await resend.emails.send({
       from: "support@raveplugng.com",
       to: "raveplugng@gmail.com",
-      subject: "Customer Support- Rave Plug",
-      html: `<p>Customer support form</p>
-<p>Name: ${fullName}</p>
-<p>Email: ${email}</p>
-<p>Subject: ${subject}</p>
-<p>Message: ${message}</p>
-`,
+      subject: "Customer Support - Rave Plug",
+      react: ContactFormEmail({
+        fullName: fullName,
+        email: email,
+        subject: subject,
+        message: message,
+      }),
     });
 
     if (error) {

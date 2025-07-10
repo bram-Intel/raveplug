@@ -111,7 +111,7 @@ export default function ScannerPage() {
   };
 
   return (
-    <div className="mt-40 sm:mt-24 p-2">
+    <div className="p-2 border border-red-300 flex flex-col justify-center items-center">
       <div style={styles.controls}>
         <select onChange={(e) => setDeviceId(e.target.value)}>
           <option value={undefined}>Select a device</option>

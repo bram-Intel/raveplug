@@ -1,44 +1,70 @@
-import { Resend } from "resend";
+import { type NextRequest, NextResponse } from "next/server";
+import { getConvexClient } from "@/lib/convex";
+import { api } from "@/convex/_generated/api";
+import { sendTicketQRCode } from "@/lib/email-service";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
-    const { qrCodeImage, email } = await req.json();
+    const { email, eventId, userId, ticketId } = await req.json();
 
-    if (!qrCodeImage) {
-      return Response.json(
-        {
-          error: "Missing Email or Image in request body.",
-        },
-        { status: 400 },
+    const convex = getConvexClient();
+
+    // Get user tickets
+    const tickets = await convex.query(api.events.getUserTickets, { userId });
+    const latestTicket = tickets[tickets.length - 1];
+
+    if (!latestTicket) {
+      return NextResponse.json(
+        { error: "No ticket found for user" },
+        { status: 404 },
       );
     }
-    const base64Data = qrCodeImage.replace(
-      /^data:image\/(png|jpeg);base64,/,
-      "",
-    );
 
-    const { data, error } = await resend.emails.send({
-      from: "support@raveplugng.com",
-      to: email,
-      subject: "Ticket Purchase - Rave Plug",
-      html: "<p>Congrats on your ticket purchase</p>",
-      attachments: [
-        {
-          filename: "qrcode.png",
-          content: base64Data,
-          contentType: "png",
-        },
-      ],
-    });
+    // Get event details
+    const event = await convex.query(api.events.getById, { eventId });
 
-    if (error) {
-      return Response.json({ error }, { status: 500 });
+    if (!event) {
+      return NextResponse.json({ error: "Event not found" }, { status: 404 });
     }
 
-    return Response.json(data);
+    // Format event date
+    const eventDate = new Date(event.eventDate).toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    // Send QR code email
+    const result = await sendTicketQRCode({
+      email,
+      eventId,
+      userId,
+      ticketId,
+      eventName: event.name,
+      eventDate,
+      eventVenue: event.venue?.name || "TBD",
+      purchaseId: latestTicket._id,
+    });
+
+    if (!result.success) {
+      return NextResponse.json(
+        { error: "Failed to send QR code email" },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "QR code email sent successfully",
+    });
   } catch (error) {
-    return Response.json({ error }, { status: 500 });
+    console.error("Error in send-ticket-qr route:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

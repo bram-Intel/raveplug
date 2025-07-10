@@ -28,7 +28,7 @@ async function TicketSuccess() {
           </p>
         </div>
 
-        <Ticket sendToEmail={true} purchaseId={latestTicket._id} />
+        <Ticket sendToEmail={false} purchaseId={latestTicket._id} />
       </div>
     </div>
   );

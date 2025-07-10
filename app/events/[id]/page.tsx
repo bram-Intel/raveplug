@@ -141,7 +141,7 @@ export default function EventDetailPage() {
           subaccountCode: subAccountCode ?? "",
           onSuccess: async (transaction) => {
             try {
-              const result = await convex.mutation(api.events.purchaseTicket, {
+              await convex.mutation(api.events.purchaseTicket, {
                 eventId: eventID,
                 userId: user.id,
                 ticketId: ticketId,
@@ -150,8 +150,20 @@ export default function EventDetailPage() {
                   amount: price ?? 0,
                 },
               });
-              router.push("/tickets/purchase-success");
-              console.log("Ticket purchase successful: ", result);
+
+              await fetch("/api/email/", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  eventId: eventID,
+                  userId: user.id,
+                  ticketId: ticketId,
+                  email: email
+                }),
+              });
+
               toast.success("Ticket purchase successful");
             } catch (error) {
               console.error("Error processing ticket purchase:", error);

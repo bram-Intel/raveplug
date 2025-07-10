@@ -7,17 +7,17 @@ export default function Page() {
     redirect("/seller");
   }
   return (
-    <div className="mt-40 md:mt-32 p-2">
+    <div className="p-2">
       <div className="flex items-center gap-4 mb-8">
         <form action={onSubmit}>
           <button
             type="submit"
-            className="text-primary hover:underline flex items-center gap-2"
+            className="text-secondary hover:underline flex items-center gap-2"
           >
             ← Back to Dashboard
           </button>
         </form>
-        <h1 className="sm:text-3xl font-bold text-gray-900">
+        <h1 className="sm:text-3xl font-bold text-secondary">
           Create New Event
         </h1>
       </div>

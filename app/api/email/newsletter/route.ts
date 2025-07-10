@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import NewsletterSignupEmail from "../_components/email-list";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -12,7 +13,6 @@ export async function POST(req: Request) {
       audienceId: "948be996-2d09-4d22-8792-ba12ee435dd1",
     });
     if (contactError) {
-      console.log(contactError);
       return Response.json(
         { contactError, message: "failed" },
         { status: 500 },
@@ -23,8 +23,7 @@ export async function POST(req: Request) {
       from: "newsletter@raveplugng.com",
       to: email,
       subject: "Newsletter - Rave Plug",
-      html: `<p>Thank you for joining the rave plug email list</p>
-`,
+      react: NewsletterSignupEmail(),
     });
 
     if (error) {

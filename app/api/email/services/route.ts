@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import ServiceRequestEmail from "../_components/services-email";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -8,15 +9,9 @@ export async function POST(req: Request) {
 
     const { data, error } = await resend.emails.send({
       from: "services@raveplugng.com",
-      to: "raveplugng@gmail.com",
+      to: "elameendaiyabu@gmail.com",
       subject: "Service Support - Rave Plug",
-      html: `<p>Service support form</p>
-<p>Name: ${name}</p>
-<p>Email: ${email}</p>
-<p>Phone: ${phone}</p>
-<p>Service Needed: ${service}</p>
-<p>For Event: ${event}</p>
-`,
+      react: ServiceRequestEmail({ name, phone, email, service, event }),
     });
 
     if (error) {

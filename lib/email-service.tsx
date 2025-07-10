@@ -1,0 +1,59 @@
+import TicketQRCodeEmail from "@/app/api/email/_components/ticket-qr-code";
+import { Resend } from "resend";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+export async function sendTicketQRCode({
+  email,
+  eventId,
+  userId,
+  ticketId,
+  eventName,
+  eventDate,
+  eventVenue,
+  purchaseId,
+}: {
+  email: string;
+  eventId: string;
+  userId: string;
+  ticketId: string;
+  eventName: string;
+  eventDate: string;
+  eventVenue: string;
+  purchaseId: string;
+}) {
+  // Generate QR code data
+  const qrCodeData = JSON.stringify({
+    purchaseId,
+    userId,
+    ticketId,
+    eventId,
+    status: "valid",
+  });
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: "support@raveplugng.com",
+      to: email,
+      subject: `🎫 Your Ticket QR Code - ${eventName}`,
+      react: TicketQRCodeEmail({
+        email,
+        eventName,
+        eventDate,
+        eventVenue,
+        purchaseId,
+        qrCodeData,
+      }),
+    });
+
+    if (error) {
+      console.error("Error sending QR code email:", error);
+      return { success: false, error };
+    }
+
+    return { success: true, data };
+  } catch (error) {
+    console.error("Failed to send QR code email:", error);
+    return { success: false, error };
+  }
+}

@@ -1,5 +1,5 @@
 import { api } from "@/convex/_generated/api";
-import { Doc, Id } from "@/convex/_generated/dataModel";
+import { Doc } from "@/convex/_generated/dataModel";
 import { useUser } from "@clerk/nextjs";
 import { useQuery, useMutation } from "convex/react";
 import { useState } from "react";
@@ -32,7 +32,6 @@ export default function TicketManagement({ event }: TicketManagementProps) {
   const tickets = useQuery(api.tickets.getEventTickets, { eventId: event._id });
   const createTicket = useMutation(api.tickets.createTicket);
   const updateTicket = useMutation(api.tickets.updateTicket);
-  const deleteTicket = useMutation(api.tickets.deleteTicket);
   const router = useRouter();
 
   const [showForm, setShowForm] = useState(false);
@@ -116,28 +115,6 @@ export default function TicketManagement({ event }: TicketManagementProps) {
     setShowForm(true);
   };
 
-  const handleDeleteTicket = async (ticketId: string) => {
-    if (!confirm("Are you sure you want to delete this ticket type?")) {
-      return;
-    }
-
-    try {
-      if (user?.id) {
-        await deleteTicket({
-          ticketId: ticketId as Id<"tickets">,
-          userId: user.id,
-        });
-        toast.success("Ticket deleted successfully");
-      } else {
-        toast.error("unable to delete ticket");
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-      toast.error(error.message || "Failed to delete ticket");
-      console.error(error);
-    }
-  };
-
   if (!tickets) {
     return (
       <div className="flex justify-center py-12">
@@ -161,20 +138,20 @@ export default function TicketManagement({ event }: TicketManagementProps) {
   );
 
   return (
-    <div className="max-w-6xl mx-auto p-2">
+    <div className="max-w-6xl text-white mx-auto p-2">
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
         <button
           onClick={() => router.push("/seller")}
-          className="text-primary hover:underline flex items-center gap-2"
+          className="text-secondary hover:underline flex items-center gap-2"
         >
           ← Back to Events
         </button>
         <div>
-          <h1 className="md:text-3xl font-bold text-gray-900">
+          <h1 className="md:text-3xl font-bold text-secondary">
             Manage Tickets
           </h1>
-          <p className="text-gray-600">{event.name}</p>
+          <p className="text-secondary">{event.name}</p>
         </div>
       </div>
 
@@ -224,7 +201,7 @@ export default function TicketManagement({ event }: TicketManagementProps) {
                 setShowForm(true);
               }
             }}
-            className="bg-primary text-white px-6 py-2 rounded-lg hover:bg-primary-hover transition-colors"
+            className="bg-red-400 text-black px-6 py-2 rounded-lg hover:bg-primary-hover transition-colors"
           >
             {showForm ? "Cancel" : "+ Add Ticket Type"}
           </button>
@@ -395,12 +372,13 @@ export default function TicketManagement({ event }: TicketManagementProps) {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${ticket.type === "vip"
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
+                            ticket.type === "vip"
                               ? "bg-purple-100 text-purple-800"
                               : ticket.type === "premium"
                                 ? "bg-blue-100 text-blue-800"
                                 : "bg-green-100 text-green-800"
-                            }`}
+                          }`}
                         >
                           {ticket.type}
                         </span>
@@ -433,7 +411,7 @@ export default function TicketManagement({ event }: TicketManagementProps) {
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <DropdownMenu>
                           <DropdownMenuTrigger>
-                            <EllipsisVertical />
+                            <EllipsisVertical className="text-black" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
                             <DropdownMenuItem>
@@ -443,16 +421,6 @@ export default function TicketManagement({ event }: TicketManagementProps) {
                                 title="Edit ticket"
                               >
                                 Edit Ticket
-                              </button>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <button
-                                onClick={() => handleDeleteTicket(ticket._id)}
-                                className="text-red-600 hover:text-red-800 transition-colors p-2 hover:bg-red-50 rounded"
-                                title="Delete ticket"
-                                disabled={(ticket.soldQuantity || 0) > 0}
-                              >
-                                Delete Ticket
                               </button>
                             </DropdownMenuItem>
                           </DropdownMenuContent>

@@ -8,7 +8,6 @@ import {
   Text,
   Section,
   Link,
-  Img,
 } from "@react-email/components";
 import QRCode from "react-qr-code";
 
@@ -19,7 +18,7 @@ interface TicketQRCodeEmailProps {
   eventVenue: string;
   purchaseId: string;
   qrCodeData: string;
-  qrCodeImage: string;
+  qrCodeImage?: string;
   customerName?: string;
 }
 
@@ -29,7 +28,6 @@ export const TicketQRCodeEmail = ({
   eventDate,
   eventVenue,
   qrCodeData,
-  qrCodeImage,
   purchaseId,
   customerName = "Raver",
 }: TicketQRCodeEmailProps) => {
@@ -83,11 +81,7 @@ export const TicketQRCodeEmail = ({
             <div style={qrContainer}>
               <div style={qrCodeWrapper}>
                 <QRCode value={qrCodeData} className="w-32 h-32" />
-                <Img
-                  src={qrCodeImage}
-                  alt="QR Code"
-                  style={{ width: "128px", height: "128px" }}
-                />
+                <Text>Ticket is attached to email, scroll to download. Thank you</Text>
               </div>
               <Text style={qrInstructions}>
                 <strong>📲 How to use:</strong>

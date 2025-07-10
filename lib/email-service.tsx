@@ -33,6 +33,7 @@ export async function sendTicketQRCode({
   });
 
   const qrCodeImage = await generateQRCodeImage(qrCodeData);
+  const b64 = qrCodeImage.replace(/^data:image\/(png|jpeg);base64,/, "");
 
   try {
     const { data, error } = await resend.emails.send({
@@ -48,6 +49,12 @@ export async function sendTicketQRCode({
         qrCodeData,
         qrCodeImage,
       }),
+      attachments: [
+        {
+          filename: "ticket.png",
+          content: b64,
+        },
+      ],
     });
 
     if (error) {

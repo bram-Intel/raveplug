@@ -1,5 +1,6 @@
 import TicketQRCodeEmail from "@/app/api/email/_components/ticket-qr-code";
 import { Resend } from "resend";
+import generateQRCodeImage from "./generate-image";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -31,6 +32,8 @@ export async function sendTicketQRCode({
     status: "valid",
   });
 
+  const qrCodeImage = await generateQRCodeImage(qrCodeData);
+
   try {
     const { data, error } = await resend.emails.send({
       from: "support@raveplugng.com",
@@ -43,6 +46,7 @@ export async function sendTicketQRCode({
         eventVenue,
         purchaseId,
         qrCodeData,
+        qrCodeImage,
       }),
     });
 

@@ -9,6 +9,7 @@ export default function Test() {
       eventDate="akjs"
       eventName="kasjak"
       eventVenue="kajska"
+      qrCodeImage="jjh"
     />
   );
 }

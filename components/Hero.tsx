@@ -1,7 +1,7 @@
 "use client";
 import { Calendar, Ticket, User } from "lucide-react";
 import SearchBar from "./SearchBar";
-import rave from "@/images/rave.jpeg";
+import rave from "@/images/rave5.jpg";
 import Image from "next/image";
 
 export default function HeroSection() {

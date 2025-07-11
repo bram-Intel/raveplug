@@ -81,7 +81,9 @@ export const TicketQRCodeEmail = ({
             <div style={qrContainer}>
               <div style={qrCodeWrapper}>
                 <QRCode value={qrCodeData} className="w-32 h-32" />
-                <Text>Ticket is attached to email, scroll to download. Thank you</Text>
+                <Text>
+                  Ticket is attached to email, scroll to download. Thank you
+                </Text>
               </div>
               <Text style={qrInstructions}>
                 <strong>📲 How to use:</strong>
@@ -157,15 +159,15 @@ export const TicketQRCodeEmail = ({
               Questions? Contact our support team.
             </Text>
             <Text style={footerLinks}>
-              <Link href="https://raveplug.com/tickets" style={footerLink}>
+              <Link href="https://raveplugng.com/tickets" style={footerLink}>
                 My Tickets
               </Link>{" "}
               •{" "}
-              <Link href="https://raveplug.com/events" style={footerLink}>
+              <Link href="https://raveplugng.com/events" style={footerLink}>
                 More Events
               </Link>{" "}
               •{" "}
-              <Link href="https://raveplug.com/contact" style={footerLink}>
+              <Link href="https://raveplugng.com/contact" style={footerLink}>
                 Support
               </Link>
             </Text>

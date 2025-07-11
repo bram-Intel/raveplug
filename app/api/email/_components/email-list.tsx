@@ -9,7 +9,6 @@ import {
   Button,
   Section,
   Hr,
-  Link,
 } from "@react-email/components";
 
 export const NewsletterSignupEmail = () => (
@@ -83,42 +82,6 @@ export const NewsletterSignupEmail = () => (
         </Section>
 
         <Hr style={hr} />
-
-        {/* Footer */}
-        <Section style={footer}>
-          <Text style={footerText}>
-            Keep the energy alive! Follow us for daily updates:
-          </Text>
-          <Text style={socialLinks}>
-            <Link
-              href="https://snapchat.com/add/theraveplugng"
-              style={socialLink}
-            >
-              Snapchat
-            </Link>
-            •
-            <Link href="https://wa.me/2347054879560" style={socialLink}>
-              Whatsapp
-            </Link>
-            •
-            <Link href="tel:07041720078" style={socialLink}>
-              Phone
-            </Link>
-            •
-            <Link
-              href="https://www.tiktok.com/@theraveplugng"
-              style={socialLink}
-            >
-              Tiktok
-            </Link>
-          </Text>
-
-          <Text style={copyright}>
-            © 2025 Rave Plug. All rights reserved.
-            <br />
-            Connecting you to events nationwide
-          </Text>
-        </Section>
       </Container>
     </Body>
   </Html>
@@ -245,35 +208,5 @@ const statsText = {
   color: "#e5e5e5",
   fontSize: "14px",
   lineHeight: "22px",
-  margin: "0",
-};
-
-const footer = {
-  textAlign: "center" as const,
-  marginTop: "40px",
-};
-
-const footerText = {
-  color: "#888888",
-  fontSize: "14px",
-  margin: "0 0 12px",
-};
-
-const socialLinks = {
-  color: "#888888",
-  fontSize: "14px",
-  margin: "0 0 24px",
-};
-
-const socialLink = {
-  color: "#dc2626",
-  textDecoration: "none",
-  margin: "0 4px",
-};
-
-const copyright = {
-  color: "#444444",
-  fontSize: "11px",
-  lineHeight: "16px",
   margin: "0",
 };

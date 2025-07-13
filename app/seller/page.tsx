@@ -37,6 +37,7 @@ import {
 import Link from "next/link";
 import { format } from "date-fns";
 import CreatePaymentSubaccount from "@/components/CreatepaymentSubaccount";
+import PaystackAccountDialog from "@/components/PaystackAccountDialog";
 
 export default function DashBoardPage() {
   const { user } = useUser();
@@ -134,7 +135,11 @@ export default function DashBoardPage() {
               Manage your events and track performance
             </p>
           </div>
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            className="gap-2 grid"
+            whileTap={{ scale: 0.95 }}
+          >
             <Button
               onClick={() => router.push("/seller/new-event")}
               size="lg"
@@ -143,6 +148,7 @@ export default function DashBoardPage() {
               <Plus className="h-5 w-5 mr-2" />
               Create Event
             </Button>
+            <PaystackAccountDialog subaccountId={paystackSubAccountCode} />
           </motion.div>
         </motion.div>
 

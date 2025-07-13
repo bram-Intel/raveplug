@@ -136,7 +136,6 @@ export default function EventDetailPage() {
         popup.newTransaction({
           key: pubKey ?? "",
           email: email ?? "",
-          transactionCharge: 50000,
           amount: price * 100,
           subaccountCode: subAccountCode ?? "",
           onSuccess: async (transaction) => {
@@ -160,7 +159,7 @@ export default function EventDetailPage() {
                   eventId: eventID,
                   userId: user.id,
                   ticketId: ticketId,
-                  email: email
+                  email: email,
                 }),
               });
 

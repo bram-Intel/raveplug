@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
+import CreatePaymentSubaccount from "@/components/CreatepaymentSubaccount";
 
 export default function DashBoardPage() {
   const { user } = useUser();
@@ -48,6 +49,17 @@ export default function DashBoardPage() {
   const events = useQuery(api.events.getSellerEvents, {
     userId: user?.id ?? "",
   });
+
+  const paystackSubAccountCode = useQuery(
+    api.users.getUsersPaystackAccountCode,
+    {
+      userId: user?.id || "",
+    },
+  );
+
+  if (!paystackSubAccountCode || paystackSubAccountCode === "") {
+    return <CreatePaymentSubaccount />;
+  }
 
   if (!events) {
     return (

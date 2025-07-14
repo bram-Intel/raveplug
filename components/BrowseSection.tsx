@@ -22,18 +22,6 @@ export default function Browse() {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {[
             {
-              name: "Abuja Events",
-              count: "245",
-              color: "from-red-600 to-red-800",
-              href: "/search?q=abuja",
-            },
-            {
-              name: "Lagos Events",
-              count: "189",
-              color: "from-gray-600 to-gray-800",
-              href: "/search?q=lagos",
-            },
-            {
               name: "Popular",
               count: "156",
               color: "from-red-500 to-red-700",

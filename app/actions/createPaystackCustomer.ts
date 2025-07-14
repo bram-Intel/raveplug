@@ -70,7 +70,7 @@ export async function createPaystackCustomer(formData: FormData) {
     business_name,
     bank_code,
     account_number,
-    percentage_charge: 10,
+    percentage_charge: 5,
   };
 
   try {

@@ -35,17 +35,17 @@ export default function HeroSection() {
         {/* Search Bar */}
         <SearchBar />
 
-        <div className="flex flex-wrap mt-6 justify-center gap-4 text-sm text-white">
+        <div className="flex text-red-600 font-extrabold text-xl drop-shadow-lg flex-wrap mt-6 justify-center gap-4 ">
           <span className="flex items-center gap-1">
-            <User className="h-4 w-4 text-white" />
+            <User className="h-4 w-4 " />
             100+ Happy Customers
           </span>
           <span className="flex items-center gap-1">
-            <Ticket className="h-4 w-4 text-white" />
+            <Ticket className="h-4 w-4 " />
             500+ Tickets Sold
           </span>
           <span className="flex items-center gap-1">
-            <Calendar className="h-4 w-4 text-white" />
+            <Calendar className="h-4 w-4 " />
             15+ Events Monthly
           </span>
         </div>

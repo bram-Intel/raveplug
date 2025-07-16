@@ -183,19 +183,19 @@ export default function Page() {
 
             <Card className="text-center text-white p-6 bg-neutral-800 border-none">
               <Image
-                src="/placeholder.svg?height=120&width=120"
+                src="/shags.jpeg"
                 alt="Gampyal"
-                width={120}
-                height={120}
-                className="rounded-full mx-auto mb-4"
+                width={200}
+                height={200}
+                className="rounded- mx-auto mb-4"
               />
               <h3 className="text-xl font-semibold mb-2 text-red-700">
                 Gampyal Shagaya
               </h3>
-              <p className="mb-3 text-red-400">Head of Design</p>
+              <p className="mb-3 text-red-400">Head of Product</p>
               <p className="text-sm ">
                 Creative director focused on user experience and bringing
-                beautiful designs to life.
+                beautiful designs and products to life.
               </p>
             </Card>
           </div>

@@ -174,16 +174,10 @@ export function EventForm({ mode, event }: EventFormProps) {
             throw new Error("Initial event data is required for updates");
           }
 
-          if (event.active) {
-            await updateEvent({
-              eventId: event._id,
-              ...payload,
-              active: event.active,
-            });
-          }
           await updateEvent({
             eventId: event._id,
             ...payload,
+            active: event.active ?? false,
           });
 
           if (imageStorageId || removedCurrentImage) {
@@ -254,8 +248,9 @@ export function EventForm({ mode, event }: EventFormProps) {
               type="text"
               value={formData.title}
               onChange={(e) => handleInputChange("title", e.target.value)}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.title ? "border-red-500" : "border-gray-300"
-                }`}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                errors.title ? "border-red-500" : "border-gray-300"
+              }`}
               placeholder="Enter event title"
             />
             {errors.title && (
@@ -270,8 +265,9 @@ export function EventForm({ mode, event }: EventFormProps) {
             <select
               value={formData.category}
               onChange={(e) => handleInputChange("category", e.target.value)}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.category ? "border-red-500" : "border-gray-300"
-                }`}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                errors.category ? "border-red-500" : "border-gray-300"
+              }`}
             >
               <option value="">Select a category</option>
               {categories.map((cat) => (
@@ -296,8 +292,9 @@ export function EventForm({ mode, event }: EventFormProps) {
               type="date"
               value={formData.date}
               onChange={(e) => handleInputChange("date", e.target.value)}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.date ? "border-red-500" : "border-gray-300"
-                }`}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                errors.date ? "border-red-500" : "border-gray-300"
+              }`}
             />
             {errors.date && (
               <p className="text-red-500 text-sm mt-1">{errors.date}</p>
@@ -312,8 +309,9 @@ export function EventForm({ mode, event }: EventFormProps) {
               type="time"
               value={formData.time}
               onChange={(e) => handleInputChange("time", e.target.value)}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.time ? "border-red-500" : "border-gray-300"
-                }`}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                errors.time ? "border-red-500" : "border-gray-300"
+              }`}
             />
             {errors.time && (
               <p className="text-red-500 text-sm mt-1">{errors.time}</p>
@@ -336,8 +334,9 @@ export function EventForm({ mode, event }: EventFormProps) {
                 type="text"
                 value={formData.venueName}
                 onChange={(e) => handleInputChange("venueName", e.target.value)}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.venueName ? "border-red-500" : "border-gray-300"
-                  }`}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                  errors.venueName ? "border-red-500" : "border-gray-300"
+                }`}
                 placeholder="Enter venue name"
               />
               {errors.venueName && (
@@ -385,8 +384,9 @@ export function EventForm({ mode, event }: EventFormProps) {
                 type="text"
                 value={formData.venueCity}
                 onChange={(e) => handleInputChange("venueCity", e.target.value)}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.venueCity ? "border-red-500" : "border-gray-300"
-                  }`}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                  errors.venueCity ? "border-red-500" : "border-gray-300"
+                }`}
                 placeholder="Enter city"
               />
               {errors.venueCity && (
@@ -404,8 +404,9 @@ export function EventForm({ mode, event }: EventFormProps) {
                 onChange={(e) =>
                   handleInputChange("venueState", e.target.value)
                 }
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.venueState ? "border-red-500" : "border-gray-300"
-                  }`}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                  errors.venueState ? "border-red-500" : "border-gray-300"
+                }`}
                 placeholder="e.g., ABUJA, LAGOS"
               />
               {errors.venueState && (
@@ -490,8 +491,9 @@ export function EventForm({ mode, event }: EventFormProps) {
               value={formData.description}
               onChange={(e) => handleInputChange("description", e.target.value)}
               rows={4}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${errors.description ? "border-red-500" : "border-gray-300"
-                }`}
+              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                errors.description ? "border-red-500" : "border-gray-300"
+              }`}
               placeholder="Describe your event..."
             />
             {errors.description && (

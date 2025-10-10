@@ -133,12 +133,20 @@ export default function EventDetailPage() {
       try {
         setIsLoading(true);
         const popup = new Paystack();
-        popup.newTransaction({
+        const txOptions: {
+          key: string;
+          email: string;
+          amount: number;
+          subaccount?: string;
+          onSuccess: (transaction: { reference: string }) => Promise<void>;
+          onCancel: () => void;
+          onError: (error: unknown) => void;
+        } = {
           key: pubKey ?? "",
           email: email ?? "",
           amount: price * 100,
-          subaccountCode: subAccountCode ?? "",
-          onSuccess: async (transaction) => {
+          subaccount: subAccountCode ?? "",
+          onSuccess: async (transaction: { reference: string }) => {
             try {
               await convex.mutation(api.events.purchaseTicket, {
                 eventId: eventID,
@@ -172,11 +180,12 @@ export default function EventDetailPage() {
           onCancel: () => {
             toast.error("Transaction cancelled.");
           },
-          onError: (error) => {
+          onError: (error: unknown) => {
             console.log("error", error);
             toast.error("Error during transaction");
           },
-        });
+        };
+        popup.newTransaction(txOptions);
       } catch (error) {
         console.error("Error creating checkout session:", error);
         toast.error("Error creating transaction");
@@ -231,71 +240,98 @@ export default function EventDetailPage() {
   };
 
   return (
-    <div className="pb-16">
-      <div className="relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-transparent h-80"></div>
-        <div className="h-80 w-full overflow-hidden">
-          {imageUrl && (
-            <Image
-              src={imageUrl}
-              alt={event.name}
-              fill
-              className="w-full h-full object-cover"
-            />
-          )}
+    <div className="pb-16 bg-black min-h-screen">
+      {/* Hero Image Section */}
+      <div className="relative w-full bg-neutral-950">
+        <div className="container mx-auto px-4 py-8 md:py-12">
+          <div className="relative w-full h-[300px] md:h-[450px] lg:h-[550px] rounded-2xl overflow-hidden bg-neutral-900 shadow-2xl">
+            {imageUrl && (
+              <Image
+                src={imageUrl}
+                alt={event.name}
+                fill
+                className="w-full h-full object-contain"
+                priority
+              />
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="container-custom -mt-40 relative z-10">
+      {/* Content Section */}
+      <div className="container mx-auto px-4 pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="bg-black border border-red-300 text-white rounded-xl shadow-soft p-6 mb-8"
+              className="bg-neutral-900 border border-red-800/50 text-white rounded-xl shadow-2xl p-6 md:p-8 mb-8"
             >
-              <div className="flex flex-col md:flex-row md:items-center justify-between mb-4">
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-bold">
-                    {event.name}
-                  </h1>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="flex items-center">
-                  <Calendar className="h-5 w-5 text-primary-600 mr-2" />
-                  <div>
-                    <p className="text-sm text-gray-500">Date</p>
-                    <p className="font-medium">{formattedDate}</p>
-                  </div>
-                </div>
-                <div className="flex items-center">
-                  <Clock className="h-5 w-5 text-primary-600 mr-2" />
-                  <div>
-                    <p className="text-sm text-gray-500">Time</p>
-                    <p className="font-medium">{event.time}</p>
-                  </div>
-                </div>
-                <div className="flex items-center">
-                  <MapPin className="h-5 w-5 text-primary-600 mr-2" />
-                  <div>
-                    <p className="text-sm text-gray-500">Venue</p>
-                    <p className="font-medium">{event.venue.name}</p>
-                  </div>
-                </div>
-              </div>
-
+              {/* Event Title */}
               <div className="mb-6">
-                <h2 className="text-xl font-semibold mb-3">About This Event</h2>
-                <div className={`text-gray-700 ${!showAll && "line-clamp-4"}`}>
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r from-red-500 to-red-700 bg-clip-text text-transparent">
+                  {event.name}
+                </h1>
+              </div>
+
+              {/* Event Info Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 bg-neutral-950/50 rounded-lg p-6 border border-red-900/30">
+                <div className="flex items-start gap-3">
+                  <div className="p-2 bg-red-900/30 rounded-lg">
+                    <Calendar className="h-6 w-6 text-red-400" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">
+                      Date
+                    </p>
+                    <p className="font-semibold text-white text-sm">
+                      {formattedDate}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="p-2 bg-red-900/30 rounded-lg">
+                    <Clock className="h-6 w-6 text-red-400" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">
+                      Time
+                    </p>
+                    <p className="font-semibold text-white text-sm">
+                      {event.time}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="p-2 bg-red-900/30 rounded-lg">
+                    <MapPin className="h-6 w-6 text-red-400" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">
+                      Venue
+                    </p>
+                    <p className="font-semibold text-white text-sm">
+                      {event.venue.name}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* About Section */}
+              <div className="mb-8">
+                <h2 className="text-2xl font-bold mb-4 text-red-400">
+                  About This Event
+                </h2>
+                <div
+                  className={`text-gray-300 leading-relaxed ${!showAll && "line-clamp-4"}`}
+                >
                   <p>{event.description}</p>
                 </div>
                 {event.description.length > 200 && (
                   <button
                     onClick={() => setShowAll(!showAll)}
-                    className="text-primary-600 font-medium mt-2 hover:underline flex items-center"
+                    className="text-red-400 font-medium mt-3 hover:text-red-300 flex items-center"
                   >
                     {showAll ? (
                       <>
@@ -312,48 +348,55 @@ export default function EventDetailPage() {
                 )}
               </div>
 
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold mb-3">
+              {/* Venue Section */}
+              <div className="mb-8 bg-neutral-950/50 rounded-lg p-6 border border-red-900/30">
+                <h2 className="text-2xl font-bold mb-4 text-red-400">
                   Venue Information
                 </h2>
-                <div className="flex flex-col md:flex-row md:items-center justify-between">
-                  <div>
-                    <h3 className="font-medium text-lg">{event.venue.name}</h3>
-                    <p className="text-gray-600">
-                      {event.venue.address}, {event.venue.city},{" "}
-                      {event.venue.state} {event.venue.zipCode}
-                    </p>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="h-5 w-5 text-red-400 mt-1 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold text-lg text-white mb-1">
+                        {event.venue.name}
+                      </h3>
+                      <p className="text-gray-400 text-sm">
+                        {event.venue.address}, {event.venue.city},{" "}
+                        {event.venue.state} {event.venue.zipCode}
+                      </p>
+                    </div>
                   </div>
                   <Link
                     href={`https://maps.google.com/?q=${event.venue.address},${event.venue.city},${event.venue.state}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 md:mt-0 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 bg-secondary text-secondary-foreground hover:bg-secondary/85 focus:ring-gray-500;"
+                    className="inline-flex items-center justify-center rounded-lg px-6 py-3 text-sm font-semibold transition-all bg-red-600 hover:bg-red-700 text-white shadow-lg hover:shadow-xl whitespace-nowrap"
                   >
                     Get Directions
                   </Link>
                 </div>
               </div>
 
+              {/* FAQ Section */}
               <div>
-                <h2 className="text-xl font-semibold mb-3">
+                <h2 className="text-2xl font-bold mb-4 text-red-400">
                   Frequently Asked Questions
                 </h2>
                 <div className="space-y-3">
                   {faqs.map((faq, index) => (
                     <div
                       key={index}
-                      className="border border-gray-200 rounded-lg overflow-hidden"
+                      className="border border-red-900/30 rounded-lg overflow-hidden bg-neutral-950/30"
                     >
                       <button
-                        className="w-full flex justify-between items-center p-4 text-left font-medium hover:bg-gray-50 transition-colors"
+                        className="w-full flex justify-between items-center p-4 text-left font-medium hover:bg-red-900/10 transition-colors"
                         onClick={() => toggleFaq(index)}
                       >
-                        <span>{faq.question}</span>
+                        <span className="text-white">{faq.question}</span>
                         {activeFaq === index ? (
-                          <ChevronUp className="h-5 w-5 text-gray-500" />
+                          <ChevronUp className="h-5 w-5 text-red-400 flex-shrink-0" />
                         ) : (
-                          <ChevronDown className="h-5 w-5 text-gray-500" />
+                          <ChevronDown className="h-5 w-5 text-red-400 flex-shrink-0" />
                         )}
                       </button>
                       <AnimatePresence>
@@ -365,7 +408,7 @@ export default function EventDetailPage() {
                             transition={{ duration: 0.3 }}
                             className="overflow-hidden"
                           >
-                            <div className="p-4 pt-0 text-gray-600 border-t border-gray-200">
+                            <div className="p-4 pt-0 text-gray-300 border-t border-red-900/30">
                               {faq.answer}
                             </div>
                           </motion.div>
@@ -378,15 +421,20 @@ export default function EventDetailPage() {
             </motion.div>
           </div>
 
+          {/* Tickets Sidebar */}
           <div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="bg-neutral-900 border border-red-300 text-white rounded-xl shadow-soft p-6 sticky top-24"
+              className="bg-neutral-900 border border-red-800/50 text-white rounded-xl shadow-2xl p-6 sticky top-24"
             >
-              <h2 className="text-xl font-semibold mb-3">Tickets</h2>
-              <h3 className="font-semibold mb-6">Select ticket to purchase</h3>
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold mb-2 text-red-400">
+                  Tickets
+                </h2>
+                <p className="text-gray-400 text-sm">Select your ticket type</p>
+              </div>
 
               <div className="space-y-4">
                 {tickets?.map((ticket) => {
@@ -397,58 +445,64 @@ export default function EventDetailPage() {
                   return (
                     <div
                       key={ticket._id}
-                      className={`border-red-300 border rounded-lg p-6 cursor-pointer transition-all ${
+                      className={`border rounded-lg p-5 cursor-pointer transition-all ${
                         available === 0
-                          ? "border-gray-200 bg-gray-50 cursor-not-allowed opacity-60"
+                          ? "border-gray-700 bg-neutral-800/30 cursor-not-allowed opacity-50"
                           : isSelected
-                            ? "border-secondary bg-primary/5"
-                            : "border-gray-200 hover:border-primary/50"
+                            ? "border-red-500 bg-red-900/20 shadow-lg shadow-red-900/30"
+                            : "border-red-900/30 hover:border-red-600/50 bg-neutral-950/30"
                       }`}
                       onClick={() => available > 0 && setSelectedTicket(ticket)}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-lg font-semibold text-white">
+                            <h3 className="text-base font-bold text-white">
                               {ticket.name}
                             </h3>
                             <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
                                 ticket.type === "vip"
-                                  ? "bg-purple-100 text-purple-800"
+                                  ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
                                   : ticket.type === "premium"
-                                    ? "bg-blue-100 text-blue-800"
-                                    : "bg-green-100 text-green-800"
+                                    ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                                    : "bg-green-500/20 text-green-300 border border-green-500/30"
                               }`}
                             >
                               {ticket.type}
                             </span>
                           </div>
-                          <div className="text-sm text-white">
+                          <div className="text-sm">
                             {available > 0 ? (
-                              <span className="text-green-600">
-                                Tickets available
+                              <span className="text-green-400 font-medium">
+                                {available} available
                               </span>
                             ) : (
-                              <span className="text-red-600">Sold out</span>
+                              <span className="text-red-400 font-medium">
+                                Sold out
+                              </span>
                             )}
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-white">
-                            {`₦${formatValue((ticket.price ?? 0).toFixed(2))}`}
+                          <div className="text-xl font-bold text-red-400">
+                            ₦{formatValue((ticket.price ?? 0).toFixed(2))}
                           </div>
-                          <div className="text-sm text-white">per ticket</div>
+                          <div className="text-xs text-gray-400">
+                            per ticket
+                          </div>
                         </div>
                       </div>
 
                       {isSelected && available > 0 && (
-                        <div className="mt-4 pt-4 border-t border-gray-200">
-                          <div className="flex items-center gap-4">
-                            <div className="text-sm text-gray-600">
-                              Total:{" "}
-                              {`₦${formatValue((ticket.price ?? 0).toFixed(2))}`}
-                            </div>
+                        <div className="mt-4 pt-4 border-t border-red-900/50">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-gray-400">
+                              Total:
+                            </span>
+                            <span className="text-lg font-bold text-white">
+                              ₦{formatValue((ticket.price ?? 0).toFixed(2))}
+                            </span>
                           </div>
                         </div>
                       )}
@@ -457,20 +511,22 @@ export default function EventDetailPage() {
                 })}
 
                 {user ? (
-                  <div>
+                  <div className="pt-4 border-t border-red-900/30">
                     {isEventOwner ? (
-                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-neutral-700 text-white rounded-lg">
+                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-neutral-800 text-gray-300 rounded-lg border border-red-900/30">
                         <OctagonXIcon className="w-5 h-5" />
-                        <span>You cannot buy a ticket for your own event</span>
+                        <span className="text-sm">
+                          You cannot buy a ticket for your own event
+                        </span>
                       </div>
                     ) : isPastEvent ? (
-                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-neutral-700 text-muted rounded-lg cursor-not-allowed">
+                      <div className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-neutral-800 text-gray-400 rounded-lg cursor-not-allowed border border-red-900/30">
                         <Clock className="w-5 h-5" />
-                        <span>Event has ended</span>
+                        <span className="text-sm">Event has ended</span>
                       </div>
                     ) : (
                       selectedTicket && (
-                        <div className="pt-6 border-t">
+                        <div>
                           <button
                             onClick={() =>
                               handlePurchase(
@@ -478,11 +534,12 @@ export default function EventDetailPage() {
                                 selectedTicket._id,
                               )
                             }
-                            className="w-full bg-red-400 text-white py-4 rounded-lg font-semibold text-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={isLoading}
+                            className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-4 rounded-lg font-bold text-base transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {isLoading
                               ? "Processing..."
-                              : `Purchase Ticket - ₦${formatValue((selectedTicket.price ?? 0).toFixed(2))}`}
+                              : `Purchase - ₦${formatValue((selectedTicket.price ?? 0).toFixed(2))}`}
                           </button>
                         </div>
                       )
@@ -492,37 +549,38 @@ export default function EventDetailPage() {
                     </div>
                   </div>
                 ) : (
-                  <SignInButton>
-                    <Button className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg">
-                      Sign in to buy tickets
-                    </Button>
-                  </SignInButton>
+                  <div className="pt-4 border-t border-red-900/30">
+                    <SignInButton>
+                      <Button className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl">
+                        Sign in to buy tickets
+                      </Button>
+                    </SignInButton>
+                  </div>
                 )}
               </div>
-              <div className="mb-6 mt-2"></div>
-              <div className="text-sm text-gray-600">
-                <div className="flex items-start mb-2">
-                  <CreditCard className="h-4 w-4 mr-2 mt-0.5 text-gray-500" />
-                  <span>
-                    Secure checkout with all major credit cards and digital
-                    payment methods.
-                  </span>
-                </div>
-                <div className="flex items-start">
-                  <Info className="h-4 w-4 mr-2 mt-0.5 text-gray-500" />
-                  <span>
-                    All ticket prices include service and facility fees.
-                    Additional delivery fees may apply.
-                  </span>
-                </div>
-              </div>
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                <div className="flex items-start text-sm text-gray-600">
-                  <AlertCircle className="h-4 w-4 mr-2 mt-0.5 text-accent-500" />
-                  <span>
-                    Only purchase tickets from authorized platforms to ensure
-                    validity.
-                  </span>
+              {/* Info Section */}
+              <div className="mt-6 pt-6 border-t border-red-900/30 space-y-4">
+                <div className="text-xs text-gray-400 space-y-3">
+                  <div className="flex items-start gap-2">
+                    <CreditCard className="h-4 w-4 mt-0.5 text-red-400 flex-shrink-0" />
+                    <span>
+                      Secure checkout with all major credit cards and digital
+                      payment methods.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Info className="h-4 w-4 mt-0.5 text-red-400 flex-shrink-0" />
+                    <span>
+                      All ticket prices include service and facility fees.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="h-4 w-4 mt-0.5 text-red-400 flex-shrink-0" />
+                    <span>
+                      Only purchase tickets from authorized platforms to ensure
+                      validity.
+                    </span>
+                  </div>
                 </div>
               </div>
             </motion.div>

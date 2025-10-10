@@ -80,45 +80,39 @@ export const processQueue = mutation({
     const event = await ctx.db.get(eventId);
     if (!event) throw new Error("Event not found");
 
-    // Calculate available spots
-    const { availableSpots } = await ctx.db
-      .query("events")
-      .filter((q) => q.eq(q.field("_id"), eventId))
-      .first()
-      .then(async (event) => {
-        if (!event) throw new Error("Event not found");
+    // Calculate remaining spots
+    const purchasedCount = await ctx.db
+      .query("purchases")
+      .withIndex("by_event", (q) => q.eq("eventId", eventId))
+      .collect()
+      .then(
+        (tickets) =>
+          tickets.filter(
+            (t) =>
+              t.status === TICKET_STATUS.VALID ||
+              t.status === TICKET_STATUS.USED,
+          ).length,
+      );
 
-        const purchasedCount = await ctx.db
-          .query("purchases")
-          .withIndex("by_event", (q) => q.eq("eventId", eventId))
-          .collect()
-          .then(
-            (tickets) =>
-              tickets.filter(
-                (t) =>
-                  t.status === TICKET_STATUS.VALID ||
-                  t.status === TICKET_STATUS.USED,
-              ).length,
-          );
+    const nowTs = Date.now();
+    const activeOffers = await ctx.db
+      .query("waitingList")
+      .withIndex("by_event_status", (q) =>
+        q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED),
+      )
+      .collect()
+      .then(
+        (entries) =>
+          entries.filter((e) => (e.offerExpiresAt ?? 0) > nowTs).length,
+      );
 
-        const now = Date.now();
-        const activeOffers = await ctx.db
-          .query("waitingList")
-          .withIndex("by_event_status", (q) =>
-            q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED),
-          )
-          .collect()
-          .then(
-            (entries) =>
-              entries.filter((e) => (e.offerExpiresAt ?? 0) > now).length,
-          );
+    const capacity = event.totalTickets ?? 0;
+    const remainingSpots = Math.max(
+      0,
+      capacity - (purchasedCount + activeOffers),
+    );
 
-        return {
-          availableSpots: purchasedCount + activeOffers,
-        };
-      });
-
-    if (availableSpots <= 0) return;
+    if (remainingSpots <= 0) return;
 
     // Get next users in line
     const waitingUsers = await ctx.db
@@ -127,7 +121,7 @@ export const processQueue = mutation({
         q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.WAITING),
       )
       .order("asc")
-      .take(availableSpots);
+      .take(remainingSpots);
 
     // Create time-limited offers for selected users
     const now = Date.now();

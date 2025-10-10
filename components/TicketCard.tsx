@@ -151,7 +151,7 @@ export default function TicketCard({
 
             <div className="flex items-center justify-between">
               <div className="text-2xl font-bold text-white">
-                ${ticket.price}
+                ₦{ticket.price}
               </div>
               <div className="flex gap-2">
                 {status === "valid" && (

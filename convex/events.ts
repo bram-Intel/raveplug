@@ -225,10 +225,49 @@ export const purchaseTicket = mutation({
       console.error("Attempted purchase of cancelled event", { eventId });
       throw new Error("Event is no longer active");
     }
+    // Disallow event owners from purchasing their own tickets
+    if (event.userId === userId) {
+      throw new Error("Event owners cannot purchase their own event tickets");
+    }
 
     try {
       console.log("Creating ticket with payment info", paymentInfo);
       // Create ticket with payment info
+      // Validate capacity before completing purchase
+      const ticket = await ctx.db.get(ticketId);
+      if (!ticket) {
+        throw new Error("Ticket not found");
+      }
+      if (ticket.eventId !== eventId) {
+        throw new Error("Ticket does not belong to this event");
+      }
+      if (ticket.available === false) {
+        throw new Error("This ticket type is not available for purchase");
+      }
+      const remainingForTicket =
+        (ticket.totalQuantity || 0) - (ticket.soldQuantity || 0);
+      if (ticket.totalQuantity !== undefined && remainingForTicket <= 0) {
+        throw new Error("This ticket type is sold out");
+      }
+      if (event.totalTickets !== undefined) {
+        const purchasedCount = await ctx.db
+          .query("purchases")
+          .withIndex("by_event", (q) => q.eq("eventId", eventId))
+          .collect()
+          .then(
+            (tickets) =>
+              tickets.filter(
+                (t) =>
+                  t.status === TICKET_STATUS.VALID ||
+                  t.status === TICKET_STATUS.USED,
+              ).length,
+          );
+        if (purchasedCount >= (event.totalTickets || 0)) {
+          throw new Error("Event is sold out");
+        }
+      }
+
+      // Create purchase with payment info
       await ctx.db.insert("purchases", {
         eventId,
         userId,
@@ -239,10 +278,9 @@ export const purchaseTicket = mutation({
         amount: paymentInfo.amount,
       });
 
-      const ticket = await ctx.db.get(ticketId);
       // Update ticket sold quantity
       await ctx.db.patch(ticketId, {
-        soldQuantity: (ticket?.soldQuantity || 0) + 1,
+        soldQuantity: (ticket.soldQuantity || 0) + 1,
       });
 
       console.log("Purchase ticket completed successfully");

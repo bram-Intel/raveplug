@@ -35,10 +35,17 @@ export const updateOrCreateUserPaystackAccountCode = mutation({
       .first();
 
     if (!user) {
-      throw new Error("User not found");
+      const newId = await ctx.db.insert("users", {
+        userId: args.userId,
+        name: "",
+        email: "",
+        paySubAccountCode: args.paySubAccountCode,
+      });
+      return newId;
     }
 
     await ctx.db.patch(user._id, { paySubAccountCode: args.paySubAccountCode });
+    return user._id;
   },
 });
 

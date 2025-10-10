@@ -156,7 +156,6 @@ export const updateTicket = mutation({
     price: v.optional(v.number()),
     totalQuantity: v.optional(v.number()),
     available: v.optional(v.boolean()),
-    paymentIntentId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const ticket = await ctx.db.get(args.ticketId);
@@ -174,8 +173,6 @@ export const updateTicket = mutation({
     if (args.name !== undefined) updates.name = args.name;
     if (args.price !== undefined) updates.price = args.price;
     if (args.available !== undefined) updates.available = args.available;
-    if (args.paymentIntentId !== undefined)
-      updates.paymentIntentId = args.paymentIntentId;
 
     if (args.totalQuantity !== undefined) {
       // Ensure we don't set total quantity below sold quantity

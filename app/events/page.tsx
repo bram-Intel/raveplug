@@ -95,7 +95,7 @@ const EventListingPage: React.FC = () => {
 							animate={{ opacity: 1, scale: 1 }}
 							transition={{ delay: 0.5, duration: 0.6 }}
 						>
-							<div className="relative h-32 w-[26rem] sm:h-48 bg-gradient-to-r from-red-900/20 to-transparent rounded-2xl overflow-hidden">
+							<div className="relative h-32 w-72 sm:w-[26rem] sm:h-48 bg-gradient-to-r from-red-900/20 to-transparent rounded-2xl overflow-hidden">
 								<Image
 									src={raveCartoon || "/placeholder.svg"}
 									alt="rave cartoon"

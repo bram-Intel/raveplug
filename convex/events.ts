@@ -267,7 +267,11 @@ export const purchaseTicket = mutation({
         }
       }
 
-      // Create purchase with payment info
+      // Calculate seller earnings (95%) and platform fee (5%)
+      const platformFee = paymentInfo.amount * 0.05;
+      const sellerEarnings = paymentInfo.amount * 0.95;
+
+      // Create purchase with payment info and earnings breakdown
       await ctx.db.insert("purchases", {
         eventId,
         userId,
@@ -276,6 +280,9 @@ export const purchaseTicket = mutation({
         status: TICKET_STATUS.VALID,
         paymentIntentId: paymentInfo.paymentIntentId,
         amount: paymentInfo.amount,
+        sellerEarnings,
+        platformFee,
+        sellerId: event.userId,
       });
 
       // Update ticket sold quantity

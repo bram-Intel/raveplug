@@ -123,13 +123,6 @@ export default function EventDetailPage() {
 				userId: user.id,
 			});
 
-			const subAccountCode = await convex.query(
-				api.users.getUsersPaystackAccountCode,
-				{
-					userId: event.userId, // Assuming this is the organizer or seller
-				},
-			);
-
 			try {
 				setIsLoading(true);
 				const popup = new Paystack();
@@ -137,7 +130,6 @@ export default function EventDetailPage() {
 					key: string;
 					email: string;
 					amount: number;
-					subaccount?: string;
 					onSuccess: (transaction: { reference: string }) => Promise<void>;
 					onCancel: () => void;
 					onError: (error: unknown) => void;
@@ -145,7 +137,6 @@ export default function EventDetailPage() {
 					key: pubKey ?? "",
 					email: email ?? "",
 					amount: price * 100,
-					subaccount: subAccountCode ?? "",
 					onSuccess: async (transaction: { reference: string }) => {
 						try {
 							await convex.mutation(api.events.purchaseTicket, {

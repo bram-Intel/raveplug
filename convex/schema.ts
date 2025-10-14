@@ -62,11 +62,15 @@ export default defineSchema({
     ),
     paymentIntentId: v.optional(v.string()),
     amount: v.optional(v.number()),
+    sellerEarnings: v.optional(v.number()),
+    platformFee: v.optional(v.number()),
+    sellerId: v.optional(v.string()),
   })
     .index("by_event", ["eventId"])
     .index("by_user", ["userId"])
     .index("by_user_event", ["userId", "eventId"])
-    .index("by_payment_intent", ["paymentIntentId"]),
+    .index("by_payment_intent", ["paymentIntentId"])
+    .index("by_seller", ["sellerId"]),
 
   waitingList: defineTable({
     eventId: v.id("events"),
@@ -98,4 +102,24 @@ export default defineSchema({
   })
     .index("by_user_event", ["userId", "eventId"])
     .index("by_user", ["userId"]),
+
+  payouts: defineTable({
+    userId: v.string(),
+    amount: v.number(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("processing"),
+      v.literal("completed"),
+      v.literal("failed"),
+    ),
+    recipientCode: v.string(),
+    transferCode: v.optional(v.string()),
+    transferReference: v.optional(v.string()),
+    requestedAt: v.number(),
+    completedAt: v.optional(v.number()),
+    failureReason: v.optional(v.string()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_status", ["status"])
+    .index("by_user_status", ["userId", "status"]),
 });

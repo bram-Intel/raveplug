@@ -33,6 +33,7 @@ import {
 	CheckCircle,
 	BarChart3,
 	Target,
+	Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
@@ -155,6 +156,15 @@ export default function DashBoardPage() {
 						>
 							<Plus className="h-5 w-5 mr-2" />
 							Create Event
+						</Button>
+						<Button
+							onClick={() => router.push("/seller/payouts")}
+							size="lg"
+							variant="outline"
+							className="border-red-600 text-red-500 hover:bg-red-600/10 px-8 py-4 "
+						>
+							<Wallet className="h-5 w-5 mr-2" />
+							Payouts
 						</Button>
 						<PaystackAccountDialog subaccountId={paystackSubAccountCode} />
 					</motion.div>

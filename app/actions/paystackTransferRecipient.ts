@@ -1,6 +1,6 @@
 "use server";
 
-interface SubaccountData {
+interface TransferRecipientData {
 	data: {
 		domain: string;
 		type: string;
@@ -23,13 +23,13 @@ interface SubaccountData {
 interface PaystackResponse {
 	status: boolean;
 	message: string;
-	data: SubaccountData;
+	data: TransferRecipientData;
 }
 
-export async function getPaystackSubaccount(subaccountId: string) {
+export async function getPaystackTransferRecipient(recipientCode: string) {
 	try {
 		const response = await fetch(
-			`https://api.paystack.co/transferrecipient/${subaccountId}`,
+			`https://api.paystack.co/transferrecipient/${recipientCode}`,
 			{
 				method: "GET",
 				headers: {
@@ -48,7 +48,7 @@ export async function getPaystackSubaccount(subaccountId: string) {
 		if (!data.status) {
 			return {
 				success: false,
-				error: data.message || "Failed to fetch subaccount details",
+				error: data.message || "Failed to fetch transfer recipient details",
 			};
 		}
 
@@ -57,28 +57,26 @@ export async function getPaystackSubaccount(subaccountId: string) {
 			data: data.data,
 		};
 	} catch (error) {
-		console.error("Error fetching subaccount:", error);
+		console.error("Error fetching transfer recipient:", error);
 		return {
 			success: false,
-			error: "Failed to fetch subaccount details",
+			error: "Failed to fetch transfer recipient details",
 		};
 	}
 }
 
-export async function updatePaystackSubaccount(
-	subaccountId: string,
+export async function updatePaystackTransferRecipient(
+	recipientCode: string,
 	updateData: {
-		business_name?: string;
-		description?: string;
-		primary_contact_email?: string;
-		primary_contact_name?: string;
-		primary_contact_phone?: string;
-		percentage_charge?: number;
+		name?: string;
+		email?: string;
 	},
 ) {
 	try {
+		// NOTE: Transfer recipients can only update name and email
+		// Bank account details CANNOT be changed - must delete and recreate
 		const response = await fetch(
-			`https://api.paystack.co/subaccount/${subaccountId}`,
+			`https://api.paystack.co/transferrecipient/${recipientCode}`,
 			{
 				method: "PUT",
 				headers: {
@@ -98,20 +96,20 @@ export async function updatePaystackSubaccount(
 		if (!data.status) {
 			return {
 				success: false,
-				error: data.message || "Failed to update subaccount",
+				error: data.message || "Failed to update transfer recipient",
 			};
 		}
 
 		return {
 			success: true,
 			data: data.data,
-			message: "Subaccount updated successfully",
+			message: "Transfer recipient updated successfully",
 		};
 	} catch (error) {
-		console.error("Error updating subaccount:", error);
+		console.error("Error updating transfer recipient:", error);
 		return {
 			success: false,
-			error: "Failed to update subaccount",
+			error: "Failed to update transfer recipient",
 		};
 	}
 }

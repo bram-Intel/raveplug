@@ -1,4 +1,4 @@
-import { internalMutation, mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query, MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
 import { DURATIONS, WAITING_LIST_STATUS, TICKET_STATUS } from "./constants";
@@ -68,6 +68,75 @@ export const getQueuePosition = query({
   },
 });
 
+// Internal helper to process the waiting list queue
+async function processQueueHelper(ctx: MutationCtx, eventId: Id<"events">) {
+  const event = await ctx.db.get(eventId);
+  if (!event) throw new Error("Event not found");
+
+  // Calculate remaining spots
+  const purchasedCount = await ctx.db
+    .query("purchases")
+    .withIndex("by_event", (q) => q.eq("eventId", eventId))
+    .collect()
+    .then(
+      (tickets) =>
+        tickets.filter(
+          (t) =>
+            t.status === TICKET_STATUS.VALID ||
+            t.status === TICKET_STATUS.USED,
+        ).length,
+    );
+
+  const nowTs = Date.now();
+  const activeOffers = await ctx.db
+    .query("waitingList")
+    .withIndex("by_event_status", (q) =>
+      q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED),
+    )
+    .collect()
+    .then(
+      (entries) =>
+        entries.filter((e) => (e.offerExpiresAt ?? 0) > nowTs).length,
+    );
+
+  const capacity = event.totalTickets ?? 0;
+  const remainingSpots = Math.max(
+    0,
+    capacity - (purchasedCount + activeOffers),
+  );
+
+  if (remainingSpots <= 0) return;
+
+  // Get next users in line
+  const waitingUsers = await ctx.db
+    .query("waitingList")
+    .withIndex("by_event_status", (q) =>
+      q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.WAITING),
+    )
+    .order("asc")
+    .take(remainingSpots);
+
+  // Create time-limited offers for selected users
+  const now = Date.now();
+  for (const user of waitingUsers) {
+    // Update the waiting list entry to OFFERED status
+    await ctx.db.patch(user._id, {
+      status: WAITING_LIST_STATUS.OFFERED,
+      offerExpiresAt: now + DURATIONS.TICKET_OFFER,
+    });
+
+    // Schedule expiration job for this offer
+    await ctx.scheduler.runAfter(
+      DURATIONS.TICKET_OFFER,
+      internal.waitingList.expireOffer,
+      {
+        waitingListId: user._id,
+        eventId,
+      },
+    );
+  }
+}
+
 /**
  * Mutation to process the waiting list queue and offer tickets to next eligible users.
  * Checks current availability considering purchased tickets and active offers.
@@ -77,71 +146,7 @@ export const processQueue = mutation({
     eventId: v.id("events"),
   },
   handler: async (ctx, { eventId }) => {
-    const event = await ctx.db.get(eventId);
-    if (!event) throw new Error("Event not found");
-
-    // Calculate remaining spots
-    const purchasedCount = await ctx.db
-      .query("purchases")
-      .withIndex("by_event", (q) => q.eq("eventId", eventId))
-      .collect()
-      .then(
-        (tickets) =>
-          tickets.filter(
-            (t) =>
-              t.status === TICKET_STATUS.VALID ||
-              t.status === TICKET_STATUS.USED,
-          ).length,
-      );
-
-    const nowTs = Date.now();
-    const activeOffers = await ctx.db
-      .query("waitingList")
-      .withIndex("by_event_status", (q) =>
-        q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.OFFERED),
-      )
-      .collect()
-      .then(
-        (entries) =>
-          entries.filter((e) => (e.offerExpiresAt ?? 0) > nowTs).length,
-      );
-
-    const capacity = event.totalTickets ?? 0;
-    const remainingSpots = Math.max(
-      0,
-      capacity - (purchasedCount + activeOffers),
-    );
-
-    if (remainingSpots <= 0) return;
-
-    // Get next users in line
-    const waitingUsers = await ctx.db
-      .query("waitingList")
-      .withIndex("by_event_status", (q) =>
-        q.eq("eventId", eventId).eq("status", WAITING_LIST_STATUS.WAITING),
-      )
-      .order("asc")
-      .take(remainingSpots);
-
-    // Create time-limited offers for selected users
-    const now = Date.now();
-    for (const user of waitingUsers) {
-      // Update the waiting list entry to OFFERED status
-      await ctx.db.patch(user._id, {
-        status: WAITING_LIST_STATUS.OFFERED,
-        offerExpiresAt: now + DURATIONS.TICKET_OFFER,
-      });
-
-      // Schedule expiration job for this offer
-      await ctx.scheduler.runAfter(
-        DURATIONS.TICKET_OFFER,
-        internal.waitingList.expireOffer,
-        {
-          waitingListId: user._id,
-          eventId,
-        },
-      );
-    }
+    await processQueueHelper(ctx, eventId);
   },
 });
 
@@ -162,7 +167,7 @@ export const expireOffer = internalMutation({
       status: WAITING_LIST_STATUS.EXPIRED,
     });
 
-    await processQueue(ctx, { eventId });
+    await processQueueHelper(ctx, eventId);
   },
 });
 
@@ -203,7 +208,7 @@ export const cleanupExpiredOffers = internalMutation({
         ),
       );
 
-      await processQueue(ctx, { eventId: eventId as Id<"events"> });
+      await processQueueHelper(ctx, eventId as Id<"events">);
     }
   },
 });
@@ -225,6 +230,6 @@ export const releaseTicket = mutation({
     });
 
     // Process queue to offer ticket to next person
-    await processQueue(ctx, { eventId });
+    await processQueueHelper(ctx, eventId);
   },
 });

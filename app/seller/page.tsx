@@ -34,6 +34,7 @@ import {
 	BarChart3,
 	Target,
 	Wallet,
+	History,
 } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
@@ -48,25 +49,34 @@ export default function DashBoardPage() {
 		"all" | "active" | "inactive"
 	>("all");
 
-	const events = useQuery(api.events.getSellerEvents, {
-		userId: user?.id ?? "",
-	});
+	// Only call queries when user is loaded and has an ID
+	const events = useQuery(
+		api.events.getSellerEvents,
+		isLoaded && user?.id ? { userId: user.id } : "skip"
+	);
 
 	const paystackSubAccountCode = useQuery(
 		api.users.getUsersPaystackAccountCode,
-		{
-			userId: user?.id || "",
-		},
+		isLoaded && user?.id ? { userId: user.id } : "skip"
 	);
 
-	if (!isLoaded) {
+	// Show loading state while user or account data is loading
+	if (!isLoaded || paystackSubAccountCode === undefined) {
 		return (
 			<div className="min-h-screen flex items-center justify-center bg-black text-white">
-				<p>Loading dashboard...</p>
+				<div className="text-center">
+					<div className="relative mb-8">
+						<div className="w-20 h-20 border-4 border-red-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+						<Zap className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-8 w-8 text-red-500" />
+					</div>
+					<h2 className="text-2xl font-bold mb-2">Loading Dashboard...</h2>
+					<p className="text-gray-400">Please wait...</p>
+				</div>
 			</div>
 		);
 	}
 
+	// Only show setup form if account code is actually missing (null or empty string)
 	if (!paystackSubAccountCode || paystackSubAccountCode === "") {
 		return <CreatePaymentSubaccount />;
 	}
@@ -90,8 +100,14 @@ export default function DashBoardPage() {
 		);
 	}
 
-	// Filter events based on search and status
-	const filteredEvents = events.filter((event) => {
+	// Filter for upcoming/ongoing events only (not past events)
+	const upcomingOngoingEvents = events.filter(
+		(event) => event.eventDate >= Date.now(),
+	);
+	const pastEvents = events.filter((event) => event.eventDate < Date.now());
+
+	// Filter events based on search and status (only upcoming/ongoing)
+	const filteredEvents = upcomingOngoingEvents.filter((event) => {
 		const matchesSearch = event.name
 			.toLowerCase()
 			.includes(searchTerm.toLowerCase());
@@ -101,12 +117,14 @@ export default function DashBoardPage() {
 		return matchesSearch && matchesStatus;
 	});
 
-	// Calculate stats
-	const totalEvents = events.length;
-	const activeEvents = events.filter((e) => e.active).length;
-	const upcomingEvents = events.filter((e) => e.eventDate > Date.now()).length;
-	const totalCategories = new Set(events.map((e) => e.category)).size;
-	const featuredEvents = events.filter((e) => e.featured).length;
+	// Calculate stats for upcoming/ongoing events only
+	const totalEvents = upcomingOngoingEvents.length;
+	const activeEvents = upcomingOngoingEvents.filter((e) => e.active).length;
+	const upcomingEvents = upcomingOngoingEvents.length;
+	const totalCategories = new Set(upcomingOngoingEvents.map((e) => e.category))
+		.size;
+	const featuredEvents = upcomingOngoingEvents.filter((e) => e.featured)
+		.length;
 
 	const containerVariants = {
 		hidden: { opacity: 0 },
@@ -165,6 +183,15 @@ export default function DashBoardPage() {
 						>
 							<Wallet className="h-5 w-5 mr-2" />
 							Payouts
+						</Button>
+						<Button
+							onClick={() => router.push("/seller/events/previous")}
+							size="lg"
+							variant="outline"
+							className="border-gray-600 text-gray-400 hover:bg-gray-600/10 px-8 py-4 "
+						>
+							<History className="h-5 w-5 mr-2" />
+							Previous Events {pastEvents.length > 0 && `(${pastEvents.length})`}
 						</Button>
 						<PaystackAccountDialog subaccountId={paystackSubAccountCode} />
 					</motion.div>

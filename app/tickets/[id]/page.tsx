@@ -235,9 +235,12 @@ export default function TicketPage() {
 											variant="outline"
 											size="sm"
 											className="border-red-500 text-red-400 hover:bg-red-500 hover:text-white bg-transparent"
+											asChild
 										>
-											<Mail className="w-4 h-4 mr-2" />
-											Contact Support
+											<Link href="/contact">
+												<Mail className="w-4 h-4 mr-2" />
+												Contact Support
+											</Link>
 										</Button>
 									</div>
 								</div>

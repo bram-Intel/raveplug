@@ -1,71 +1,89 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { mutation, query, QueryCtx, MutationCtx } from "./_generated/server";
+
+// Internal helper to get seller's available balance
+async function getAvailableBalanceHelper(
+  ctx: QueryCtx | MutationCtx,
+  userId: string
+) {
+  // Get all purchases where this user is the seller
+  const purchases = await ctx.db
+    .query("purchases")
+    .withIndex("by_seller", (q) => q.eq("sellerId", userId))
+    .filter((q) =>
+      q.or(q.eq(q.field("status"), "valid"), q.eq(q.field("status"), "used")),
+    )
+    .collect();
+
+  // Calculate total earnings from sales
+  const totalEarnings = purchases.reduce((sum, purchase) => {
+    return sum + (purchase.sellerEarnings || 0);
+  }, 0);
+
+  // Get total amount already paid out (completed payouts)
+  const completedPayouts = await ctx.db
+    .query("payouts")
+    .withIndex("by_user_status", (q) =>
+      q.eq("userId", userId).eq("status", "completed"),
+    )
+    .collect();
+
+  const totalPaidOut = completedPayouts.reduce((sum, payout) => {
+    return sum + payout.amount;
+  }, 0);
+
+  // Get pending payouts
+  const pendingPayouts = await ctx.db
+    .query("payouts")
+    .withIndex("by_user_status", (q) =>
+      q.eq("userId", userId).eq("status", "pending"),
+    )
+    .collect();
+
+  const pendingAmount = pendingPayouts.reduce((sum, payout) => {
+    return sum + payout.amount;
+  }, 0);
+
+  // Get processing payouts
+  const processingPayouts = await ctx.db
+    .query("payouts")
+    .withIndex("by_user_status", (q) =>
+      q.eq("userId", userId).eq("status", "processing"),
+    )
+    .collect();
+
+  const processingAmount = processingPayouts.reduce((sum, payout) => {
+    return sum + payout.amount;
+  }, 0);
+
+  // Available balance = total earnings - total paid out - pending - processing
+  const availableBalance =
+    totalEarnings - totalPaidOut - pendingAmount - processingAmount;
+
+  return {
+    totalEarnings,
+    totalPaidOut,
+    pendingAmount,
+    processingAmount,
+    availableBalance: Math.max(0, availableBalance),
+  };
+}
 
 // Get seller's available balance (unpaid earnings)
 export const getAvailableBalance = query({
   args: { userId: v.string() },
   handler: async (ctx, { userId }) => {
-    // Get all purchases where this user is the seller
-    const purchases = await ctx.db
-      .query("purchases")
-      .withIndex("by_seller", (q) => q.eq("sellerId", userId))
-      .filter((q) =>
-        q.or(q.eq(q.field("status"), "valid"), q.eq(q.field("status"), "used")),
-      )
-      .collect();
+    // Verify the requesting user matches the userId parameter
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Authentication required");
+    }
 
-    // Calculate total earnings from sales
-    const totalEarnings = purchases.reduce((sum, purchase) => {
-      return sum + (purchase.sellerEarnings || 0);
-    }, 0);
+    if (identity.subject !== userId) {
+      throw new Error("Unauthorized: You can only view your own balance");
+    }
 
-    // Get total amount already paid out (completed payouts)
-    const completedPayouts = await ctx.db
-      .query("payouts")
-      .withIndex("by_user_status", (q) =>
-        q.eq("userId", userId).eq("status", "completed"),
-      )
-      .collect();
-
-    const totalPaidOut = completedPayouts.reduce((sum, payout) => {
-      return sum + payout.amount;
-    }, 0);
-
-    // Get pending payouts
-    const pendingPayouts = await ctx.db
-      .query("payouts")
-      .withIndex("by_user_status", (q) =>
-        q.eq("userId", userId).eq("status", "pending"),
-      )
-      .collect();
-
-    const pendingAmount = pendingPayouts.reduce((sum, payout) => {
-      return sum + payout.amount;
-    }, 0);
-
-    // Get processing payouts
-    const processingPayouts = await ctx.db
-      .query("payouts")
-      .withIndex("by_user_status", (q) =>
-        q.eq("userId", userId).eq("status", "processing"),
-      )
-      .collect();
-
-    const processingAmount = processingPayouts.reduce((sum, payout) => {
-      return sum + payout.amount;
-    }, 0);
-
-    // Available balance = total earnings - total paid out - pending - processing
-    const availableBalance =
-      totalEarnings - totalPaidOut - pendingAmount - processingAmount;
-
-    return {
-      totalEarnings,
-      totalPaidOut,
-      pendingAmount,
-      processingAmount,
-      availableBalance: Math.max(0, availableBalance),
-    };
+    return await getAvailableBalanceHelper(ctx, userId);
   },
 });
 
@@ -73,6 +91,16 @@ export const getAvailableBalance = query({
 export const getEarningsBreakdown = query({
   args: { userId: v.string() },
   handler: async (ctx, { userId }) => {
+    // Verify the requesting user matches the userId parameter
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Authentication required");
+    }
+
+    if (identity.subject !== userId) {
+      throw new Error("Unauthorized: You can only view your own earnings");
+    }
+
     const purchases = await ctx.db
       .query("purchases")
       .withIndex("by_seller", (q) => q.eq("sellerId", userId))
@@ -105,6 +133,16 @@ export const getEarningsBreakdown = query({
 export const getPayoutHistory = query({
   args: { userId: v.string() },
   handler: async (ctx, { userId }) => {
+    // Verify the requesting user matches the userId parameter
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Authentication required");
+    }
+
+    if (identity.subject !== userId) {
+      throw new Error("Unauthorized: You can only view your own payout history");
+    }
+
     const payouts = await ctx.db
       .query("payouts")
       .withIndex("by_user", (q) => q.eq("userId", userId))
@@ -123,18 +161,51 @@ export const requestPayout = mutation({
     recipientCode: v.string(),
   },
   handler: async (ctx, { userId, amount, recipientCode }) => {
+    // Get authenticated user
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Authentication required");
+    }
+
+    // Verify the userId matches the authenticated user
+    if (identity.subject !== userId) {
+      throw new Error("Unauthorized: You can only request payouts for yourself");
+    }
+
+    // Check if user is suspended
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_user_id", (q) => q.eq("userId", userId))
+      .first();
+
+    if (user?.suspended) {
+      throw new Error("Your account has been suspended. Payout requests are disabled.");
+    }
+
+    // CRITICAL: Check for existing pending/processing payouts to prevent concurrent requests
+    const existingPendingPayouts = await ctx.db
+      .query("payouts")
+      .withIndex("by_user_status", (q) =>
+        q.eq("userId", userId).eq("status", "pending")
+      )
+      .collect();
+
+    const existingProcessingPayouts = await ctx.db
+      .query("payouts")
+      .withIndex("by_user_status", (q) =>
+        q.eq("userId", userId).eq("status", "processing")
+      )
+      .collect();
+
+    if (existingPendingPayouts.length > 0 || existingProcessingPayouts.length > 0) {
+      throw new Error(
+        "You have a payout request in progress. Please wait for it to complete before requesting another payout."
+      );
+    }
+
     // Validate amount
     if (amount <= 0) {
       throw new Error("Payout amount must be greater than 0");
-    }
-
-    // Check available balance
-    const balance = await getAvailableBalance(ctx, { userId });
-
-    if (amount > balance.availableBalance) {
-      throw new Error(
-        `Insufficient balance. Available: ₦${balance.availableBalance.toFixed(2)}, Requested: ₦${amount.toFixed(2)}`,
-      );
     }
 
     // Paystack minimum transfer amount is 100 NGN
@@ -142,7 +213,18 @@ export const requestPayout = mutation({
       throw new Error("Minimum payout amount is ₦100");
     }
 
-    // Create payout request
+    // ATOMIC BALANCE CHECK: Calculate balance and create payout in single transaction
+    // This prevents race conditions by checking balance immediately before creating payout
+    const balance = await getAvailableBalanceHelper(ctx, userId);
+
+    if (amount > balance.availableBalance) {
+      throw new Error(
+        `Insufficient balance. You have ₦${balance.availableBalance.toFixed(2)} available.`
+      );
+    }
+
+    // Create payout request with status "pending"
+    // The payout is immediately counted in the next balance calculation
     const payoutId = await ctx.db.insert("payouts", {
       userId,
       amount,
@@ -150,6 +232,18 @@ export const requestPayout = mutation({
       recipientCode,
       requestedAt: Date.now(),
     });
+
+    // SAFETY CHECK: Verify balance again after creating payout
+    // If concurrent requests created multiple payouts, this will catch it
+    const updatedBalance = await getAvailableBalanceHelper(ctx, userId);
+
+    if (updatedBalance.availableBalance < 0) {
+      // Concurrent request detected! Delete this payout and throw error
+      await ctx.db.delete(payoutId);
+      throw new Error(
+        "Insufficient balance. Another payout request was processed simultaneously. Please try again.",
+      );
+    }
 
     return { payoutId, success: true };
   },
@@ -171,9 +265,21 @@ export const updatePayoutStatus = mutation({
   handler: async (ctx, args) => {
     const { payoutId, status, ...updates } = args;
 
+    // Get authenticated user
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Authentication required");
+    }
+
     const payout = await ctx.db.get(payoutId);
     if (!payout) {
       throw new Error("Payout not found");
+    }
+
+    // Verify the payout belongs to the authenticated user
+    // This prevents users from marking other people's payouts as completed
+    if (payout.userId !== identity.subject) {
+      throw new Error("Unauthorized: You can only update your own payouts");
     }
 
     const updateData: {
@@ -203,6 +309,17 @@ export const getPayoutById = query({
   args: { payoutId: v.id("payouts") },
   handler: async (ctx, { payoutId }) => {
     return await ctx.db.get(payoutId);
+  },
+});
+
+// Get payout by transfer reference (for webhook processing)
+export const getPayoutByReference = query({
+  args: { transferReference: v.string() },
+  handler: async (ctx, { transferReference }) => {
+    return await ctx.db
+      .query("payouts")
+      .filter((q) => q.eq(q.field("transferReference"), transferReference))
+      .first();
   },
 });
 

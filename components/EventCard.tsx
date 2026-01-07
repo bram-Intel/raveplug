@@ -2,22 +2,83 @@
 
 import { motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { Id } from "@/convex/_generated/dataModel";
-import { Calendar, MapPin, Clock } from "lucide-react";
+import { Calendar, MapPin, Clock, Heart, DollarSign } from "lucide-react";
 import { useStorageUrl } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { format } from "date-fns";
+import { useUser } from "@clerk/nextjs";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
   const event = useQuery(api.events.getById, { eventId });
   const availability = useQuery(api.events.getEventAvailability, { eventId });
+  const tickets = useQuery(api.tickets.getEventTickets, { eventId });
   const imageUrl = useStorageUrl(event?.imageStorageId);
+  const { user } = useUser();
+
+  const isSaved = useQuery(
+    api.saved.checkIfSaved,
+    user ? { userId: user.id, eventId } : "skip"
+  );
+
+  const saveEvent = useMutation(api.saved.saveEvent);
+  const unsaveEvent = useMutation(api.saved.unsaveEvent);
+
+  const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
+
   let formattedDate;
   if (event?.eventDate) {
     formattedDate = format(new Date(event?.eventDate), "EEE, MMM d, yyyy");
   }
+
+  // Get lowest ticket price
+  const lowestPrice = tickets?.reduce((min, ticket) => {
+    if (ticket.available === false) return min;
+    const price = ticket.price || 0;
+    return price < min ? price : min;
+  }, Infinity);
+
+  const priceDisplay = !tickets || tickets.length === 0
+    ? null
+    : lowestPrice === 0
+    ? "Free"
+    : lowestPrice === Infinity
+    ? null
+    : `From ₦${lowestPrice?.toLocaleString()}`;
+
+  const handleToggleSave = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!user) {
+      toast.error("Please sign in to save events");
+      return;
+    }
+
+    setIsTogglingFavorite(true);
+    try {
+      if (isSaved) {
+        await unsaveEvent({ userId: user.id, eventId });
+        toast.success("Event removed from saved");
+      } else {
+        await saveEvent({ userId: user.id, eventId });
+        toast.success("Event saved!");
+      }
+    } catch (error: unknown) {
+      // Show specific error message if available
+      const errorMessage = error instanceof Error
+        ? error.message
+        : "Failed to update saved status. Please try again.";
+      toast.error(errorMessage);
+      console.error(error);
+    } finally {
+      setIsTogglingFavorite(false);
+    }
+  };
 
   if (!event || !availability) {
     return null;
@@ -53,10 +114,26 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
           </div>
           {event.featured && (
             <div className="absolute top-3 left-3">
-              <span className="bg-red-100 rounded-xl text-black px-3 py-1">
+              <span className="bg-red-100 rounded-xl text-black px-3 py-1 text-sm font-semibold">
                 Featured
               </span>
             </div>
+          )}
+          {user && (
+            <button
+              onClick={handleToggleSave}
+              disabled={isTogglingFavorite}
+              className="absolute top-3 right-3 p-2 bg-black/60 hover:bg-black/80 rounded-full transition-all duration-200 backdrop-blur-sm z-10"
+              aria-label={isSaved ? "Unsave event" : "Save event"}
+            >
+              <Heart
+                className={`h-5 w-5 transition-all ${
+                  isSaved
+                    ? "fill-red-500 text-red-500"
+                    : "text-white hover:text-red-500"
+                }`}
+              />
+            </button>
           )}
         </div>
         <div className="p-4">
@@ -69,14 +146,20 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
           </div>
           <div className="flex items-center text-sm text-red-100  mb-2">
             <Clock className="h-4 w-4 mr-1" />
-            <span>Times</span>
+            <span>{event.time}</span>
           </div>
-          <div className="flex items-center text-sm text-red-100 mb-4">
+          <div className="flex items-center text-sm text-red-100 mb-2">
             <MapPin className="h-4 w-4 mr-1" />
             <span>
               {event.venue.name}, {event.venue.location}
             </span>
           </div>
+          {priceDisplay && (
+            <div className="flex items-center text-sm text-green-400 mb-4 font-semibold">
+              <DollarSign className="h-4 w-4 mr-1" />
+              <span>{priceDisplay}</span>
+            </div>
+          )}
           <div className="flex justify-between items-center">
             <span className="text-red-400 group-hover:text-blue-600 text-sm font-medium group-hover:underline">
               Get Tickets

@@ -186,7 +186,7 @@ export default function MyTicketsPage() {
                     key={ticket._id}
                     ticket={ticket.ticket ?? undefined}
                     event={ticket.event}
-                    status={ticket.status}
+                    status={ticket.status as "valid" | "used" | "refunded" | "cancelled"}
                     purchaseId={ticket._id}
                   />
                 ))}
@@ -209,7 +209,7 @@ export default function MyTicketsPage() {
                     key={ticket._id}
                     ticket={ticket.ticket ?? undefined}
                     event={ticket.event}
-                    status={ticket.status}
+                    status={ticket.status as "valid" | "used" | "refunded" | "cancelled"}
                     purchaseId={ticket._id}
                   />
                 ))}
@@ -232,7 +232,7 @@ export default function MyTicketsPage() {
                     key={ticket._id}
                     ticket={ticket.ticket ?? undefined}
                     event={ticket.event}
-                    status={ticket.status}
+                    status={ticket.status as "valid" | "used" | "refunded" | "cancelled"}
                     purchaseId={ticket._id}
                   />
                 ))}

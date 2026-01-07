@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
 	Calendar,
 	MapPin,
@@ -18,7 +18,7 @@ import {
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { useParams, useRouter } from "next/navigation";
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { Doc, Id } from "@/convex/_generated/dataModel";
 import { api } from "@/convex/_generated/api";
 import { useStorageUrl } from "@/lib/utils";
@@ -41,6 +41,7 @@ export default function EventDetailPage() {
 		null,
 	);
 	const [isLoading, setIsLoading] = useState(false);
+	const [isPaystackOpen, setIsPaystackOpen] = useState(false);
 	const userTicket = useQuery(api.purchases.getUserTicketForEvent, {
 		eventId: params.id as Id<"events">,
 		userId: user?.id ?? "",
@@ -54,7 +55,38 @@ export default function EventDetailPage() {
 	const availability = useQuery(api.events.getEventAvailability, {
 		eventId: params.id as Id<"events">,
 	});
+	const freeTicketCount = useQuery(api.events.getUserFreeTicketCount, {
+		userId: user?.id ?? "",
+		eventId: params.id as Id<"events">,
+	});
+	const userData = useQuery(api.users.getUserById, {
+		userId: user?.id ?? "",
+	});
+	const claimFreeTicket = useMutation(api.events.claimFreeTicket);
 	const imageUrl = useStorageUrl(event?.imageStorageId);
+
+	// Handle browser back button when Paystack modal is open
+	useEffect(() => {
+		const handlePopState = (e: PopStateEvent) => {
+			if (isPaystackOpen) {
+				// Prevent actual navigation and just close the modal
+				e.preventDefault();
+				setIsPaystackOpen(false);
+				// Push state back to keep user on the page
+				window.history.pushState(null, "", window.location.href);
+			}
+		};
+
+		if (isPaystackOpen) {
+			// Push a new state when modal opens
+			window.history.pushState(null, "", window.location.href);
+			window.addEventListener("popstate", handlePopState);
+		}
+
+		return () => {
+			window.removeEventListener("popstate", handlePopState);
+		};
+	}, [isPaystackOpen]);
 
 	if (!event || !availability) {
 		return (
@@ -118,73 +150,103 @@ export default function EventDetailPage() {
 		const event = await convex.query(api.events.getById, { eventId: eventID });
 		if (!event) throw new Error("Event not found");
 
-		if (price) {
-			const email = await convex.query(api.users.getUserEmail, {
-				userId: user.id,
-			});
+		try {
+			setIsLoading(true);
 
-			try {
-				setIsLoading(true);
+			// Branch: Free ticket claim
+			if (price === 0) {
+				try {
+					await claimFreeTicket({
+						eventId: eventID,
+						ticketId: ticketId,
+						userId: user.id,
+					});
+
+					toast.success(
+						"Free ticket claimed successfully! Check your email for your QR code.",
+						{
+							duration: 5000,
+						},
+					);
+					router.push("/tickets");
+				} catch (error) {
+					console.error("Free ticket claim error:", error);
+
+					const convexError = error as { data?: { code?: string; message?: string }; message?: string };
+					if (convexError.data?.code === "EMAIL_NOT_VERIFIED") {
+						toast.error(
+							"Please verify your email address before claiming free tickets.",
+							{
+								duration: 7000,
+								action: {
+									label: "Verify Email",
+									onClick: () => {
+										// Redirect to Clerk user profile for verification
+										window.location.href = "/user-profile";
+									},
+								},
+							},
+						);
+					} else if (convexError.data?.code === "FREE_TICKET_LIMIT_REACHED") {
+						toast.error(convexError.data.message || "Free ticket limit reached", { duration: 5000 });
+					} else {
+						toast.error(
+							convexError.message || "Failed to claim free ticket. Please try again.",
+						);
+					}
+				} finally {
+					setIsLoading(false);
+				}
+				return;
+			}
+
+			// Existing paid ticket flow
+			if (price) {
+				const email = await convex.query(api.users.getUserEmail, {
+					userId: user.id,
+				});
+
 				const popup = new Paystack();
-				const txOptions: {
-					key: string;
-					email: string;
-					amount: number;
-					onSuccess: (transaction: { reference: string }) => Promise<void>;
-					onCancel: () => void;
-					onError: (error: unknown) => void;
-				} = {
+				const txOptions = {
 					key: pubKey ?? "",
 					email: email ?? "",
 					amount: price * 100,
-					onSuccess: async (transaction: { reference: string }) => {
-						try {
-							await convex.mutation(api.events.purchaseTicket, {
-								eventId: eventID,
-								userId: user.id,
-								ticketId: ticketId,
-								paymentInfo: {
-									paymentIntentId: transaction.reference as string,
-									amount: price ?? 0,
-								},
-							});
-
-							await fetch("/api/email/", {
-								method: "POST",
-								headers: {
-									"Content-Type": "application/json",
-								},
-								body: JSON.stringify({
-									eventId: eventID,
-									userId: user.id,
-									ticketId: ticketId,
-									email: email,
-								}),
-							});
-
-							toast.success("Ticket purchase successful");
-						} catch (error) {
-							console.error("Error processing ticket purchase:", error);
-							toast.error("Error processing ticket purchase:");
-						}
+					// CRITICAL: Pass metadata for webhook verification
+					metadata: {
+						eventId: eventID,
+						ticketId: ticketId,
+						userId: user.id,
+					},
+					onSuccess: () => {
+						// SECURITY: Don't create purchase here - webhook will do it after verification
+						setIsPaystackOpen(false);
+						toast.success("Payment successful! You'll receive your ticket via email shortly.", {
+							duration: 5000,
+						});
+						// Redirect to tickets page
+						router.push("/tickets");
 					},
 					onCancel: () => {
-						toast.error("Transaction cancelled.");
+						setIsPaystackOpen(false);
+						toast.error("Payment cancelled.");
 					},
 					onError: (error: unknown) => {
-						console.log("error", error);
-						toast.error("Error during transaction");
+						console.error("Payment error:", error);
+						setIsPaystackOpen(false);
+						toast.error("Payment failed. Please try again.");
 					},
 				};
-				popup.newTransaction(txOptions);
-			} catch (error) {
-				console.error("Error creating checkout session:", error);
-				toast.error("Error creating transaction");
-			} finally {
-				setIsLoading(false);
+				setIsPaystackOpen(true);
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any
+				popup.newTransaction(txOptions as any);
+			} else {
+				toast.error("Price is invalid");
 			}
-		} else {
-			toast.error("Price is invalid");
+		} catch (error) {
+			console.error("Error creating checkout session:", error);
+			toast.error("Error creating transaction");
+		} finally {
+			setIsLoading(false);
 		}
 	};
 
@@ -427,6 +489,31 @@ export default function EventDetailPage() {
 								<p className="text-gray-400 text-sm">Select your ticket type</p>
 							</div>
 
+							{user &&
+								!userData?.emailVerified &&
+								tickets?.some((t) => (t.price ?? 0) === 0) && (
+									<div className="mb-4 p-4 bg-yellow-900/20 border border-yellow-600/50 rounded-lg">
+										<div className="flex items-start gap-3">
+											<AlertCircle className="h-5 w-5 text-yellow-400 mt-0.5 flex-shrink-0" />
+											<div>
+												<h3 className="text-sm font-semibold text-yellow-300 mb-1">
+													Email Verification Required
+												</h3>
+												<p className="text-xs text-yellow-200 mb-2">
+													This event has free tickets. You must verify your email
+													address before claiming them.
+												</p>
+												<a
+													href="/user-profile"
+													className="text-xs text-yellow-400 hover:text-yellow-300 underline"
+												>
+													Verify your email →
+												</a>
+											</div>
+										</div>
+									</div>
+								)}
+
 							<div className="space-y-4">
 								{tickets?.map((ticket) => {
 									const available =
@@ -477,10 +564,14 @@ export default function EventDetailPage() {
 												</div>
 												<div className="text-right">
 													<div className="text-xl font-bold text-red-400">
-														₦{formatValue((ticket.price ?? 0).toFixed(2))}
+														{ticket.price === 0 ? (
+															<span className="text-green-400">FREE</span>
+														) : (
+															`₦${formatValue((ticket.price ?? 0).toFixed(2))}`
+														)}
 													</div>
 													<div className="text-xs text-gray-400">
-														per ticket
+														{ticket.price === 0 ? "Limited availability" : "per ticket"}
 													</div>
 												</div>
 											</div>
@@ -492,7 +583,11 @@ export default function EventDetailPage() {
 															Total:
 														</span>
 														<span className="text-lg font-bold text-white">
-															₦{formatValue((ticket.price ?? 0).toFixed(2))}
+															{ticket.price === 0 ? (
+																<span className="text-green-400">FREE</span>
+															) : (
+																`₦${formatValue((ticket.price ?? 0).toFixed(2))}`
+															)}
 														</span>
 													</div>
 												</div>
@@ -518,6 +613,22 @@ export default function EventDetailPage() {
 										) : (
 											selectedTicket && (
 												<div>
+													{selectedTicket.price === 0 &&
+														freeTicketCount &&
+														freeTicketCount.remaining > 0 && (
+															<div className="mb-3 p-2 bg-green-900/20 border border-green-600/30 rounded text-xs text-green-300">
+																You can claim {freeTicketCount.remaining} more free
+																ticket(s) for this event
+															</div>
+														)}
+													{selectedTicket.price === 0 &&
+														freeTicketCount &&
+														freeTicketCount.remaining === 0 && (
+															<div className="mb-3 p-2 bg-red-900/20 border border-red-600/30 rounded text-xs text-red-300">
+																You&apos;ve reached the limit of {freeTicketCount.limit} free
+																tickets for this event
+															</div>
+														)}
 													<button
 														onClick={() =>
 															handlePurchase(
@@ -525,12 +636,20 @@ export default function EventDetailPage() {
 																selectedTicket._id,
 															)
 														}
-														disabled={isLoading}
+														disabled={
+															isLoading ||
+															(selectedTicket.price === 0 &&
+																freeTicketCount?.remaining === 0)
+														}
 														className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-4 rounded-lg font-bold text-base transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
 													>
 														{isLoading
 															? "Processing..."
-															: `Purchase - ₦${formatValue((selectedTicket.price ?? 0).toFixed(2))}`}
+															: selectedTicket.price === 0
+																? freeTicketCount?.remaining === 0
+																	? "Limit Reached"
+																	: "Claim Free Ticket"
+																: `Purchase - ₦${formatValue((selectedTicket.price ?? 0).toFixed(2))}`}
 													</button>
 												</div>
 											)

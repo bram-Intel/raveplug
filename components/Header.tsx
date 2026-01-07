@@ -17,6 +17,7 @@ import SearchBar from "./SearchBar";
 
 const navItems = [
 	{ name: "All Events", link: "/events" },
+	{ name: "Saved Events", link: "/saved" },
 	{ name: "My Tickets", link: "/tickets" },
 	{ name: "Create Event", link: "/seller" },
 ];
@@ -74,20 +75,28 @@ export default function Header() {
 							</a>
 						))}
 						<div className="flex w-full flex-col gap-4">
-							<NavbarButton
-								onClick={() => setIsMobileMenuOpen(false)}
-								variant="primary"
-								className="w-full"
-							>
-								<SignedOut>
+							<SignedOut>
+								<NavbarButton
+									onClick={() => setIsMobileMenuOpen(false)}
+									variant="primary"
+									className="w-full"
+								>
 									<div className="px-4 py-2 rounded-md hover:cursor-pointer">
 										<SignInButton />
 									</div>
-								</SignedOut>
-								<SignedIn>
-									<UserButton />
-								</SignedIn>
-							</NavbarButton>
+								</NavbarButton>
+							</SignedOut>
+							<SignedIn>
+								<div className="flex justify-center w-full py-2">
+									<UserButton
+										appearance={{
+											elements: {
+												userButtonBox: "scale-110",
+											},
+										}}
+									/>
+								</div>
+							</SignedIn>
 						</div>
 					</MobileNavMenu>
 				</MobileNav>

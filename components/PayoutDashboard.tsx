@@ -112,17 +112,22 @@ export default function PayoutDashboard() {
         );
 
         if (transferResult.success) {
-          toast.success("Payout initiated successfully!");
+          toast.success("Payout initiated successfully! Your funds will be transferred shortly.");
           setPayoutAmount("");
         } else {
-          toast.error(transferResult.error || "Failed to process payout");
+          toast.error(
+            transferResult.error || "Failed to process payout. Please try again or contact support.",
+          );
         }
+      } else {
+        toast.error("Failed to create payout request. Please try again.");
       }
     } catch (error: unknown) {
       console.error("Payout error:", error);
-      toast.error(
-        error instanceof Error ? error.message : "Failed to request payout",
-      );
+      const errorMessage = error instanceof Error
+        ? error.message
+        : "Failed to request payout. Please check your connection and try again.";
+      toast.error(errorMessage);
     } finally {
       setIsProcessing(false);
     }
@@ -233,7 +238,7 @@ export default function PayoutDashboard() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-4 space-y-6">
+    <div className="max-w-6xl mx-auto p-4 space-y-6 relative z-10">
       {/* Balance Overview */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -300,7 +305,7 @@ export default function PayoutDashboard() {
       </div>
 
       {/* Request Payout Section */}
-      <Card>
+      <Card className="relative z-10">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DollarSign className="w-5 h-5" />
@@ -318,12 +323,14 @@ export default function PayoutDashboard() {
                 <Input
                   id="amount"
                   type="number"
-                  placeholder="Enter amount"
+                  placeholder={balance.availableBalance <= 0 ? "No balance available" : "Enter amount"}
                   value={payoutAmount}
                   onChange={(e) => setPayoutAmount(e.target.value)}
                   min="100"
+                  max={balance.availableBalance}
                   step="0.01"
                   disabled={isProcessing || balance.availableBalance <= 0}
+                  className="relative z-20"
                 />
                 <Button
                   onClick={() =>
@@ -450,7 +457,7 @@ export default function PayoutDashboard() {
             <CardHeader>
               <CardTitle>Earnings Breakdown</CardTitle>
               <CardDescription>
-                Detailed view of your earnings from ticket sales (95% of each
+                Detailed view of your earnings from ticket sales (90% of each
                 sale)
               </CardDescription>
             </CardHeader>
@@ -497,7 +504,7 @@ export default function PayoutDashboard() {
                           </div>
                           <div>
                             <p className="text-muted-foreground">
-                              Your Earnings (95%)
+                              Your Earnings (90%)
                             </p>
                             <p className="font-medium text-green-600">
                               {formatCurrency(earning.sellerEarnings)}
@@ -505,7 +512,7 @@ export default function PayoutDashboard() {
                           </div>
                           <div>
                             <p className="text-muted-foreground">
-                              Platform Fee (5%)
+                              Platform Fee (10%)
                             </p>
                             <p className="font-medium text-gray-600">
                               {formatCurrency(earning.platformFee)}

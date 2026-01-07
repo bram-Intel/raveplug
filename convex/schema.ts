@@ -55,22 +55,29 @@ export default defineSchema({
     purchasedAt: v.number(),
     ticketId: v.optional(v.id("tickets")),
     status: v.union(
+      v.literal("pending_payment"),
       v.literal("valid"),
       v.literal("used"),
       v.literal("refunded"),
       v.literal("cancelled"),
+      v.literal("revoked"),
     ),
     paymentIntentId: v.optional(v.string()),
     amount: v.optional(v.number()),
     sellerEarnings: v.optional(v.number()),
     platformFee: v.optional(v.number()),
     sellerId: v.optional(v.string()),
+    idempotencyKey: v.optional(v.string()),
+    emailSent: v.optional(v.boolean()),
+    verifiedAmount: v.optional(v.number()),
+    isFreeTicket: v.optional(v.boolean()),
   })
     .index("by_event", ["eventId"])
     .index("by_user", ["userId"])
     .index("by_user_event", ["userId", "eventId"])
     .index("by_payment_intent", ["paymentIntentId"])
-    .index("by_seller", ["sellerId"]),
+    .index("by_seller", ["sellerId"])
+    .index("by_idempotency_key", ["idempotencyKey"]),
 
   waitingList: defineTable({
     eventId: v.id("events"),
@@ -92,6 +99,8 @@ export default defineSchema({
     email: v.string(),
     userId: v.string(),
     paySubAccountCode: v.optional(v.string()),
+    suspended: v.optional(v.boolean()),
+    emailVerified: v.optional(v.boolean()),
   })
     .index("by_user_id", ["userId"])
     .index("by_email", ["email"]),
@@ -122,4 +131,17 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_status", ["status"])
     .index("by_user_status", ["userId", "status"]),
+
+  scanLogs: defineTable({
+    purchaseId: v.id("purchases"),
+    eventId: v.id("events"),
+    scannerId: v.string(),
+    timestamp: v.number(),
+    success: v.boolean(),
+    errorMessage: v.optional(v.string()), // For failed scan attempts
+  })
+    .index("by_purchase", ["purchaseId"])
+    .index("by_event", ["eventId"])
+    .index("by_scanner", ["scannerId"])
+    .index("by_timestamp", ["timestamp"]),
 });

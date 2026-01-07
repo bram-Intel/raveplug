@@ -14,8 +14,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { getPaystackSubaccount } from "@/app/actions/paystackSubaccount";
+import {
+	getPaystackTransferRecipient,
+	updatePaystackTransferRecipient,
+} from "@/app/actions/paystackTransferRecipient";
 import {
 	Settings,
 	Building,
@@ -27,6 +32,10 @@ import {
 	Eye,
 	Banknote,
 	Shield,
+	Edit,
+	Save,
+	X,
+	AlertCircle,
 } from "lucide-react";
 
 interface PaystackAccountDialogProps {
@@ -42,17 +51,31 @@ export default function PaystackAccountDialog({
 }: PaystackAccountDialogProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
+	const [isEditing, setIsEditing] = useState(false);
+	const [isSaving, setIsSaving] = useState(false);
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const [accountData, setAccountData] = useState<any>();
+	const [editData, setEditData] = useState({
+		name: "",
+		email: "",
+	});
 	const { toast } = useToast();
 
 	const fetchAccountData = async () => {
 		setIsLoading(true);
 		try {
-			const result = await getPaystackSubaccount(subaccountId);
+			const result = await getPaystackTransferRecipient(subaccountId);
 
 			if (result.success && result.data) {
-				setAccountData(result.data);
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any
+				setAccountData(result.data as any);
+				// Initialize edit data with current account data
+				setEditData({
+					// eslint-disable-next-line @typescript-eslint/no-explicit-any
+					name: (result.data as any).name || "",
+					// eslint-disable-next-line @typescript-eslint/no-explicit-any
+					email: (result.data as any).email || "",
+				});
 			} else {
 				toast({
 					variant: "destructive",
@@ -72,18 +95,28 @@ export default function PaystackAccountDialog({
 		}
 	};
 
-	{
-		/**
+	const handleEdit = () => {
+		setIsEditing(true);
+		// Refresh edit data from current account data
+		setEditData({
+			name: accountData.name || "",
+			email: accountData.email || "",
+		});
+	};
+
+	const handleCancelEdit = () => {
+		setIsEditing(false);
+	};
 
 	const handleSave = async () => {
 		setIsSaving(true);
 		try {
-			const result = await updatePaystackSubaccount(subaccountId, editData);
+			const result = await updatePaystackTransferRecipient(subaccountId, editData);
 			if (result.success) {
-				setAccountData(result.data!);
+				setAccountData(result.data);
 				setIsEditing(false);
 				toast({
-					title: "Account updated successfully! 🎉",
+					title: "Account updated successfully!",
 					description: "Your account details have been saved",
 				});
 			} else {
@@ -104,9 +137,6 @@ export default function PaystackAccountDialog({
 			setIsSaving(false);
 		}
 	};
-
-***/
-	}
 
 	useEffect(() => {
 		if (isOpen && !accountData) {
@@ -133,15 +163,65 @@ export default function PaystackAccountDialog({
 
 			<DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-gray-900 border-gray-800 text-white">
 				<DialogHeader>
-					<DialogTitle className="text-2xl font-bold flex items-center gap-2">
-						<div className="p-2 bg-red-500/20 rounded-full">
-							<Settings className="h-6 w-6 text-red-500" />
+					<div className="flex items-center justify-between">
+						<div className="flex-1">
+							<DialogTitle className="text-2xl font-bold flex items-center gap-2">
+								<div className="p-2 bg-red-500/20 rounded-full">
+									<Settings className="h-6 w-6 text-red-500" />
+								</div>
+								Payment Account Details
+							</DialogTitle>
+							<DialogDescription className="text-gray-400">
+								View and manage your Paystack transfer recipient information
+							</DialogDescription>
 						</div>
-						Payment Account Details
-					</DialogTitle>
-					<DialogDescription className="text-gray-400">
-						View and manage your Paystack subaccount information
-					</DialogDescription>
+						{accountData && !isLoading && (
+							<div className="flex gap-2">
+								{isEditing ? (
+									<>
+										<Button
+											onClick={handleCancelEdit}
+											variant="outline"
+											size="sm"
+											disabled={isSaving}
+											className="border-gray-600 text-gray-300 hover:bg-gray-800"
+										>
+											<X className="h-4 w-4 mr-2" />
+											Cancel
+										</Button>
+										<Button
+											onClick={handleSave}
+											size="sm"
+											disabled={isSaving}
+											className="bg-green-600 hover:bg-green-700"
+										>
+											{isSaving ? (
+												<>
+													<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+													Saving...
+												</>
+											) : (
+												<>
+													<Save className="h-4 w-4 mr-2" />
+													Save
+												</>
+											)}
+										</Button>
+									</>
+								) : (
+									<Button
+										onClick={handleEdit}
+										variant="outline"
+										size="sm"
+										className="border-red-600 text-red-500 hover:bg-red-600/10"
+									>
+										<Edit className="h-4 w-4 mr-2" />
+										Edit Details
+									</Button>
+								)}
+							</div>
+						)}
+					</div>
 				</DialogHeader>
 
 				<AnimatePresence mode="wait">
@@ -200,7 +280,7 @@ export default function PaystackAccountDialog({
 												<Percent className="h-8 w-8 text-blue-500" />
 											</div>
 											<p className="text-sm text-gray-400">Commission</p>
-											<p className="font-semibold text-white">5%</p>
+											<p className="font-semibold text-white">10%</p>
 										</div>
 									</div>
 								</CardContent>
@@ -215,18 +295,89 @@ export default function PaystackAccountDialog({
 									</CardTitle>
 								</CardHeader>
 								<CardContent className="space-y-4">
-									<div>
-										<p className="text-sm text-white">Account Name</p>
-										<p className="font-semibold text-white">
-											{accountData.name}
-										</p>
-									</div>
-									<div>
-										<p className="text-sm text-white">Account ref Code</p>
-										<p className="font-mono text-white text-sm bg-gray-700 px-2 py-1 rounded">
-											{accountData.recipient_code}
-										</p>
-									</div>
+									{isEditing ? (
+										<>
+											<div className="space-y-2">
+												<Label htmlFor="name" className="text-white">
+													Account Name
+												</Label>
+												<Input
+													id="name"
+													value={editData.name}
+													onChange={(e) =>
+														setEditData({
+															...editData,
+															name: e.target.value,
+														})
+													}
+													className="bg-gray-700 border-gray-600 text-white"
+													placeholder="Enter account name"
+												/>
+											</div>
+											<div className="space-y-2">
+												<Label htmlFor="email" className="text-white">
+													Email (Optional)
+												</Label>
+												<Input
+													id="email"
+													type="email"
+													value={editData.email}
+													onChange={(e) =>
+														setEditData({
+															...editData,
+															email: e.target.value,
+														})
+													}
+													className="bg-gray-700 border-gray-600 text-white"
+													placeholder="contact@example.com"
+												/>
+											</div>
+											<div className="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-4">
+												<div className="flex items-start gap-3">
+													<AlertCircle className="h-5 w-5 text-yellow-400 flex-shrink-0 mt-0.5" />
+													<div>
+														<h4 className="text-yellow-400 font-semibold mb-1">
+															Bank Details Cannot Be Changed
+														</h4>
+														<p className="text-yellow-200 text-sm">
+															Bank account details cannot be modified. If you need to change your bank account, please contact support.
+														</p>
+													</div>
+												</div>
+											</div>
+											<div>
+												<p className="text-sm text-white mb-1">
+													Recipient Code
+												</p>
+												<p className="font-mono text-white text-sm bg-gray-700 px-2 py-1 rounded">
+													{accountData.recipient_code}
+												</p>
+											</div>
+										</>
+									) : (
+										<>
+											<div>
+												<p className="text-sm text-white">Account Name</p>
+												<p className="font-semibold text-white">
+													{accountData.name}
+												</p>
+											</div>
+											{accountData.email && (
+												<div>
+													<p className="text-sm text-white">Email</p>
+													<p className="font-semibold text-white">
+														{accountData.email}
+													</p>
+												</div>
+											)}
+											<div>
+												<p className="text-sm text-white">Recipient Code</p>
+												<p className="font-mono text-white text-sm bg-gray-700 px-2 py-1 rounded">
+													{accountData.recipient_code}
+												</p>
+											</div>
+										</>
+									)}
 								</CardContent>
 							</Card>
 

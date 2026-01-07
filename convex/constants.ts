@@ -15,8 +15,23 @@ export const WAITING_LIST_STATUS: Record<string, Doc<"waitingList">["status"]> =
   } as const;
 
 export const TICKET_STATUS: Record<string, Doc<"purchases">["status"]> = {
+  PENDING_PAYMENT: "pending_payment",
   VALID: "valid",
   USED: "used",
   REFUNDED: "refunded",
   CANCELLED: "cancelled",
+  REVOKED: "revoked",
+} as const;
+
+// Admin emails for privileged operations
+export const ADMIN_EMAILS = [
+  "elameendaiyabu@gmail.com",
+  "raveplugng@gmail.com",
+  "idumakelechi@gmail.com",
+] as const;
+
+// Free ticket configuration
+export const FREE_TICKET_LIMITS = {
+  PER_EVENT_PER_USER: 2, // Max 2 free tickets per event per user
+  REQUIRE_EMAIL_VERIFICATION: true,
 } as const;

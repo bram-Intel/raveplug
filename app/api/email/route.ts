@@ -5,7 +5,7 @@ import { sendTicketQRCode } from "@/lib/email-service";
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, eventId, userId, ticketId } = await req.json();
+    const { email, eventId, userId } = await req.json();
 
     const convex = getConvexClient();
 
@@ -40,9 +40,6 @@ export async function POST(req: NextRequest) {
     // Send QR code email
     const result = await sendTicketQRCode({
       email,
-      eventId,
-      userId,
-      ticketId,
       eventName: event.name,
       eventDate,
       eventVenue: event.venue?.name || "TBD",

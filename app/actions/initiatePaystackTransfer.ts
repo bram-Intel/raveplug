@@ -106,10 +106,12 @@ export async function initiatePaystackTransfer(
 			};
 		}
 
-		// Update payout with transfer details and mark as completed
+		// FIXED: Mark as processing, not completed
+		// Paystack transfers are asynchronous and take 10-60 minutes
+		// Status will be updated to "completed" when transfer.success webhook is received
 		await convex.mutation(api.payouts.updatePayoutStatus, {
 			payoutId,
-			status: "completed",
+			status: "processing",
 			transferCode: res.data.transfer_code,
 			transferReference: res.data.id.toString(),
 		});
@@ -117,7 +119,7 @@ export async function initiatePaystackTransfer(
 		return {
 			success: true,
 			transferCode: res.data.transfer_code,
-			message: "Payout successful",
+			message: "Payout initiated successfully. Transfer is processing and may take 10-60 minutes.",
 		};
 
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any

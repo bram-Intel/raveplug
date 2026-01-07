@@ -63,7 +63,7 @@ export default function TicketManagement({ event }: TicketManagementProps) {
 		if (
 			!formData.name ||
 			!formData.type ||
-			formData.price <= 0 ||
+			formData.price < 0 ||
 			formData.totalQuantity <= 0
 		) {
 			toast.error("Please fill in all required fields");
@@ -258,7 +258,10 @@ export default function TicketManagement({ event }: TicketManagementProps) {
 
 						<div>
 							<label className="block text-sm font-medium text-gray-700 mb-1">
-								Price (₦)
+								Price (₦){" "}
+								<span className="text-xs text-gray-500">
+									- Enter 0 for free tickets
+								</span>
 							</label>
 							<input
 								type="number"
@@ -274,6 +277,11 @@ export default function TicketManagement({ event }: TicketManagementProps) {
 								className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-primary focus:border-transparent"
 								required
 							/>
+							{formData.price === 0 && (
+								<p className="text-xs text-green-600 mt-1">
+									✓ Free ticket - Queue system will prevent abuse
+								</p>
+							)}
 						</div>
 
 						<div>
@@ -384,7 +392,13 @@ export default function TicketManagement({ event }: TicketManagementProps) {
 												</span>
 											</td>
 											<td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-												{`₦${formatValue((ticket.price ?? 0).toFixed(2))}`}
+												{ticket.price === 0 ? (
+													<span className="text-green-600 font-semibold">
+														FREE
+													</span>
+												) : (
+													`₦${formatValue((ticket.price ?? 0).toFixed(2))}`
+												)}
 											</td>
 											<td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
 												<div className="flex items-center gap-2">

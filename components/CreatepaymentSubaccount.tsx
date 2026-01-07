@@ -97,9 +97,14 @@ export default function CreatePaymentSubaccount() {
 				toast({
 					variant: "default",
 					title: "Payout account created successfully! 🎉",
-					description: "You can now start receiving payments",
-					duration: 3000,
+					description: "Redirecting to your dashboard...",
+					duration: 2000,
 				});
+
+				// Redirect to seller dashboard after 2 seconds
+				setTimeout(() => {
+					window.location.href = "/seller";
+				}, 2000);
 			}
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		} catch (e) {

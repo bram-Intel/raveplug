@@ -1,5 +1,23 @@
-import { query, mutation } from "./_generated/server";
+import { query, mutation, MutationCtx, QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
+import { Id } from "./_generated/dataModel";
+
+// Helper function to sync event totalTickets from ticket quantities
+async function syncEventTotalTickets(
+  ctx: MutationCtx,
+  eventId: Id<"events">,
+) {
+  const tickets = await ctx.db
+    .query("tickets")
+    .withIndex("by_event", (q) => q.eq("eventId", eventId))
+    .collect();
+
+  const totalTickets = tickets.reduce((sum, ticket) => sum + (ticket.totalQuantity || 0), 0);
+
+  await ctx.db.patch(eventId, { totalTickets });
+
+  return totalTickets;
+}
 
 // Get all tickets for an event (public view)
 export const getEventTickets = query({
@@ -134,7 +152,7 @@ export const createTicket = mutation({
     }
     await ctx.db.patch(event._id, { active: true });
 
-    return await ctx.db.insert("tickets", {
+    const ticketId = await ctx.db.insert("tickets", {
       eventId: args.eventId,
       userId: args.userId,
       name: args.name,
@@ -144,6 +162,11 @@ export const createTicket = mutation({
       type: args.type,
       available: true,
     });
+
+    // Sync event totalTickets
+    await syncEventTotalTickets(ctx, args.eventId);
+
+    return ticketId;
   },
 });
 
@@ -182,7 +205,35 @@ export const updateTicket = mutation({
       updates.totalQuantity = args.totalQuantity;
     }
 
+    // CRITICAL: If price changes, invalidate all active offers for this event
+    // This prevents users from being charged the wrong amount
+    if (args.price !== undefined && args.price !== ticket.price) {
+      console.log(`Price changed for ticket ${args.ticketId}, invalidating active offers`);
+
+      const activeOffers = await ctx.db
+        .query("waitingList")
+        .withIndex("by_event_status", (q) =>
+          q.eq("eventId", ticket.eventId).eq("status", "offered")
+        )
+        .collect();
+
+      // Mark all active offers as expired
+      for (const offer of activeOffers) {
+        await ctx.db.patch(offer._id, {
+          status: "expired",
+        });
+      }
+
+      console.log(`Invalidated ${activeOffers.length} active offers due to price change`);
+    }
+
     await ctx.db.patch(args.ticketId, updates);
+
+    // Sync event totalTickets if quantity changed
+    if (args.totalQuantity !== undefined) {
+      await syncEventTotalTickets(ctx, ticket.eventId);
+    }
+
     return args.ticketId;
   },
 });
@@ -204,12 +255,40 @@ export const deleteTicket = mutation({
       throw new Error("You can only delete your own tickets");
     }
 
-    // Check if any tickets have been sold
-    if ((ticket.soldQuantity || 0) > 0) {
-      throw new Error("Cannot delete ticket type that has already been sold");
+    // CRITICAL: Check if any tickets have been sold (dual verification)
+    const soldQuantity = ticket.soldQuantity || 0;
+    if (soldQuantity > 0) {
+      throw new Error(
+        `Cannot delete ticket type with ${soldQuantity} tickets already sold. Please make tickets unavailable instead.`
+      );
     }
 
+    // Additional safety check: Verify no active purchases exist
+    const existingPurchases = await ctx.db
+      .query("purchases")
+      .filter((q) =>
+        q.and(
+          q.eq(q.field("ticketId"), args.ticketId),
+          q.or(
+            q.eq(q.field("status"), "valid"),
+            q.eq(q.field("status"), "used")
+          )
+        )
+      )
+      .collect();
+
+    if (existingPurchases.length > 0) {
+      throw new Error(
+        `Cannot delete ticket type with ${existingPurchases.length} active purchases. Data integrity check failed.`
+      );
+    }
+
+    const eventId = ticket.eventId;
     await ctx.db.delete(args.ticketId);
+
+    // Sync event totalTickets after deletion
+    await syncEventTotalTickets(ctx, eventId);
+
     return args.ticketId;
   },
 });
@@ -466,10 +545,31 @@ export const updatePurchaseStatus = mutation({
     ),
   },
   handler: async (ctx, args) => {
+    // Get authenticated user
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Authentication required");
+    }
+
     const purchase = await ctx.db.get(args.purchaseId);
     if (!purchase) {
       throw new Error("Purchase not found");
     }
+
+    // Get the event to check ownership
+    const event = await ctx.db.get(purchase.eventId);
+    if (!event) {
+      throw new Error("Event not found");
+    }
+
+    // Allow if user is event owner (for scanning) or ticket owner
+    const isEventOwner = event.userId === identity.subject;
+    const isTicketOwner = purchase.userId === identity.subject;
+
+    if (!isEventOwner && !isTicketOwner) {
+      throw new Error("Unauthorized: You can only update tickets for your own events or your own purchases");
+    }
+
     await ctx.db.patch(args.purchaseId, {
       status: args.status,
     });
@@ -567,5 +667,13 @@ export const getEventRevenue = query({
     });
 
     return revenue;
+  },
+});
+
+// Get ticket by ID (for webhook verification)
+export const getTicketById = query({
+  args: { ticketId: v.id("tickets") },
+  handler: async (ctx, { ticketId }) => {
+    return await ctx.db.get(ticketId);
   },
 });

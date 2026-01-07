@@ -14,10 +14,15 @@ export default function SyncUserWithConvex() {
 
     const syncUser = async () => {
       try {
+        // Extract email verification status
+        const emailVerified =
+          user.emailAddresses[0]?.verification?.status === "verified";
+
         await updateUser({
           userId: user.id,
           name: `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim(),
           email: user.emailAddresses[0]?.emailAddress ?? "",
+          emailVerified,
         });
       } catch (error) {
         console.error("Error syncing user:", error);

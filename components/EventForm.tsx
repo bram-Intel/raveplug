@@ -217,14 +217,54 @@ export function EventForm({ mode, event }: EventFormProps) {
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
+    if (!file) return;
+
+    // Validate file size (max 5MB)
+    const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+    if (file.size > maxSize) {
+      toast.error("Image too large. Please select an image smaller than 5MB");
+      event.target.value = ""; // Clear the input
+      return;
+    }
+
+    // Validate file type
+    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      toast.error("Invalid file type. Please select a JPG, PNG, or WebP image");
+      event.target.value = ""; // Clear the input
+      return;
+    }
+
+    // Validate image dimensions (optional but recommended)
+    const img = new window.Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+
+      // Check max dimensions (2000x2000px)
+      if (img.width > 2000 || img.height > 2000) {
+        toast.error("Image dimensions too large. Please select an image smaller than 2000x2000 pixels");
+        event.target.value = ""; // Clear the input
+        return;
+      }
+
+      // All validations passed
       setSelectedImage(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result as string);
       };
       reader.readAsDataURL(file);
-    }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      toast.error("Invalid image. Unable to load the selected image");
+      event.target.value = ""; // Clear the input
+    };
+
+    img.src = objectUrl;
   };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -305,14 +345,82 @@ export function EventForm({ mode, event }: EventFormProps) {
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               Time *
             </label>
-            <input
-              type="time"
-              value={formData.time}
-              onChange={(e) => handleInputChange("time", e.target.value)}
-              className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
-                errors.time ? "border-red-500" : "border-gray-300"
-              }`}
-            />
+            <div className="grid grid-cols-3 gap-2">
+              <select
+                value={
+                  formData.time
+                    ? (() => {
+                        const [hours] = formData.time.split(":");
+                        const hour = parseInt(hours);
+                        return hour === 0 ? "12" : hour > 12 ? String(hour - 12) : String(hour);
+                      })()
+                    : ""
+                }
+                onChange={(e) => {
+                  const hour = parseInt(e.target.value);
+                  const [, minutes] = formData.time ? formData.time.split(":") : ["", "00"];
+                  const currentHour = formData.time ? parseInt(formData.time.split(":")[0]) : 0;
+                  const isPM = currentHour >= 12;
+                  const hour24 = isPM
+                    ? hour === 12 ? 12 : hour + 12
+                    : hour === 12 ? 0 : hour;
+                  handleInputChange("time", `${String(hour24).padStart(2, "0")}:${minutes || "00"}`);
+                }}
+                className={`px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                  errors.time ? "border-red-500" : "border-gray-300"
+                }`}
+              >
+                <option value="">Hour</option>
+                {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
+                  <option key={hour} value={hour}>
+                    {hour}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={formData.time ? formData.time.split(":")[1] || "" : ""}
+                onChange={(e) => {
+                  const minutes = e.target.value;
+                  const [hours] = formData.time ? formData.time.split(":") : ["00"];
+                  handleInputChange("time", `${hours || "00"}:${minutes}`);
+                }}
+                className={`px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                  errors.time ? "border-red-500" : "border-gray-300"
+                }`}
+              >
+                <option value="">Min</option>
+                {Array.from({ length: 60 }, (_, i) => i).map((minute) => (
+                  <option key={minute} value={String(minute).padStart(2, "0")}>
+                    {String(minute).padStart(2, "0")}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={
+                  formData.time
+                    ? parseInt(formData.time.split(":")[0]) >= 12 ? "PM" : "AM"
+                    : ""
+                }
+                onChange={(e) => {
+                  const isPM = e.target.value === "PM";
+                  const [hours, minutes] = formData.time ? formData.time.split(":") : ["00", "00"];
+                  let hour = parseInt(hours);
+                  if (isPM) {
+                    hour = hour < 12 ? hour + 12 : hour;
+                  } else {
+                    hour = hour >= 12 ? hour - 12 : hour;
+                  }
+                  handleInputChange("time", `${String(hour).padStart(2, "0")}:${minutes || "00"}`);
+                }}
+                className={`px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                  errors.time ? "border-red-500" : "border-gray-300"
+                }`}
+              >
+                <option value="">--</option>
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </div>
             {errors.time && (
               <p className="text-red-500 text-sm mt-1">{errors.time}</p>
             )}

@@ -11,10 +11,10 @@ export default function Browse() {
 
 	const categories = [
 		{
-			name: "Popular",
-			count: counts?.popular ?? 0,
-			color: "from-red-500 to-red-700",
-			href: "/search?q=popular",
+			name: "All Events",
+			count: counts?.all ?? 0,
+			color: "from-gray-600 to-red-900",
+			href: "/events",
 		},
 		{
 			name: "Trending",
@@ -29,10 +29,10 @@ export default function Browse() {
 			href: "/search?q=soon",
 		},
 		{
-			name: "All Events",
-			count: counts?.all ?? 0,
-			color: "from-gray-600 to-red-900",
-			href: "/events",
+			name: "Popular",
+			count: counts?.popular ?? 0,
+			color: "from-red-500 to-red-700",
+			href: "/search?q=popular",
 		},
 	];
 

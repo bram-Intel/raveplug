@@ -207,6 +207,17 @@ export const getSellerLeaderboard = query({
         }
       });
 
+      // Get all sellers (users who have created events)
+      const allEvents = await ctx.db.query("events").collect();
+      const allSellerIds = new Set(allEvents.map((e) => e.userId));
+
+      // Add sellers with zero sales
+      for (const sellerId of allSellerIds) {
+        if (!sellerStats.has(sellerId)) {
+          sellerStats.set(sellerId, { earnings: 0, sales: 0 });
+        }
+      }
+
       // Enrich with seller details
       const leaderboard = await Promise.all(
         Array.from(sellerStats.entries()).map(async ([sellerId, stats]) => {

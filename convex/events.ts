@@ -1090,22 +1090,72 @@ export const claimFreeTicket = mutation({
       throw new Error("This event has been cancelled");
     }
 
-    // 6. Verify user has a valid offer from waiting list
-    const waitingEntry = await ctx.db
+    // 6. Check for existing waiting list offer, or create one if available
+    let waitingEntry = await ctx.db
       .query("waitingList")
       .withIndex("by_user_event", (q) =>
         q.eq("userId", userId).eq("eventId", eventId))
       .filter((q) => q.eq(q.field("status"), WAITING_LIST_STATUS.OFFERED))
       .first();
 
-    if (!waitingEntry) {
-      throw new Error("No valid ticket offer found. Please join the waiting list first.");
-    }
-
-    // Verify offer hasn't expired
     const now = Date.now();
-    if ((waitingEntry.offerExpiresAt ?? 0) <= now) {
-      throw new Error("Your ticket offer has expired. Please join the waiting list again.");
+
+    // If no offer exists or offer expired, try to create a new one
+    if (!waitingEntry || (waitingEntry.offerExpiresAt ?? 0) <= now) {
+      // Check if tickets are available
+      const ticket = await ctx.db.get(ticketId);
+      if (!ticket) throw new Error("Ticket not found");
+
+      const currentSoldQuantity = ticket.soldQuantity || 0;
+      const totalQuantity = ticket.totalQuantity || 0;
+
+      // Check if there are available tickets
+      if (totalQuantity > 0 && currentSoldQuantity >= totalQuantity) {
+        throw new Error("This ticket type is sold out. Please join the waiting list for notifications.");
+      }
+
+      // Check event-level capacity
+      if (event.totalTickets !== undefined) {
+        const purchasedCount = await ctx.db
+          .query("purchases")
+          .withIndex("by_event", (q) => q.eq("eventId", eventId))
+          .collect()
+          .then(
+            (tickets) =>
+              tickets.filter(
+                (t) =>
+                  t.status === TICKET_STATUS.VALID ||
+                  t.status === TICKET_STATUS.USED,
+              ).length,
+          );
+        if (purchasedCount >= (event.totalTickets || 0)) {
+          throw new Error("Event is sold out. Please join the waiting list for notifications.");
+        }
+      }
+
+      // Create a new waiting list offer
+      const waitingListId = await ctx.db.insert("waitingList", {
+        eventId,
+        userId,
+        status: WAITING_LIST_STATUS.OFFERED,
+        offerExpiresAt: now + DURATIONS.TICKET_OFFER,
+      });
+
+      // Schedule expiration job
+      await ctx.scheduler.runAfter(
+        DURATIONS.TICKET_OFFER,
+        internal.waitingList.expireOffer,
+        {
+          waitingListId,
+          eventId,
+        },
+      );
+
+      // Get the newly created entry
+      waitingEntry = await ctx.db.get(waitingListId);
+      if (!waitingEntry) {
+        throw new Error("Failed to create waiting list offer");
+      }
     }
 
     // 7. ATOMIC: Check and reserve ticket availability

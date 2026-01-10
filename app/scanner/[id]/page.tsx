@@ -86,15 +86,7 @@ export default function ScannerPage() {
   const handleScan = async (data: string) => {
     setPause(true);
     try {
-      const ticket: {
-        purchaseId: string;
-        userId: string;
-        ticketId: string;
-        eventId: string;
-        status: string;
-      } = JSON.parse(data);
-
-      const payload = { ticketData: ticket, currentEventId: params.id };
+      const payload = { qrData: data, currentEventId: params.id };
 
       const res = await fetch("/api/scanner", {
         method: "PUT",

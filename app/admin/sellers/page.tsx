@@ -180,7 +180,7 @@ export default function SellersPage() {
 														<Button
 															size="sm"
 															variant="ghost"
-															className="h-8 w-8 p-0"
+															className="h-8 w-8 p-0 bg-white"
 														>
 															<MoreVertical className="h-4 w-4" />
 														</Button>

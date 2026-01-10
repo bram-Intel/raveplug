@@ -250,12 +250,12 @@ export default function TicketPage() {
 
 					{/* Ticket Display */}
 					<Card className="mb-8 bg-gray-900 border-gray-800">
-						<CardContent className="p-8">
-							<div className="flex items-center justify-between mb-6">
+						<div className="">
+							<div className="flex p-2 items-center justify-between mb-6">
 								<h2 className="text-2xl font-bold text-white">Your Ticket</h2>
 							</div>
 							<Ticket purchaseId={ticketData._id} />
-						</CardContent>
+						</div>
 					</Card>
 
 					{/* Additional Information */}

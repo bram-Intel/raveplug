@@ -3,7 +3,15 @@
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useQuery } from "convex/react";
-import { CalendarDays, IdCard, MapPin, User, Download, X, Mail } from "lucide-react";
+import {
+  CalendarDays,
+  IdCard,
+  MapPin,
+  User,
+  Download,
+  X,
+  Mail,
+} from "lucide-react";
 import QRCode from "react-qr-code";
 import Spinner from "./Spinner";
 import { useStorageUrl } from "@/lib/utils";
@@ -78,7 +86,9 @@ export default function Ticket({
       toast.success("Ticket downloaded successfully!");
     } catch (error) {
       console.error("Error downloading ticket:", error);
-      toast.error("Failed to download ticket. Please try taking a screenshot instead.");
+      toast.error(
+        "Failed to download ticket. Please try taking a screenshot instead.",
+      );
     } finally {
       setDownloadingTicket(false);
     }
@@ -123,7 +133,7 @@ export default function Ticket({
     <>
       <div
         id="ticket-container"
-        className={`bg-white rounded-xl overflow-hidden shadow-xl border ${ticket.event.is_cancelled ? "border-red-200" : "border-gray-100"}`}
+        className={`bg-slate-900 p-1 rounded-xl overflow-hidden shadow-xl border ${ticket.event.is_cancelled ? "border-red-200" : "border-none"}`}
       >
         <div className="relative">
           {imageUrl && (
@@ -199,15 +209,14 @@ export default function Ticket({
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center sm:border-l border-gray-200 pl-6">
+            <div className="flex flex-col items-center justify-center sm:border-l border-gray-200 pl-">
               <div
-                onClick={() => !ticket.event?.is_cancelled && setQrModalOpen(true)}
-                className={`bg-gray-100 p-4 rounded-lg ${ticket.event?.is_cancelled ? "opacity-50" : "cursor-pointer hover:bg-gray-200 transition-colors"}`}
+                onClick={() =>
+                  !ticket.event?.is_cancelled && setQrModalOpen(true)
+                }
+                className={`bg-gray-100 p-2 rounded-lg ${ticket.event?.is_cancelled ? "opacity-50" : "cursor-pointer hover:bg-gray-200 transition-colors"}`}
               >
-                <QRCode
-                  value={qrCodeData}
-                  className="w-64 h-64"
-                />
+                <QRCode value={qrCodeData} className="w-52 h-52" />
               </div>
               {!ticket.event.is_cancelled && (
                 <p className="mt-2 text-sm text-blue-600 text-center">

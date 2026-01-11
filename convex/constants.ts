@@ -32,6 +32,6 @@ export const ADMIN_EMAILS = [
 
 // Free ticket configuration
 export const FREE_TICKET_LIMITS = {
-  PER_EVENT_PER_USER: 2, // Max 2 free tickets per event per user
+  PER_EVENT_PER_USER: 1, // Max 1 free ticket per event per user
   REQUIRE_EMAIL_VERIFICATION: true,
 } as const;

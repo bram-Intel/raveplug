@@ -1,4 +1,6 @@
 import TicketQRCodeEmail from "@/app/api/email/_components/ticket-qr-code";
+import PayoutNotificationEmail from "@/app/api/email/_components/payout-notification";
+import PayoutConfirmationEmail from "@/app/api/email/_components/payout-confirmation";
 import { Resend } from "resend";
 import generateQRCodeImage from "./generate-image";
 import { generateSecureQRCode } from "./qr-security";
@@ -84,6 +86,137 @@ export async function sendTicketQRCode({
 		return result;
 	} catch (error) {
 		console.error("Failed to send QR code email after retries:", error);
+		return { success: false, error };
+	}
+}
+
+export async function sendPayoutNotification({
+	payoutId,
+	amount,
+	requestedAt,
+	sellerName,
+	sellerEmail,
+	sellerId,
+	accountName,
+	accountNumber,
+	bankName,
+	recipientCode,
+}: {
+	payoutId: string;
+	amount: number;
+	requestedAt: number;
+	sellerName: string;
+	sellerEmail: string;
+	sellerId: string;
+	accountName: string;
+	accountNumber: string;
+	bankName: string;
+	recipientCode: string;
+}) {
+	const requestedAtFormatted = new Date(requestedAt).toLocaleString("en-US", {
+		weekday: "long",
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
+		timeZoneName: "short",
+	});
+
+	try {
+		// Use retry logic
+		const result = await retryWithBackoff(async () => {
+			const { data, error } = await resend.emails.send({
+				from: "Rave-Plug <support@raveplugng.com>",
+				to: ["raveplugng@gmail.com", "idumakelechi@gmail.com"],
+				subject: `💰 New Payout Request - ₦${amount.toLocaleString("en-NG")} from ${sellerName}`,
+				react: PayoutNotificationEmail({
+					payoutId,
+					amount,
+					requestedAt: requestedAtFormatted,
+					sellerName,
+					sellerEmail,
+					sellerId,
+					accountName,
+					accountNumber,
+					bankName,
+					recipientCode,
+				}),
+			});
+
+			if (error) {
+				throw error;
+			}
+
+			return { success: true, data };
+		}, 3, 1000);
+
+		console.log("Payout notification email sent successfully:", result);
+		return result;
+	} catch (error) {
+		console.error("Failed to send payout notification email after retries:", error);
+		return { success: false, error };
+	}
+}
+
+export async function sendPayoutConfirmation({
+	sellerName,
+	sellerEmail,
+	amount,
+	requestedAt,
+	accountName,
+	accountNumber,
+	bankName,
+	payoutId,
+}: {
+	sellerName: string;
+	sellerEmail: string;
+	amount: number;
+	requestedAt: number;
+	accountName: string;
+	accountNumber: string;
+	bankName: string;
+	payoutId: string;
+}) {
+	const requestedAtFormatted = new Date(requestedAt).toLocaleString("en-US", {
+		weekday: "long",
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
+		timeZoneName: "short",
+	});
+
+	try {
+		// Use retry logic
+		const result = await retryWithBackoff(async () => {
+			const { data, error } = await resend.emails.send({
+				from: "Rave-Plug <support@raveplugng.com>",
+				to: sellerEmail,
+				subject: `🎉 Payout Request Confirmed - ₦${amount.toLocaleString("en-NG")}`,
+				react: PayoutConfirmationEmail({
+					sellerName,
+					amount,
+					requestedAt: requestedAtFormatted,
+					accountName,
+					accountNumber,
+					bankName,
+					payoutId,
+				}),
+			});
+
+			if (error) {
+				throw error;
+			}
+
+			return { success: true, data };
+		}, 3, 1000);
+
+		console.log("Payout confirmation email sent successfully:", result);
+		return result;
+	} catch (error) {
+		console.error("Failed to send payout confirmation email after retries:", error);
 		return { success: false, error };
 	}
 }

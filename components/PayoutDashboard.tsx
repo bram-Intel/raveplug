@@ -17,7 +17,7 @@ import { Label } from "./ui/label";
 import { Badge } from "./ui/badge";
 import { Separator } from "./ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { initiatePaystackTransfer } from "@/app/actions/initiatePaystackTransfer";
+import { sendPayoutNotificationEmail } from "@/app/actions/sendPayoutNotificationEmail";
 import { toast } from "sonner";
 import Spinner from "./Spinner";
 import {
@@ -103,22 +103,22 @@ export default function PayoutDashboard() {
       });
 
       if (result.success && result.payoutId) {
-        // Initiate Paystack transfer
-        const transferResult = await initiatePaystackTransfer(
-          result.payoutId as Id<"payouts">,
-          amount,
-          recipientCode,
-          "Seller payout",
-        );
-
-        if (transferResult.success) {
-          toast.success("Payout initiated successfully! Your funds will be transferred shortly.");
-          setPayoutAmount("");
-        } else {
-          toast.error(
-            transferResult.error || "Failed to process payout. Please try again or contact support.",
+        // Send email notifications to admins and seller
+        try {
+          await sendPayoutNotificationEmail(
+            result.payoutId as Id<"payouts">,
+            amount,
+            recipientCode
           );
+        } catch (emailError) {
+          console.error("Email notification failed:", emailError);
+          // Don't fail the request - email failure is non-critical
         }
+
+        toast.success(
+          "Payout request submitted successfully! You'll receive confirmation via email within 24-48 hours."
+        );
+        setPayoutAmount("");
       } else {
         toast.error("Failed to create payout request. Please try again.");
       }
@@ -161,9 +161,9 @@ export default function PayoutDashboard() {
         );
       case "pending":
         return (
-          <Badge className="bg-yellow-500">
+          <Badge className="bg-yellow-500" title="Awaiting manual review">
             <Clock className="w-3 h-3 mr-1" />
-            Pending
+            Pending Review
           </Badge>
         );
       case "processing":
@@ -304,6 +304,25 @@ export default function PayoutDashboard() {
         </Card>
       </div>
 
+      {/* Manual Processing Notice */}
+      <Card className="border-yellow-500 bg-yellow-950/20">
+        <CardContent className="pt-6">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-yellow-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-semibold text-yellow-500 mb-1">
+                Manual Payout Processing
+              </h3>
+              <p className="text-sm text-yellow-100/80">
+                Payout requests are reviewed and processed manually by our team
+                within 24-48 hours. You&apos;ll receive an email confirmation once your
+                payout has been transferred to your bank account.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Request Payout Section */}
       <Card className="relative z-10">
         <CardHeader>
@@ -312,7 +331,8 @@ export default function PayoutDashboard() {
             Request Payout
           </CardTitle>
           <CardDescription>
-            Withdraw your available balance. Minimum amount is ₦100.
+            Request a payout to your bank account. Minimum ₦100.
+            Payouts are processed manually within 24-48 hours.
           </CardDescription>
         </CardHeader>
         <CardContent>

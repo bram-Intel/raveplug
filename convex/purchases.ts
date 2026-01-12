@@ -89,7 +89,9 @@ export const updateTicketStatus = mutation({
     const isTicketOwner = purchase.userId === identity.subject;
 
     if (!isEventOwner && !isTicketOwner) {
-      throw new Error("Unauthorized: You can only update tickets for your own events or your own purchases");
+      throw new Error(
+        "Unauthorized: You can only update tickets for your own events or your own purchases",
+      );
     }
 
     await ctx.db.patch(ticketId, { status });
@@ -100,6 +102,7 @@ export const updateTicketStatus = mutation({
 const ADMIN_EMAILS = [
   "elameendaiyabu@gmail.com",
   "raveplugng@gmail.com",
+  "raveplugcoo@gmail.com",
   "idumakelechi@gmail.com",
 ];
 

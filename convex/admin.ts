@@ -4,6 +4,7 @@ import { v } from "convex/values";
 // Admin email whitelist for server-side validation
 const ADMIN_EMAILS = [
 	"elameendaiyabu@gmail.com",
+	"raveplugcoo@gmail.com",
 	"raveplugng@gmail.com",
 	"idumakelechi@gmail.com",
 ];
@@ -116,4 +117,3 @@ export const getPlatformStats = query({
 		};
 	},
 });
-

@@ -101,6 +101,7 @@ export const getUserById = query({
 // Admin email whitelist
 const ADMIN_EMAILS = [
   "elameendaiyabu@gmail.com",
+  "raveplugcoo@gmail.com",
   "raveplugng@gmail.com",
   "idumakelechi@gmail.com",
 ];

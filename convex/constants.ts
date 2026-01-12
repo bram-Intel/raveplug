@@ -26,6 +26,7 @@ export const TICKET_STATUS: Record<string, Doc<"purchases">["status"]> = {
 // Admin emails for privileged operations
 export const ADMIN_EMAILS = [
   "elameendaiyabu@gmail.com",
+  "raveplugcoo@gmail.com",
   "raveplugng@gmail.com",
   "idumakelechi@gmail.com",
 ] as const;

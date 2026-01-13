@@ -64,10 +64,10 @@ export async function sendPayoutNotificationEmail(
 			sellerName: user.name,
 			sellerEmail: user.email,
 			sellerId: user.userId,
-			accountName: bankDetails.data.details.account_name,
-			accountNumber: bankDetails.data.details.account_number,
-			bankName: bankDetails.data.details.bank_name,
-			recipientCode: bankDetails.data.recipient_code,
+			accountName: bankDetails.details.account_name,
+			accountNumber: bankDetails.details.account_number,
+			bankName: bankDetails.details.bank_name,
+			recipientCode: bankDetails.recipient_code,
 		});
 
 		if (!adminEmailResult.success) {
@@ -81,9 +81,9 @@ export async function sendPayoutNotificationEmail(
 			sellerEmail: user.email,
 			amount,
 			requestedAt: payout.requestedAt,
-			accountName: bankDetails.data.details.account_name,
-			accountNumber: bankDetails.data.details.account_number,
-			bankName: bankDetails.data.details.bank_name,
+			accountName: bankDetails.details.account_name,
+			accountNumber: bankDetails.details.account_number,
+			bankName: bankDetails.details.bank_name,
 			payoutId: payoutId.toString(),
 		});
 

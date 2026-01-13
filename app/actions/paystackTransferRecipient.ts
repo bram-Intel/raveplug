@@ -1,23 +1,21 @@
 "use server";
 
 interface TransferRecipientData {
-	data: {
-		domain: string;
-		type: string;
-		currency: string;
-		name: string;
-		details: {
-			account_number: string;
-			account_name: string;
-			bank_code: string;
-			bank_name: string;
-		};
-		recipient_code: string;
-		active: boolean;
-		id: number;
-		createdAt: string;
-		updatedAt: string;
+	domain: string;
+	type: string;
+	currency: string;
+	name: string;
+	details: {
+		account_number: string;
+		account_name: string;
+		bank_code: string;
+		bank_name: string;
 	};
+	recipient_code: string;
+	active: boolean;
+	id: number;
+	createdAt: string;
+	updatedAt: string;
 }
 
 interface PaystackResponse {

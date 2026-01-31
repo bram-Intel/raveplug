@@ -23,6 +23,14 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   title: "Rave Plug",
   description: "Buy and sell tickets to your favourite events",
+  icons: {
+    icon: [
+      {
+        url: "/logo.png",
+        media: "(prefers-color-scheme: light)",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({

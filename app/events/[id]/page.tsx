@@ -14,6 +14,7 @@ import {
 	Clock,
 	OctagonXIcon,
 	RefreshCw,
+	Share2,
 } from "lucide-react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
@@ -29,7 +30,6 @@ import { Button } from "@/components/ui/button";
 import { formatValue } from "@/lib/helper";
 import { toast } from "sonner";
 import { getConvexClient } from "@/lib/convex";
-import Paystack from "@paystack/inline-js";
 
 export default function EventDetailPage() {
 	const [showAll, setShowAll] = useState(false);
@@ -206,6 +206,8 @@ export default function EventDetailPage() {
 					userId: user.id,
 				});
 
+				// Dynamically import Paystack only on client-side when needed
+				const Paystack = (await import("@paystack/inline-js")).default;
 				const popup = new Paystack();
 				const txOptions = {
 					key: pubKey ?? "",
@@ -247,6 +249,17 @@ export default function EventDetailPage() {
 			toast.error("Error creating transaction");
 		} finally {
 			setIsLoading(false);
+		}
+	};
+
+	const handleCopyLink = async () => {
+		const eventUrl = `${process.env.NEXT_PUBLIC_APP_URL}/events/${event._id}`;
+		try {
+			await navigator.clipboard.writeText(eventUrl);
+			toast.success("Event link copied to clipboard!");
+		} catch (error) {
+			console.error("Failed to copy link:", error);
+			toast.error("Failed to copy link. Please try again.");
 		}
 	};
 
@@ -323,9 +336,19 @@ export default function EventDetailPage() {
 						>
 							{/* Event Title */}
 							<div className="mb-6">
-								<h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r from-red-500 to-red-700 bg-clip-text text-transparent">
-									{event.name}
-								</h1>
+								<div className="flex items-start justify-between gap-4">
+									<h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r from-red-500 to-red-700 bg-clip-text text-transparent">
+										{event.name}
+									</h1>
+									<button
+										onClick={handleCopyLink}
+										className="flex items-center gap-2 px-4 py-2 bg-red-900/30 hover:bg-red-900/50 border border-red-600/50 rounded-lg transition-all duration-200 text-white font-medium text-sm whitespace-nowrap mt-1"
+										title="Copy event link"
+									>
+										<Share2 className="h-4 w-4" />
+										<span className="hidden sm:inline">Share</span>
+									</button>
+								</div>
 							</div>
 
 							{/* Event Info Grid */}

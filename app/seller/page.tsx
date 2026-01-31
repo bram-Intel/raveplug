@@ -2,7 +2,7 @@
 
 import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
@@ -16,6 +16,14 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import {
 	Plus,
 	Calendar,
@@ -35,9 +43,12 @@ import {
 	Target,
 	Wallet,
 	History,
+	Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
+import { toast } from "sonner";
+import { Id } from "@/convex/_generated/dataModel";
 import CreatePaymentSubaccount from "@/components/CreatepaymentSubaccount";
 import PaystackAccountDialog from "@/components/PaystackAccountDialog";
 
@@ -48,6 +59,11 @@ export default function DashBoardPage() {
 	const [filterStatus, setFilterStatus] = useState<
 		"all" | "active" | "inactive"
 	>("all");
+	const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+	const [selectedEventId, setSelectedEventId] = useState<Id<"events"> | null>(
+		null,
+	);
+	const [cancelling, setCancelling] = useState(false);
 
 	// Only call queries when user is loaded and has an ID
 	const events = useQuery(
@@ -59,6 +75,8 @@ export default function DashBoardPage() {
 		api.users.getUsersPaystackAccountCode,
 		isLoaded && user?.id ? { userId: user.id } : "skip"
 	);
+
+	const cancelEvent = useMutation(api.events.cancelEvent);
 
 	// Show loading state while user or account data is loading
 	if (!isLoaded || paystackSubAccountCode === undefined) {
@@ -135,6 +153,42 @@ export default function DashBoardPage() {
 				delayChildren: 0.2,
 			},
 		},
+	};
+
+	const handleCancelEvent = async () => {
+		if (!selectedEventId) return;
+
+		setCancelling(true);
+		try {
+			await cancelEvent({ eventId: selectedEventId });
+			toast.success("Event cancelled successfully");
+			setCancelDialogOpen(false);
+			setSelectedEventId(null);
+		} catch (error) {
+			if (error instanceof Error) {
+				// Check if error is a ConvexError with additional data
+				const errorMessage = error.message;
+
+				// Try to extract guidance from error if present
+				try {
+					const errorData = JSON.parse(errorMessage);
+					if (errorData.guidance) {
+						toast.error(errorData.guidance, { duration: 10000 });
+					} else if (errorData.message) {
+						toast.error(errorData.message);
+					} else {
+						toast.error(errorMessage);
+					}
+				} catch {
+					// Not JSON, just show the message
+					toast.error(errorMessage);
+				}
+			} else {
+				toast.error("Failed to cancel event");
+			}
+		} finally {
+			setCancelling(false);
+		}
 	};
 
 	return (
@@ -551,6 +605,16 @@ export default function DashBoardPage() {
 																					Scan Tickets
 																				</Link>
 																			</DropdownMenuItem>
+																			<DropdownMenuItem
+																				className="text-red-400 hover:bg-red-900/20 hover:text-red-300"
+																				onClick={() => {
+																					setSelectedEventId(event._id);
+																					setCancelDialogOpen(true);
+																				}}
+																			>
+																				<Trash2 className="h-4 w-4 mr-2" />
+																				Cancel Event
+																			</DropdownMenuItem>
 																		</DropdownMenuContent>
 																	</DropdownMenu>
 																</div>
@@ -566,6 +630,37 @@ export default function DashBoardPage() {
 						</motion.div>
 					)}
 				</AnimatePresence>
+
+				{/* Cancel Event Confirmation Dialog */}
+				<Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+					<DialogContent className="bg-gray-900 border-gray-800">
+						<DialogHeader>
+							<DialogTitle className="text-white">Cancel Event</DialogTitle>
+							<DialogDescription className="text-gray-400">
+								Are you sure you want to cancel this event? This action cannot be
+								undone. If there are active ticket holders, you will need to
+								contact support for refund processing.
+							</DialogDescription>
+						</DialogHeader>
+						<DialogFooter>
+							<Button
+								variant="outline"
+								onClick={() => setCancelDialogOpen(false)}
+								disabled={cancelling}
+								className="border-gray-600"
+							>
+								Close
+							</Button>
+							<Button
+								onClick={handleCancelEvent}
+								disabled={cancelling}
+								className="bg-red-600 hover:bg-red-700"
+							>
+								{cancelling ? "Cancelling..." : "Confirm Cancellation"}
+							</Button>
+						</DialogFooter>
+					</DialogContent>
+				</Dialog>
 			</div>
 		</div>
 	);

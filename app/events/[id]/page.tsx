@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { formatValue } from "@/lib/helper";
 import { toast } from "sonner";
 import { getConvexClient } from "@/lib/convex";
+import { EventStructuredData } from "@/components/EventStructuredData";
 
 export default function EventDetailPage() {
 	const [showAll, setShowAll] = useState(false);
@@ -305,8 +306,17 @@ export default function EventDetailPage() {
 		return null;
 	};
 
+	const lowestPrice = tickets && tickets.length > 0
+		? Math.min(...tickets.map((t) => t.price ?? 0))
+		: undefined;
+
 	return (
 		<div className="pb-16 bg-black min-h-screen">
+			<EventStructuredData
+				event={event}
+				imageUrl={imageUrl}
+				lowestPrice={lowestPrice}
+			/>
 			{/* Hero Image Section */}
 			<div className="relative w-full bg-neutral-950">
 				<div className="container mx-auto px-4 py-8 md:py-12">

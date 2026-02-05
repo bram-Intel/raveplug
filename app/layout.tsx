@@ -8,6 +8,7 @@ import SyncUserWithConvex from "@/components/SyncUserWithConvex";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteFooter } from "@/components/Footer";
 import NextTopLoader from "nextjs-toploader";
+import { OrganizationStructuredData } from "@/components/OrganizationStructuredData";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -21,15 +22,96 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Rave Plug",
-  description: "Buy and sell tickets to your favourite events",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://raveplug.com"),
+  title: {
+    default: "Rave Plug - Nigeria's Premier Event Ticketing Platform",
+    template: "%s | Rave Plug",
+  },
+  description:
+    "Discover and book tickets to the hottest events in Nigeria. From concerts and festivals to parties and cultural events - buy and sell tickets securely with Rave Plug.",
+  keywords: [
+    "event tickets Nigeria",
+    "buy tickets online",
+    "sell event tickets",
+    "concerts Nigeria",
+    "festivals",
+    "parties",
+    "Lagos events",
+    "Abuja events",
+    "Port Harcourt events",
+    "ticket marketplace",
+    "live events",
+    "entertainment",
+    "nightlife",
+  ],
+  authors: [{ name: "Rave Plug" }],
+  creator: "Rave Plug",
+  publisher: "Rave Plug",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_NG",
+    url: "/",
+    siteName: "Rave Plug",
+    title: "Rave Plug - Nigeria's Premier Event Ticketing Platform",
+    description:
+      "Discover and book tickets to the hottest events in Nigeria. From concerts and festivals to parties and cultural events - buy and sell tickets securely with Rave Plug.",
+    images: [
+      {
+        url: "/logo.png",
+        width: 2048,
+        height: 2048,
+        alt: "Rave Plug Logo",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Rave Plug - Nigeria's Premier Event Ticketing Platform",
+    description:
+      "Discover and book tickets to the hottest events in Nigeria. From concerts and festivals to parties and cultural events.",
+    images: ["/logo.png"],
+    creator: "@raveplug",
+    site: "@raveplug",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   icons: {
     icon: [
       {
         url: "/logo.png",
         media: "(prefers-color-scheme: light)",
       },
+      {
+        url: "/logo.png",
+        media: "(prefers-color-scheme: dark)",
+      },
     ],
+    apple: [
+      {
+        url: "/logo.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+  manifest: "/site.webmanifest",
+  verification: {
+    google: "verification_token", // Add your Google Search Console verification token
   },
 };
 
@@ -40,6 +122,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <OrganizationStructuredData />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black`}
       >

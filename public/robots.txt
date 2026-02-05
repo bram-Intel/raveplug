@@ -1,0 +1,18 @@
+# Rave Plug - Event Ticketing Platform
+# Allow all crawlers
+
+User-agent: *
+Allow: /
+
+# Disallow admin and private areas
+Disallow: /admin/
+Disallow: /seller/
+Disallow: /tickets/
+Disallow: /saved/
+Disallow: /api/
+
+# Allow event pages
+Allow: /events/
+
+# Sitemap
+Sitemap: https://raveplug.com/sitemap.xml

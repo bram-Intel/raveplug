@@ -1,3 +1,29 @@
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Terms and Conditions - Rave Plug",
+  description:
+    "Read Rave Plug's Terms and Conditions. Understand your rights and responsibilities when using our event ticketing platform and services.",
+  openGraph: {
+    title: "Terms and Conditions - Rave Plug",
+    description:
+      "Read our Terms and Conditions. Understand your rights and responsibilities when using our platform.",
+    url: "/terms",
+  },
+  twitter: {
+    card: "summary",
+    title: "Terms and Conditions - Rave Plug",
+    description: "Read our Terms and Conditions for using Rave Plug's event ticketing services.",
+  },
+  alternates: {
+    canonical: "/terms",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
 export default function Page() {
   return (
     <div className="text-white">

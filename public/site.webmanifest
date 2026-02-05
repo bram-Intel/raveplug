@@ -1,0 +1,21 @@
+{
+  "name": "Rave Plug - Event Ticketing Platform",
+  "short_name": "Rave Plug",
+  "description": "Discover and book tickets to the hottest events in Nigeria",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#dc2626",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "2048x2048",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["entertainment", "lifestyle", "music"],
+  "lang": "en-NG",
+  "dir": "ltr"
+}

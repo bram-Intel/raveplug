@@ -1,3 +1,29 @@
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy - Rave Plug",
+  description:
+    "Learn how Rave Plug collects, uses, and protects your personal information. Read our comprehensive privacy policy for event ticketing services.",
+  openGraph: {
+    title: "Privacy Policy - Rave Plug",
+    description:
+      "Learn how we collect, use, and protect your personal information on our event ticketing platform.",
+    url: "/privacy",
+  },
+  twitter: {
+    card: "summary",
+    title: "Privacy Policy - Rave Plug",
+    description: "Learn how Rave Plug protects your personal information and privacy.",
+  },
+  alternates: {
+    canonical: "/privacy",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
 export default function Page() {
   return (
     <div className=" bg-black text-white">

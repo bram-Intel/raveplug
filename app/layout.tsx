@@ -22,7 +22,9 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://raveplug.com"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://raveplugng.com",
+  ),
   title: {
     default: "Rave Plug - Nigeria's Premier Event Ticketing Platform",
     template: "%s | Rave Plug",

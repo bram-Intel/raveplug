@@ -7,7 +7,7 @@ export const siteConfig = {
   title: "Rave Plug - Nigeria's Premier Event Ticketing Platform",
   description:
     "Discover and book tickets to the hottest events in Nigeria. From concerts and festivals to parties and cultural events - buy and sell tickets securely with Rave Plug.",
-  url: process.env.NEXT_PUBLIC_APP_URL || "https://raveplug.com",
+  url: process.env.NEXT_PUBLIC_APP_URL || "https://raveplugng.com",
   ogImage: "/logo.png",
   links: {
     twitter: "https://twitter.com/raveplug",

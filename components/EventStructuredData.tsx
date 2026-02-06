@@ -40,7 +40,7 @@ export function EventStructuredData({
     organizer: {
       "@type": "Organization",
       name: "Rave Plug",
-      url: process.env.NEXT_PUBLIC_APP_URL || "https://raveplug.com",
+      url: process.env.NEXT_PUBLIC_APP_URL || "https://raveplugng.com",
     },
     offers: lowestPrice
       ? {

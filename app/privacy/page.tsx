@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "Privacy Policy - Rave Plug",
-    description: "Learn how Rave Plug protects your personal information and privacy.",
+    description:
+      "Learn how Rave Plug protects your personal information and privacy.",
   },
   alternates: {
     canonical: "/privacy",
@@ -34,10 +35,10 @@ export default function Page() {
           Protecting your private information is our priority. This Statement of
           Privacy applies to Rave Plug Nigeria and governs data collection and
           usage. For the purposes of this Privacy Policy, unless otherwise
-          noted, all references to Rave Plug Tickets include raveplug.com . The
-          Rave Plug Ticket website is an e-commerce site. By using the Rave Plug
-          Ticket website, you consent to the data practices described in this
-          statement.
+          noted, all references to Rave Plug Tickets include raveplugng.com .
+          The Rave Plug Ticket website is an e-commerce site. By using the Rave
+          Plug Ticket website, you consent to the data practices described in
+          this statement.
         </p>
 
         <h2 className="text-xl font-bold">

@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "Terms and Conditions - Rave Plug",
-    description: "Read our Terms and Conditions for using Rave Plug's event ticketing services.",
+    description:
+      "Read our Terms and Conditions for using Rave Plug's event ticketing services.",
   },
   alternates: {
     canonical: "/terms",
@@ -190,8 +191,8 @@ export default function Page() {
         <h2 className="text-xl font-bold">INTELLECTUAL PROPERTY</h2>
 
         <p className="text-wrap leading-10">
-          You acknowledge that Rave Plug’s domain name (raveplug.com), logos and
-          other distinctive brand features are subject to copyright and
+          You acknowledge that Rave Plug’s domain name (raveplugng.com), logos
+          and other distinctive brand features are subject to copyright and
           trademark. Nothing in these terms gives you the right to use the Rave
           Plug name, logos or domain names and any other distinct brand
           features. All rights, title and interest in and to the Services

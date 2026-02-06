@@ -15,4 +15,4 @@ Disallow: /api/
 Allow: /events/
 
 # Sitemap
-Sitemap: https://raveplug.com/sitemap.xml
+Sitemap: https://raveplugng.com/sitemap.xml

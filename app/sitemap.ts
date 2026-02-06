@@ -5,7 +5,7 @@ import { api } from "@/convex/_generated/api";
 export const revalidate = 3600; // Revalidate every hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://raveplug.com";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://raveplugng.com";
 
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [

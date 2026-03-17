@@ -132,6 +132,30 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_user_status", ["userId", "status"]),
 
+  campaigns: defineTable({
+    subject: v.string(),
+    htmlContent: v.string(),
+    recipientCount: v.number(),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("sending"),
+      v.literal("sent"),
+      v.literal("failed"),
+    ),
+    sentAt: v.optional(v.number()),
+    adminUserId: v.string(),
+    targetType: v.union(
+      v.literal("all_users"),
+      v.literal("event_buyers"),
+    ),
+    targetEventId: v.optional(v.id("events")),
+    targetTicketId: v.optional(v.id("tickets")),
+    errorMessage: v.optional(v.string()),
+  })
+    .index("by_admin", ["adminUserId"])
+    .index("by_status", ["status"])
+    .index("by_sent_at", ["sentAt"]),
+
   scanLogs: defineTable({
     purchaseId: v.id("purchases"),
     eventId: v.id("events"),

@@ -11,6 +11,7 @@
 import type * as admin from "../admin.js";
 import type * as adminActions from "../adminActions.js";
 import type * as adminHelpers from "../adminHelpers.js";
+import type * as campaigns from "../campaigns.js";
 import type * as constants from "../constants.js";
 import type * as crons from "../crons.js";
 import type * as events from "../events.js";
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   adminActions: typeof adminActions;
   adminHelpers: typeof adminHelpers;
+  campaigns: typeof campaigns;
   constants: typeof constants;
   crons: typeof crons;
   events: typeof events;

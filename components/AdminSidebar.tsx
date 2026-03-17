@@ -9,6 +9,7 @@ import {
 	Users,
 	Calendar,
 	Activity,
+	Mail,
 	ArrowLeft,
 } from "lucide-react";
 
@@ -18,6 +19,7 @@ const navItems = [
 	{ href: "/admin/sellers", label: "Sellers", icon: Users },
 	{ href: "/admin/events", label: "Events", icon: Calendar },
 	{ href: "/admin/activity", label: "Activity", icon: Activity },
+	{ href: "/admin/mailing", label: "Mailing", icon: Mail },
 ];
 
 export default function AdminSidebar() {

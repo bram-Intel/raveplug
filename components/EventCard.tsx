@@ -8,7 +8,7 @@ import { Calendar, MapPin, Clock, Heart, DollarSign } from "lucide-react";
 import { useStorageUrl } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
-import { format } from "date-fns";
+
 import { useUser } from "@clerk/nextjs";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -32,7 +32,23 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
 
   let formattedDate;
   if (event?.eventDate) {
-    formattedDate = format(new Date(event?.eventDate), "EEE, MMM d, yyyy");
+    formattedDate = new Date(event.eventDate).toLocaleDateString("en-NG", {
+      timeZone: "Africa/Lagos",
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  function formatWATTime(timeStr: string): string {
+    if (!timeStr) return "";
+    const [hoursStr, minutesStr] = timeStr.split(":");
+    const hours = parseInt(hoursStr);
+    const minutes = minutesStr || "00";
+    const period = hours >= 12 ? "PM" : "AM";
+    const hour12 = hours % 12 || 12;
+    return `${hour12}:${minutes} ${period} WAT`;
   }
 
   // Get lowest ticket price
@@ -146,7 +162,7 @@ export default function EventCard({ eventId }: { eventId: Id<"events"> }) {
           </div>
           <div className="flex items-center text-sm text-red-100  mb-2">
             <Clock className="h-4 w-4 mr-1" />
-            <span>{event.time}</span>
+            <span>{formatWATTime(event.time)}</span>
           </div>
           <div className="flex items-center text-sm text-red-100 mb-2">
             <MapPin className="h-4 w-4 mr-1" />

@@ -54,6 +54,7 @@ export const create = mutation({
     category: v.string(),
     time: v.string(),
     active: v.boolean(),
+    showTicketCount: v.optional(v.boolean()),
     venue: v.object({
       name: v.string(),
       location: v.string(),
@@ -722,6 +723,7 @@ export const updateEvent = mutation({
     category: v.string(),
     time: v.string(),
     active: v.boolean(),
+    showTicketCount: v.optional(v.boolean()),
     venue: v.object({
       name: v.string(),
       location: v.string(),

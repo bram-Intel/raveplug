@@ -22,6 +22,7 @@ export default defineSchema({
       zipCode: v.string(),
     }),
     featured: v.optional(v.boolean()),
+    showTicketCount: v.optional(v.boolean()),
   })
     .index("by_category", ["category"])
     .index("by_date", ["eventDate"])

@@ -21,6 +21,7 @@ interface InitialEventData {
   category: string;
   time: string;
   active?: boolean;
+  showTicketCount?: boolean;
   venue: {
     name: string;
     location: string;
@@ -67,6 +68,9 @@ export function EventForm({ mode, event }: EventFormProps) {
   const updateEventImage = useMutation(api.storage.updateEventImage);
   const deleteImage = useMutation(api.storage.deleteImage);
   const [removedCurrentImage, setRemovedCurrentImage] = useState(false);
+  const [showTicketCount, setShowTicketCount] = useState<boolean>(
+    event?.showTicketCount !== false
+  );
 
   const [formData, setFormData] = useState({
     title: event?.name || "",
@@ -130,6 +134,7 @@ export function EventForm({ mode, event }: EventFormProps) {
       category: formData.category,
       time: formData.time,
       active: false,
+      showTicketCount,
       venue: {
         name: formData.venueName,
         location: formData.venueLocation,
@@ -607,6 +612,38 @@ export function EventForm({ mode, event }: EventFormProps) {
             {errors.description && (
               <p className="text-red-500 text-sm mt-1">{errors.description}</p>
             )}
+          </div>
+        </div>
+
+        {/* Ticket Settings */}
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold text-gray-900">
+            Ticket Settings
+          </h3>
+          <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div>
+              <p className="text-sm font-semibold text-gray-700">
+                Show available ticket count
+              </p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                When enabled, attendees can see how many tickets are still available
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showTicketCount}
+              onClick={() => setShowTicketCount((prev) => !prev)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
+                showTicketCount ? "bg-primary" : "bg-gray-300"
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  showTicketCount ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
           </div>
         </div>
 

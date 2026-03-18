@@ -16,7 +16,6 @@ import {
 	RefreshCw,
 	Share2,
 } from "lucide-react";
-import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation } from "convex/react";
@@ -124,7 +123,13 @@ export default function EventDetailPage() {
 		);
 	}
 
-	const formattedDate = format(new Date(event.eventDate), "EEEE, MMMM d, yyyy");
+	const formattedDate = new Date(event.eventDate).toLocaleDateString("en-NG", {
+		timeZone: "Africa/Lagos",
+		weekday: "long",
+		month: "long",
+		day: "numeric",
+		year: "numeric",
+	});
 
 	const toggleFaq = (index: number) => {
 		setActiveFaq(activeFaq === index ? null : index);
@@ -385,7 +390,13 @@ export default function EventDetailPage() {
 											Time
 										</p>
 										<p className="font-semibold text-white text-sm">
-											{event.time}
+											{(() => {
+												const [hoursStr, minutesStr] = event.time.split(":");
+												const hours = parseInt(hoursStr);
+												const period = hours >= 12 ? "PM" : "AM";
+												const hour12 = hours % 12 || 12;
+												return `${hour12}:${minutesStr || "00"} ${period} WAT`;
+											})()}
 										</p>
 									</div>
 								</div>
@@ -586,7 +597,9 @@ export default function EventDetailPage() {
 													<div className="text-sm">
 														{available > 0 ? (
 															<span className="text-green-400 font-medium">
-																{available} available
+																{event.showTicketCount !== false
+																	? `${available} available`
+																	: "Available"}
 															</span>
 														) : (
 															<span className="text-red-400 font-medium">

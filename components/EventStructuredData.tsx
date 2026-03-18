@@ -1,4 +1,5 @@
 import { Doc } from "@/convex/_generated/dataModel";
+import { siteConfig } from "@/lib/metadata";
 
 interface EventStructuredDataProps {
   event: Doc<"events">;
@@ -11,6 +12,8 @@ export function EventStructuredData({
   imageUrl,
   lowestPrice,
 }: EventStructuredDataProps) {
+  const finalImageUrl = imageUrl || `${siteConfig.url}${siteConfig.ogImage}`;
+  
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -36,16 +39,16 @@ export function EventStructuredData({
         addressCountry: "NG",
       },
     },
-    image: imageUrl || "/logo.png",
+    image: finalImageUrl,
     organizer: {
       "@type": "Organization",
-      name: "Rave Plug",
-      url: process.env.NEXT_PUBLIC_APP_URL || "https://raveplugng.com",
+      name: siteConfig.name,
+      url: siteConfig.url,
     },
     offers: lowestPrice
       ? {
           "@type": "Offer",
-          url: `${process.env.NEXT_PUBLIC_APP_URL}/events/${event._id}`,
+          url: `${siteConfig.url}/events/${event._id}`,
           price: lowestPrice,
           priceCurrency: "NGN",
           availability:

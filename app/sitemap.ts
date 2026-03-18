@@ -1,11 +1,12 @@
 import { MetadataRoute } from "next";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
+import { siteConfig } from "@/lib/metadata";
 
 export const revalidate = 3600; // Revalidate every hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://raveplugng.com";
+  const baseUrl = siteConfig.url;
 
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [

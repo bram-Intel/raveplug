@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { fetchQuery } from "convex/nextjs";
-import { format } from "date-fns";
+import { siteConfig } from "@/lib/metadata";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -24,14 +24,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       };
     }
 
-    const formattedDate = format(new Date(event.eventDate), "EEEE, MMMM d, yyyy");
-    const eventUrl = `/events/${event._id}`;
+    const eventUrl = `${siteConfig.url}/events/${event._id}`;
 
-    // Get image URL - since we can't use useStorageUrl hook here, we'll use the event image if available
-    // For now, we'll use the logo as fallback and optimize this later with a proper storage URL getter
-    const imageUrl = "/logo.png"; // Fallback to logo
+    // Get actual storage URL for the event image
+    let imageUrl = `${siteConfig.url}${siteConfig.ogImage}`; // Default fallback
+    
+    if (event.imageStorageId) {
+      try {
+        const storageUrl = await fetchQuery(api.storage.getUrl, {
+          storageId: event.imageStorageId as Id<"_storage">,
+        });
+        if (storageUrl) {
+          imageUrl = storageUrl;
+        }
+      } catch (error) {
+        console.error("Error fetching storage URL for metadata:", error);
+      }
+    }
 
-    const title = `${event.name} - ${formattedDate}`;
+    const title = `${event.name} | Rave Plug`;
     const description = event.description.length > 160
       ? `${event.description.substring(0, 157)}...`
       : event.description;
@@ -41,27 +52,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       keywords: [
         event.name,
-        event.category,
-        event.venue.city,
-        event.venue.state,
+        event.category || "Events",
+        event.venue?.city || "Nigeria",
+        event.venue?.state || "",
         "event tickets",
-        "buy tickets",
-        "Nigeria events",
+        "buy tickets Nigeria",
+        "Rave Plug",
+        "nightlife",
+        "concerts",
       ],
       openGraph: {
-        type: "website",
+        type: "article", // Changed to article for better event representation
         url: eventUrl,
         title,
         description,
-        siteName: "Rave Plug",
+        siteName: siteConfig.name,
         locale: "en_NG",
         images: [
           {
             url: imageUrl,
-            width: 2048,
-            height: 2048,
+            width: 1200,
+            height: 630,
             alt: `${event.name} - Event Image`,
-            type: "image/png",
           },
         ],
       },
@@ -70,22 +82,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title,
         description,
         images: [imageUrl],
-        creator: "@raveplug",
-        site: "@raveplug",
+        creator: siteConfig.links.twitter.split("/").pop() || "@raveplug",
+        site: siteConfig.links.twitter.split("/").pop() || "@raveplug",
       },
       alternates: {
         canonical: eventUrl,
       },
       other: {
         "event:start_time": new Date(event.eventDate).toISOString(),
-        "event:location": `${event.venue.name}, ${event.venue.city}, ${event.venue.state}`,
+        "event:location": `${event.venue?.name || ""}, ${event.venue?.city || ""}, ${event.venue?.state || ""}`,
       },
     };
   } catch (error) {
     console.error("Error generating event metadata:", error);
     return {
-      title: "Event Details",
-      description: "View event details and purchase tickets on Rave Plug",
+      title: "Event Details | Rave Plug",
+      description: "Discover and book tickets to the hottest events in Nigeria on Rave Plug.",
     };
   }
 }

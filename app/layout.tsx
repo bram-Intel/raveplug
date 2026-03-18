@@ -21,31 +21,16 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
+import { siteConfig } from "@/lib/metadata";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "https://raveplugng.com",
-  ),
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Rave Plug - Nigeria's Premier Event Ticketing Platform",
+    default: siteConfig.title,
     template: "%s | Rave Plug",
   },
-  description:
-    "Discover and book tickets to the hottest events in Nigeria. From concerts and festivals to parties and cultural events - buy and sell tickets securely with Rave Plug.",
-  keywords: [
-    "event tickets Nigeria",
-    "buy tickets online",
-    "sell event tickets",
-    "concerts Nigeria",
-    "festivals",
-    "parties",
-    "Lagos events",
-    "Abuja events",
-    "Port Harcourt events",
-    "ticket marketplace",
-    "live events",
-    "entertainment",
-    "nightlife",
-  ],
+  description: siteConfig.description,
+  keywords: siteConfig.keywords,
   authors: [{ name: "Rave Plug" }],
   creator: "Rave Plug",
   publisher: "Rave Plug",
@@ -58,28 +43,26 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_NG",
     url: "/",
-    siteName: "Rave Plug",
-    title: "Rave Plug - Nigeria's Premier Event Ticketing Platform",
-    description:
-      "Discover and book tickets to the hottest events in Nigeria. From concerts and festivals to parties and cultural events - buy and sell tickets securely with Rave Plug.",
+    siteName: siteConfig.name,
+    title: siteConfig.title,
+    description: siteConfig.description,
     images: [
       {
-        url: "/logo.png",
-        width: 2048,
-        height: 2048,
-        alt: "Rave Plug Logo",
+        url: siteConfig.ogImage,
+        width: 1200,
+        height: 630,
+        alt: "Rave Plug - Nigeria's No. 1 Event Ticketing Platform",
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Rave Plug - Nigeria's Premier Event Ticketing Platform",
-    description:
-      "Discover and book tickets to the hottest events in Nigeria. From concerts and festivals to parties and cultural events.",
-    images: ["/logo.png"],
-    creator: "@raveplug",
-    site: "@raveplug",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
+    creator: siteConfig.links.twitter.split("/").pop() || "@raveplug",
+    site: siteConfig.links.twitter.split("/").pop() || "@raveplug",
   },
   robots: {
     index: true,

@@ -32,6 +32,7 @@ export default function TicketManagement({ event }: TicketManagementProps) {
 	const tickets = useQuery(api.tickets.getEventTickets, { eventId: event._id });
 	const createTicket = useMutation(api.tickets.createTicket);
 	const updateTicket = useMutation(api.tickets.updateTicket);
+	const deleteTicket = useMutation(api.tickets.deleteTicket);
 	const router = useRouter();
 
 	const [showForm, setShowForm] = useState(false);
@@ -101,6 +102,18 @@ export default function TicketManagement({ event }: TicketManagementProps) {
 			} finally {
 				setIsLoading(false);
 			}
+		}
+	};
+
+	const handleDeleteTicket = async (ticket: Doc<"tickets">) => {
+		if (!user?.id) return;
+		if (!confirm(`Delete "${ticket.name || "this ticket"}"? This cannot be undone.`)) return;
+
+		try {
+			await deleteTicket({ ticketId: ticket._id, userId: user.id });
+			toast.success("Ticket deleted successfully");
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Failed to delete ticket");
 		}
 	};
 
@@ -435,6 +448,22 @@ export default function TicketManagement({ event }: TicketManagementProps) {
 																title="Edit ticket"
 															>
 																Edit Ticket
+															</button>
+														</DropdownMenuItem>
+														<DropdownMenuItem
+															disabled={(ticket.soldQuantity || 0) > 0}
+														>
+															<button
+																onClick={() => handleDeleteTicket(ticket)}
+																disabled={(ticket.soldQuantity || 0) > 0}
+																className="text-red-600 hover:text-red-700 transition-colors p-2 hover:bg-red-50 rounded disabled:opacity-40 disabled:cursor-not-allowed w-full text-left"
+																title={
+																	(ticket.soldQuantity || 0) > 0
+																		? "Cannot delete: tickets already sold"
+																		: "Delete ticket"
+																}
+															>
+																Delete Ticket
 															</button>
 														</DropdownMenuItem>
 													</DropdownMenuContent>

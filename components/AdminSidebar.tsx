@@ -10,6 +10,7 @@ import {
 	Calendar,
 	Activity,
 	Mail,
+	Wallet,
 	ArrowLeft,
 } from "lucide-react";
 
@@ -19,6 +20,7 @@ const navItems = [
 	{ href: "/admin/sellers", label: "Sellers", icon: Users },
 	{ href: "/admin/events", label: "Events", icon: Calendar },
 	{ href: "/admin/activity", label: "Activity", icon: Activity },
+	{ href: "/admin/payouts", label: "Payouts", icon: Wallet },
 	{ href: "/admin/mailing", label: "Mailing", icon: Mail },
 ];
 

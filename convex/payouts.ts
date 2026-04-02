@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query, QueryCtx, MutationCtx } from "./_generated/server";
+import { requireAdmin } from "./admin";
 
 // Internal helper to get seller's available balance
 async function getAvailableBalanceHelper(
@@ -346,6 +347,132 @@ export const cancelPayout = mutation({
     await ctx.db.patch(payoutId, {
       status: "failed",
       failureReason: "Cancelled by user",
+      completedAt: Date.now(),
+    });
+
+    return { success: true };
+  },
+});
+
+// Admin dashboard: seller payout balances and platform allocation summary
+export const getAdminPayoutOverview = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    requireAdmin(identity);
+
+    const sellers = await ctx.db.query("users").collect();
+    const sellerUsers = sellers.filter((user) => Boolean(user.paySubAccountCode));
+
+    const sellersWithBalances = await Promise.all(
+      sellerUsers.map(async (seller) => {
+        const balance = await getAvailableBalanceHelper(ctx, seller.userId);
+        return {
+          userId: seller.userId,
+          sellerName: seller.name,
+          sellerEmail: seller.email,
+          ...balance,
+        };
+      })
+    );
+
+    const allPayouts = await ctx.db.query("payouts").order("desc").collect();
+    const pendingPayoutRequests = await Promise.all(
+      allPayouts
+        .filter((payout) => payout.status === "pending")
+        .map(async (payout) => {
+          const seller = await ctx.db
+            .query("users")
+            .withIndex("by_user_id", (q) => q.eq("userId", payout.userId))
+            .first();
+
+          return {
+            ...payout,
+            sellerName: seller?.name || "Unknown Seller",
+            sellerEmail: seller?.email || "Unknown Email",
+          };
+        })
+    );
+
+    const allPurchases = await ctx.db.query("purchases").collect();
+    const validPurchases = allPurchases.filter(
+      (purchase) => purchase.status === "valid" || purchase.status === "used"
+    );
+
+    const totalSellerEarnings = validPurchases.reduce(
+      (sum, purchase) => sum + (purchase.sellerEarnings || 0),
+      0
+    );
+    const totalPlatformEarnings = validPurchases.reduce(
+      (sum, purchase) => sum + (purchase.platformFee || 0),
+      0
+    );
+
+    const totalSellerPaidOut = sellersWithBalances.reduce(
+      (sum, seller) => sum + seller.totalPaidOut,
+      0
+    );
+    const totalSellerPending = sellersWithBalances.reduce(
+      (sum, seller) => sum + seller.pendingAmount,
+      0
+    );
+    const totalSellerProcessing = sellersWithBalances.reduce(
+      (sum, seller) => sum + seller.processingAmount,
+      0
+    );
+    const totalSellerAvailableBalance = sellersWithBalances.reduce(
+      (sum, seller) => sum + seller.availableBalance,
+      0
+    );
+
+    return {
+      sellers: sellersWithBalances.sort(
+        (a, b) => b.availableBalance - a.availableBalance
+      ),
+      pendingPayoutRequests,
+      totals: {
+        totalSellerEarnings,
+        totalPlatformEarnings,
+        totalSellerPaidOut,
+        totalSellerPending,
+        totalSellerProcessing,
+        totalSellerAvailableBalance,
+      },
+    };
+  },
+});
+
+// Admin action: approve or reject pending payout requests after manual review/payment
+export const reviewPendingPayout = mutation({
+  args: {
+    payoutId: v.id("payouts"),
+    decision: v.union(v.literal("approve"), v.literal("reject")),
+    rejectionReason: v.optional(v.string()),
+  },
+  handler: async (ctx, { payoutId, decision, rejectionReason }) => {
+    const identity = await ctx.auth.getUserIdentity();
+    requireAdmin(identity);
+
+    const payout = await ctx.db.get(payoutId);
+    if (!payout) {
+      throw new Error("Payout not found");
+    }
+
+    if (payout.status !== "pending") {
+      throw new Error("Only pending payouts can be reviewed");
+    }
+
+    if (decision === "approve") {
+      await ctx.db.patch(payoutId, {
+        status: "completed",
+        completedAt: Date.now(),
+      });
+      return { success: true };
+    }
+
+    await ctx.db.patch(payoutId, {
+      status: "failed",
+      failureReason: rejectionReason || "Rejected by admin",
       completedAt: Date.now(),
     });
 

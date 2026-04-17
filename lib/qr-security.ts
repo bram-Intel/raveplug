@@ -110,14 +110,17 @@ export function generateSecureQRCode(purchaseId: string): string {
   return JSON.stringify(signedData);
 }
 
+/** Max age for QR payload at entry: tickets are often emailed weeks before the event. */
+export const SCANNER_QR_MAX_AGE_MS = 400 * 24 * 60 * 60 * 1000; // ~400 days
+
 /**
  * Parses and verifies a QR code string
  * @param qrString - The QR code string to parse and verify
- * @param maxAgeMs - Maximum age of QR code in milliseconds (default: 30 minutes for security)
+ * @param maxAgeMs - Maximum age of the embedded timestamp (scanner uses {@link SCANNER_QR_MAX_AGE_MS})
  */
 export function parseAndVerifyQRCode(
   qrString: string,
-  maxAgeMs: number = 30 * 60 * 1000 // 30 minutes default
+  maxAgeMs: number = 24 * 60 * 60 * 1000 // 24h default for non-scanner callers
 ): {
   isValid: boolean;
   data?: QRCodeData;

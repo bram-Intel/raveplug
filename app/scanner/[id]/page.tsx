@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Scanner,
   useDevices,
@@ -31,6 +31,7 @@ export default function ScannerPage() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string>("");
   const [ticketHolder, setTicketHolder] = useState<TicketHolder | null>(null);
+  const scanLockRef = useRef(false);
 
   // Fetch event to verify ownership
   const event = useQuery(api.events.getById, {
@@ -84,6 +85,8 @@ export default function ScannerPage() {
   };
 
   const handleScan = async (data: string) => {
+    if (scanLockRef.current) return;
+    scanLockRef.current = true;
     setPause(true);
     try {
       const payload = { qrData: data, currentEventId: params.id };
@@ -129,6 +132,7 @@ export default function ScannerPage() {
     } finally {
       setTimeout(() => {
         setPause(false);
+        scanLockRef.current = false;
       }, 2000);
     }
   };
@@ -324,6 +328,11 @@ export default function ScannerPage() {
                     <p className="text-xs text-gray-500 font-mono truncate">
                       Ticket: {log.purchaseId}
                     </p>
+                    {!log.success && log.errorMessage ? (
+                      <p className="text-xs text-red-800 mt-2 leading-snug">
+                        {log.errorMessage}
+                      </p>
+                    ) : null}
                   </div>
                 ))}
               </div>

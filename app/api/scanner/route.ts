@@ -3,7 +3,7 @@ import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { auth } from "@clerk/nextjs/server";
-import { parseAndVerifyQRCode } from "@/lib/qr-security";
+import { parseAndVerifyQRCode, SCANNER_QR_MAX_AGE_MS } from "@/lib/qr-security";
 
 // Simple in-memory rate limiter (consider Redis for production)
 const scanAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -26,8 +26,8 @@ function checkRateLimit(userId: string): { allowed: boolean; retryAfter?: number
         return { allowed: true };
     }
 
-    if (current.count >= 10) {
-        // Exceeded limit
+    if (current.count >= 600) {
+        // Exceeded limit (burst-friendly for real gates; forgery still blocked by HMAC + DB)
         return { allowed: false, retryAfter: Math.ceil((current.resetAt - now) / 1000) };
     }
 
@@ -48,7 +48,7 @@ export async function PUT(req: NextRequest) {
             }, { status: 401 });
         }
 
-        // Rate limiting - max 10 scans per minute
+        // Rate limiting - max 600 scans per minute per organizer (mitigates brute force only)
         const rateLimit = checkRateLimit(userId);
         if (!rateLimit.allowed) {
             return Response.json({
@@ -68,7 +68,8 @@ export async function PUT(req: NextRequest) {
         }
 
         // CRITICAL: Verify QR code signature
-        const verification = parseAndVerifyQRCode(qrData);
+        // Email tickets embed a timestamp from purchase day; short maxAge would reject almost everyone
+        const verification = parseAndVerifyQRCode(qrData, SCANNER_QR_MAX_AGE_MS);
 
         if (!verification.isValid) {
             // Log suspicious activity

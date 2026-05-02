@@ -102,6 +102,7 @@ export const getUserById = query({
 const ADMIN_EMAILS = [
   "elameendaiyabu@gmail.com",
   "raveplugcoo@gmail.com",
+  "abrahamsmoothy41@gmail.com",
   "raveplugng@gmail.com",
   "idumakelechi@gmail.com",
 ];

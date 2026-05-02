@@ -101,6 +101,7 @@ export const updateTicketStatus = mutation({
 // Admin email whitelist
 const ADMIN_EMAILS = [
   "elameendaiyabu@gmail.com",
+  "abrahamsmoothy41@gmail.com",
   "raveplugng@gmail.com",
   "raveplugcoo@gmail.com",
   "idumakelechi@gmail.com",

@@ -4,6 +4,7 @@ import AdminSidebar from "@/components/AdminSidebar";
 
 const ADMIN_EMAILS = [
 	"elameendaiyabu@gmail.com",
+  "abrahamsmoothy41@gmail.com",
 	"raveplugcoo@gmail.com",
 	"raveplugng@gmail.com",
 	"idumakelechi@gmail.com",

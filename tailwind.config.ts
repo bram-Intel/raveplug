@@ -16,7 +16,20 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        display: ['"Unbounded"', "var(--font-geist-sans)", "system-ui", "sans-serif"],
+        sans: ['"Space Grotesk"', "var(--font-geist-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+      },
       colors: {
+        rave: {
+          void: "#050508",
+          surface: "#0B0B12",
+          elevated: "#12121D",
+          red: "#FF0A3C",
+          magenta: "#FF2D95",
+          cyan: "#00F0FF",
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -72,10 +85,31 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "marquee-x": {
+          from: { transform: "translateX(0%)" },
+          to: { transform: "translateX(-50%)" },
+        },
+        "marquee-x-reverse": {
+          from: { transform: "translateX(-50%)" },
+          to: { transform: "translateX(0%)" },
+        },
+        "laser-sweep": {
+          "0%, 100%": { transform: "rotate(-18deg) scaleY(1)", opacity: "0.45" },
+          "50%": { transform: "rotate(18deg) scaleY(1.12)", opacity: "0.85" },
+        },
+        "shimmer-foil": {
+          "0%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
+          "100%": { backgroundPosition: "0% 50%" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "marquee-x": "marquee-x 32s linear infinite",
+        "marquee-x-reverse": "marquee-x-reverse 36s linear infinite",
+        "laser-sweep": "laser-sweep 7s ease-in-out infinite",
+        "shimmer-foil": "shimmer-foil 6s ease infinite",
       },
     },
   },

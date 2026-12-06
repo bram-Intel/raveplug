@@ -4,7 +4,7 @@ import { api } from "@/convex/_generated/api";
 import { useQuery } from "convex/react";
 import EventCard from "./EventCard";
 import Spinner from "./Spinner";
-import { ArrowRight, Ticket } from "lucide-react";
+import { ArrowUpRight, Flame, Ticket } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
@@ -13,9 +13,11 @@ export default function FeaturedEvents() {
 
   if (!events) {
     return (
-      <div className="min-h-[400px] flex items-center justify-center">
-        <Spinner />
-      </div>
+      <section className="relative bg-transparent py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 min-h-[300px] flex items-center justify-center">
+          <Spinner />
+        </div>
+      </section>
     );
   }
 
@@ -27,81 +29,79 @@ export default function FeaturedEvents() {
     .filter((event) => event.featured === true)
     .sort((a, b) => a.eventDate - b.eventDate);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-    },
-  };
-
   return (
-    <div className="max-w-7xl bg-neutral-900 mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex justify-between items-center mb-8">
-        <motion.h2
-          className="md:text-3xl font-bold text-red-200"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          Featured Events
-        </motion.h2>
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <Link
-            href="/events"
-            className="text-red-400 font-medium flex items-center hover:underline"
-          >
-            <span>View All</span>
-            <ArrowRight className="ml-1 h-4 w-4" />
-          </Link>
-        </motion.div>
-      </div>
-
-      <div className="w-full  ">
-        {featuredEvents.length > 0 ? (
+    <section className="relative bg-transparent py-24">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-12 flex flex-col gap-5 sm:flex-row sm:items-end justify-between">
           <motion.div
-            className="grid grid-cols-1 w-full md:grid-cols-3 lg:grid-cols-3 gap-6"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
           >
-            {featuredEvents.map((event) => (
-              <motion.div key={event._id} variants={itemVariants}>
-                <EventCard eventId={event._id} />
+            <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.28em] text-[#FF2D95]">
+              <Flame className="h-3.5 w-3.5" />
+              CHAPTER 02 — MAIN STAGE HEADLINERS
+            </p>
+            <h2 className="mt-2 font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-white">
+              FEATURED <span className="holo-text">DROPS</span>
+            </h2>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <Link
+              href="/events"
+              className="group inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-all hover:bg-[#FF2D95]/20"
+            >
+              <span>View All</span>
+              <ArrowUpRight className="h-4 w-4 text-[#FF2D95] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </motion.div>
+        </div>
+
+        {featuredEvents.length > 0 ? (
+          <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {featuredEvents.map((event, idx) => (
+              <motion.div
+                key={event._id}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.5, delay: idx * 0.08 }}
+                className={idx % 3 === 1 ? "lg:translate-y-8" : ""}
+              >
+                <EventCard eventId={event._id} spotlight={idx === 0} />
               </motion.div>
             ))}
-          </motion.div>
+          </div>
         ) : (
-          <div>
-            <div className="bg-neutral-700 rounded-lg p-12 text-center mb-12">
-              <Ticket className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-black">
-                No featured events
-              </h3>
-              <p className="text-gray-200 mt-1">
-                Check back later for featured events
-              </p>
+          <div className="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-white/[0.04] via-[#FF0A3C]/[0.05] to-transparent p-14 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#FF0A3C]/15">
+              <Ticket className="h-7 w-7 text-[#FF0A3C]" />
+            </div>
+            <h3 className="font-display text-xl font-bold text-white">
+              New Headliners Dropping Soon
+            </h3>
+            <p className="mt-2 text-sm text-[#9A9AB4] max-w-md mx-auto">
+              Our featured stage lineup is refreshing. Explore all live nights
+              or launch your own rave now.
+            </p>
+            <div className="mt-6 flex justify-center">
+              <Link
+                href="/events"
+                className="rounded-full bg-gradient-to-r from-[#FF0A3C] to-[#FF2D95] px-7 py-3 font-display text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(255,10,60,0.4)]"
+              >
+                Browse Events
+              </Link>
             </div>
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

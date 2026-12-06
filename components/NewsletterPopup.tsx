@@ -8,9 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { toast } from "sonner";
 
 export default function NewsletterPopup() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,21 +17,24 @@ export default function NewsletterPopup() {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    const checkPopup = () => {
-      const lastShown = localStorage.getItem("newsletter_popup_last_shown");
-      const now = Date.now();
-      const oneDay = 24 * 60 * 60 * 1000;
+    const lastShown = localStorage.getItem("newsletter_popup_last_shown");
+    const now = Date.now();
+    const oneDay = 24 * 60 * 60 * 1000;
 
-      if (!lastShown || now - parseInt(lastShown) > oneDay) {
-        // Add a small delay so it doesn't pop up immediately on load
-        const timer = setTimeout(() => {
+    if (!lastShown || now - parseInt(lastShown, 10) > oneDay) {
+      let triggered = false;
+      const onScroll = () => {
+        if (triggered) return;
+        const scrolledPastHero = window.scrollY > window.innerHeight * 2.2;
+        if (scrolledPastHero) {
+          triggered = true;
           setIsOpen(true);
-        }, 3000);
-        return () => clearTimeout(timer);
-      }
-    };
-
-    checkPopup();
+          window.removeEventListener("scroll", onScroll);
+        }
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onScroll);
+    }
   }, []);
 
   const handleOpenChange = (open: boolean) => {
@@ -53,21 +55,17 @@ export default function NewsletterPopup() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          email: email,
-        }),
+        body: JSON.stringify({ email }),
       });
 
       if (response.ok) {
-        alert("Thank you for subscribing!");
+        toast.success("Welcome to the guestlist!");
         handleOpenChange(false);
       } else {
-        const errorResult = await response.json();
-        console.error("Failed to join email list:", errorResult);
+        toast.error("Couldn't subscribe right now. Please try again.");
       }
-    } catch (e) {
-      alert("Couldn't join email list. Try again");
-      console.error(e);
+    } catch {
+      toast.error("Couldn't join email list. Try again.");
     } finally {
       setIsLoading(false);
       setEmail("");
@@ -76,48 +74,39 @@ export default function NewsletterPopup() {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[425px] bg-black border-red-900/50 text-white">
+      <DialogContent className="sm:max-w-[430px] border border-white/15 bg-[#0A0A12]/95 text-white backdrop-blur-2xl shadow-[0_24px_80px_rgba(255,10,60,0.28)]">
         <DialogHeader>
-          <div className="mx-auto bg-red-500/10 p-3 rounded-full mb-4 w-fit">
-            <Mail className="h-6 w-6 text-red-500" />
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FF0A3C]/40 bg-[#FF0A3C]/15">
+            <Mail className="h-5 w-5 text-[#FF0A3C]" />
           </div>
-          <DialogTitle className="text-2xl text-center font-bold">
-            Join the Rave
+          <DialogTitle className="text-center font-display text-2xl font-black uppercase tracking-tight">
+            JOIN THE <span className="text-[#FF0A3C]">GUESTLIST</span>
           </DialogTitle>
-          <DialogDescription className="text-center text-gray-400">
-            Get exclusive access to presales, new events, and underground parties
-            delivered to your inbox.
+          <DialogDescription className="text-center text-sm text-[#A5A5BE]">
+            Presale codes, secret underground raves, and first-wave drops before
+            they sell out.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-          <Input
+        <form onSubmit={handleSubmit} className="space-y-3.5 mt-4">
+          <input
             placeholder="Enter your email"
-            className="bg-gray-900/50 h-12 text-base border-gray-700 text-white placeholder-gray-400"
+            className="h-12 w-full rounded-xl border border-white/15 bg-[#050508] px-4 text-sm text-white placeholder-[#7F7F9B] focus:border-[#00F0FF] focus:outline-none"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-          <Button
+          <button
             type="submit"
             disabled={isLoading}
-            className="w-full h-12 text-base bg-gradient-to-r from-red-500 to-red-800 hover:from-red-700 hover:to-purple-red hover:bg-red-700 transition-all"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF0A3C] to-[#FF2D95] font-display text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(255,10,60,0.4)] transition-all hover:brightness-110 disabled:opacity-50"
           >
-            {isLoading ? (
-              <div className="flex items-center">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                Subscribing...
-              </div>
-            ) : (
-              <>
-                Join the List
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </>
-            )}
-          </Button>
+            {isLoading ? "Subscribing..." : "Unlock Presale Access"}
+            {!isLoading && <ArrowUpRight className="h-4 w-4" />}
+          </button>
         </form>
-        <p className="text-xs text-center text-gray-500 mt-2">
-          We respect your inbox. No spam, just vibes.
+        <p className="text-center font-mono text-[10px] uppercase tracking-widest text-white/40 mt-2">
+          No spam. Only verified vibes.
         </p>
       </DialogContent>
     </Dialog>

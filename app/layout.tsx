@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import "@fontsource/unbounded/700.css";
+import "@fontsource/unbounded/900.css";
+import "@fontsource/space-grotesk/400.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/700.css";
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import Header from "@/components/Header";
 import { ClerkProvider } from "@clerk/nextjs";
 import SyncUserWithConvex from "@/components/SyncUserWithConvex";
 import { Toaster } from "@/components/ui/toaster";
+import { Toaster as SonnerToaster } from "sonner";
 import { SiteFooter } from "@/components/Footer";
 import NextTopLoader from "nextjs-toploader";
 import { OrganizationStructuredData } from "@/components/OrganizationStructuredData";
+import SmoothScrollProvider from "@/components/SmoothScrollProvider";
+import { siteConfig } from "@/lib/metadata";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -20,8 +28,6 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
   weight: "100 900",
 });
-
-import { siteConfig } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -96,7 +102,7 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   verification: {
-    google: "verification_token", // Add your Google Search Console verification token
+    google: "verification_token",
   },
 };
 
@@ -106,22 +112,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <OrganizationStructuredData />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#050508] text-[#F8F8FC] font-sans`}
       >
         <ClerkProvider>
           <ConvexClientProvider>
-            <Header />
-            <SyncUserWithConvex />
-            <NextTopLoader showSpinner={false} />
-            {children}
-            <SiteFooter />
-
-            <Toaster />
+            <SmoothScrollProvider>
+              <Header />
+              <SyncUserWithConvex />
+              <NextTopLoader color="#FF0A3C" showSpinner={false} />
+              {children}
+              <SiteFooter />
+              <Toaster />
+              <SonnerToaster theme="dark" richColors position="bottom-right" />
+            </SmoothScrollProvider>
           </ConvexClientProvider>
         </ClerkProvider>
       </body>

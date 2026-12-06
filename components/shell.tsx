@@ -29,8 +29,11 @@ function Shell({
   variant,
   ...props
 }: ShellProps) {
+  const Component = Comp as React.ComponentType<
+    React.HTMLAttributes<HTMLElement>
+  >;
   return (
-    <Comp className={cn(shellVariants({ variant }), className)} {...props} />
+    <Component className={cn(shellVariants({ variant }), className)} {...props} />
   );
 }
 

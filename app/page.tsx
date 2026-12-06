@@ -2,6 +2,7 @@ import Browse from "@/components/BrowseSection";
 import CTASection from "@/components/CTASection";
 import FeaturedEvents from "@/components/FeaturedEvents";
 import HeroSection from "@/components/Hero";
+import JourneySpine from "@/components/JourneySpine";
 import NewsletterPopup from "@/components/NewsletterPopup";
 import OtherServices from "@/components/OtherServices";
 import Reviews from "@/components/Reviews";
@@ -31,24 +32,31 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Rave Plug - Discover Amazing Events in Nigeria",
-    description: "Browse and book tickets to concerts, festivals, parties, and cultural events across Nigeria.",
+    description:
+      "Browse and book tickets to concerts, festivals, parties, and cultural events across Nigeria.",
     images: ["/logo.png"],
   },
 };
 
 export default function Home() {
   return (
-    <main className="bg-black text-white">
+    <main className="bg-[#050508] text-[#F8F8FC]">
       <NewsletterPopup />
       <HeroSection />
-      <Browse />
-      <FeaturedEvents />
-      <VideoSection />
-      <UpcomingEvents />
-      <OtherServices />
-      <Reviews />
-      <StatsSection />
-      <CTASection />
+      {/* Continuous Artistic Nocturnal Journey */}
+      <div className="relative overflow-x-clip pb-24">
+        <JourneySpine />
+        <div className="relative z-10">
+          <Browse />
+          <FeaturedEvents />
+          <VideoSection />
+          <UpcomingEvents />
+          <OtherServices />
+          <Reviews />
+          <StatsSection />
+          <CTASection />
+        </div>
+      </div>
     </main>
   );
 }

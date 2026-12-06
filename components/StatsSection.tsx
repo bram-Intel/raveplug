@@ -1,36 +1,47 @@
+"use client";
+
+import { motion } from "framer-motion";
+
+const stats = [
+  { value: "1K+", label: "Active Ravers", accent: "#FF0A3C", offset: "md:translate-y-0" },
+  { value: "15+", label: "Monthly Drops", accent: "#FF2D95", offset: "md:translate-y-8" },
+  { value: "36+", label: "Cities Covered", accent: "#00F0FF", offset: "md:-translate-y-3" },
+  { value: "24/7", label: "Live Gate Support", accent: "#FF0A3C", offset: "md:translate-y-6" },
+];
+
 export default function StatsSection() {
   return (
-    <section className="py-16 bg-gradient-to-r from-red-900/10 via-black to-red-900/10">
-      <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-4 gap-8 text-center">
-          <div className="group">
-            <div className="text-5xl font-bold text-red-500 mb-2 group-hover:scale-110 transition-transform">
-              1K+
-            </div>
-            <div className="text-gray-300">Active Users</div>
-            <div className="w-12 h-1 bg-red-500 mx-auto mt-2 group-hover:w-16 transition-all"></div>
-          </div>
-          <div className="group">
-            <div className="text-5xl font-bold text-red-500 mb-2 group-hover:scale-110 transition-transform">
-              15+
-            </div>
-            <div className="text-gray-300">Events Monthly</div>
-            <div className="w-12 h-1 bg-red-500 mx-auto mt-2 group-hover:w-16 transition-all"></div>
-          </div>
-          <div className="group">
-            <div className="text-5xl font-bold text-red-500 mb-2 group-hover:scale-110 transition-transform">
-              All
-            </div>
-            <div className="text-gray-300">Cities Nationwide</div>
-            <div className="w-12 h-1 bg-red-500 mx-auto mt-2 group-hover:w-16 transition-all"></div>
-          </div>
-          <div className="group">
-            <div className="text-5xl font-bold text-red-500 mb-2 group-hover:scale-110 transition-transform">
-              24/7
-            </div>
-            <div className="text-gray-300">Support & Events</div>
-            <div className="w-12 h-1 bg-red-500 mx-auto mt-2 group-hover:w-16 transition-all"></div>
-          </div>
+    <section className="relative bg-transparent py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Open Typographic Stage — no rectangular box cage */}
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-4 md:gap-8">
+          {stats.map((stat, idx) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: idx * 0.08 }}
+              className={`group flex flex-col items-center text-center ${stat.offset}`}
+            >
+              <span
+                aria-hidden="true"
+                className="mb-4 h-8 w-[1.5px] rounded-full opacity-70"
+                style={{
+                  background: `linear-gradient(to bottom, transparent, ${stat.accent})`,
+                }}
+              />
+              <div
+                className="font-display text-4xl sm:text-6xl font-black tracking-tight transition-transform duration-300 group-hover:scale-105"
+                style={{ color: stat.accent }}
+              >
+                {stat.value}
+              </div>
+              <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.22em] text-white/75">
+                {stat.label}
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

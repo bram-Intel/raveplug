@@ -4,58 +4,58 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
+    --background: 240 23% 2.5%;
+    --foreground: 240 25% 97%;
+    --card: 240 24% 5.5%;
+    --card-foreground: 240 25% 97%;
+    --popover: 240 24% 6%;
+    --popover-foreground: 240 25% 97%;
+    --primary: 348 100% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 16% 12%;
+    --secondary-foreground: 240 25% 97%;
+    --muted: 240 14% 13%;
+    --muted-foreground: 240 12% 65%;
+    --accent: 330 100% 59%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --radius: 0.5rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
+    --border: 240 16% 16%;
+    --input: 240 16% 16%;
+    --ring: 348 100% 52%;
+    --radius: 0.75rem;
+    --chart-1: 348 100% 52%;
+    --chart-2: 330 100% 59%;
+    --chart-3: 184 100% 50%;
+    --chart-4: 280 85% 65%;
     --chart-5: 27 87% 67%;
   }
 
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
+    --background: 240 23% 2.5%;
+    --foreground: 240 25% 97%;
+    --card: 240 24% 5.5%;
+    --card-foreground: 240 25% 97%;
+    --popover: 240 24% 6%;
+    --popover-foreground: 240 25% 97%;
+    --primary: 348 100% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 16% 12%;
+    --secondary-foreground: 240 25% 97%;
+    --muted: 240 14% 13%;
+    --muted-foreground: 240 12% 65%;
+    --accent: 330 100% 59%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --border: 240 16% 16%;
+    --input: 240 16% 16%;
+    --ring: 348 100% 52%;
+    --chart-1: 348 100% 52%;
+    --chart-2: 330 100% 59%;
+    --chart-3: 184 100% 50%;
+    --chart-4: 280 85% 65%;
+    --chart-5: 27 87% 67%;
   }
 }
 
@@ -63,9 +63,105 @@
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
+
+  html {
+    background-color: #050508;
+    color: #f8f8fc;
+    color-scheme: dark;
   }
+
+  body {
+    @apply bg-[#050508] text-[#f8f8fc] font-sans selection:bg-[#FF0A3C]/40 selection:text-white;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(255, 10, 60, 0.45);
+    color: #ffffff;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050508;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff0a3c 0%, #ff2d95 100%);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ff2d5e 0%, #00f0ff 100%);
+}
+
+/* Cinematic Film Grain Overlay */
+.rave-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+/* Nocturnal Glass Panel */
+.rave-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(16, 16, 26, 0.78) 0%,
+    rgba(9, 9, 15, 0.62) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Holographic Foil Gradient Text & Borders */
+.holo-text {
+  background: linear-gradient(
+    110deg,
+    #ffffff 10%,
+    #ff0a3c 35%,
+    #ff2d95 55%,
+    #00f0ff 80%,
+    #ffffff 95%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.holo-foil-bg {
+  background: linear-gradient(
+    125deg,
+    rgba(255, 10, 60, 0.25) 0%,
+    rgba(255, 45, 149, 0.2) 30%,
+    rgba(0, 240, 255, 0.22) 60%,
+    rgba(255, 10, 60, 0.28) 100%
+  );
+  background-size: 250% 250%;
+}
+
+/* Neon Cyber Grid */
+.rave-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 10, 60, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 45, 149, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Ticket Perforation Cutout Line */
+.ticket-perforation {
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.2) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 10px 10px;
+  background-repeat: repeat-x;
+  background-position: center;
 }
 
 @keyframes scroll {
@@ -87,36 +183,48 @@
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-20px);
+    transform: translateY(-14px);
   }
 }
 
 .animate-float {
-  animation: float 3s ease-in-out infinite;
+  animation: float 4s ease-in-out infinite;
 }
 
 @keyframes glow {
   0%,
   100% {
-    box-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+    box-shadow: 0 0 12px rgba(255, 10, 60, 0.45);
   }
   50% {
     box-shadow:
-      0 0 20px rgba(239, 68, 68, 0.8),
-      0 0 30px rgba(239, 68, 68, 0.6);
+      0 0 24px rgba(255, 10, 60, 0.8),
+      0 0 42px rgba(255, 45, 149, 0.45);
   }
 }
 
 .animate-glow {
-  animation: glow 2s ease-in-out infinite;
+  animation: glow 2.4s ease-in-out infinite;
 }
 
 /* Scrollbar hide utility for cross-browser support */
 .scrollbar-hide {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .scrollbar-hide::-webkit-scrollbar {
-  display: none; /* Chrome, Safari and Opera */
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll,
+  .animate-float,
+  .animate-glow,
+  .animate-marquee-x,
+  .animate-marquee-x-reverse,
+  .animate-laser-sweep,
+  .animate-shimmer-foil {
+    animation: none !important;
+  }
 }

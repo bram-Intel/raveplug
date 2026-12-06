@@ -1,161 +1,110 @@
 "use client";
 
-import { Star } from "lucide-react";
-import { Card, CardContent } from "./ui/card";
-import { useRef, useState } from "react";
+import { Quote, Star } from "lucide-react";
+
+const testimonials = [
+  {
+    name: "Alex M.",
+    text: "Found the most incredible underground events through Rave Plug. Entry scan took literally two seconds.",
+    rating: 5,
+    location: "Abuja",
+    role: "Raver",
+  },
+  {
+    name: "Favour B.",
+    text: "The curation is unmatched. Every weekend drop in Lagos hits different when you get early-bird alerts here.",
+    rating: 5,
+    location: "Lagos",
+    role: "VIP Member",
+  },
+  {
+    name: "DJ Mike",
+    text: "Sold out our 800-cap warehouse show with zero fake tickets at the gate. Payouts hit cleanly via Paystack.",
+    rating: 5,
+    location: "Abuja",
+    role: "Organizer",
+  },
+  {
+    name: "Kelechi R.",
+    text: "Never miss a good night anymore. Instant QR email plus the live waitlist saved me when VIP sold out.",
+    rating: 5,
+    location: "Port Harcourt",
+    role: "Raver",
+  },
+  {
+    name: "Idumas V.",
+    text: "Cleanest ticket checkout in Nigeria and real VIP access without shady resellers.",
+    rating: 5,
+    location: "Enugu",
+    role: "Attendee",
+  },
+];
 
 export default function Reviews() {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeft, setScrollLeft] = useState(0);
-
-  const testimonials = [
-    {
-      name: "Alex M.",
-      text: "Found the most incredible events through Rave Plug!",
-      rating: 5,
-      location: "Abuja",
-    },
-    {
-      name: "Favour B.",
-      text: "The events here are amazing!",
-      rating: 5,
-      location: "Lagos",
-    },
-    {
-      name: "DJ Mike",
-      text: "Perfect platform for promoting my events. Great reach!",
-      rating: 5,
-      location: "Abuja",
-    },
-    {
-      name: "Kelechi R.",
-      text: "Never miss a good event thanks to their notifications!",
-      rating: 5,
-      location: "Port-Harcourt",
-    },
-    {
-      name: "Idumas V.",
-      text: "Best ticket prices and exclusive access to VIP events!",
-      rating: 5,
-      location: "Enugu",
-    },
-  ];
-
-  // Duplicate testimonials for seamless infinite scroll
-  const duplicatedTestimonials = [...testimonials, ...testimonials];
-
-  // Mouse/Touch handlers for manual dragging
-  const handleStart = (clientX: number) => {
-    if (!scrollRef.current) return;
-    setIsDragging(true);
-    setStartX(clientX - scrollRef.current.offsetLeft);
-    setScrollLeft(scrollRef.current.scrollLeft);
-  };
-
-  const handleMove = (clientX: number) => {
-    if (!isDragging || !scrollRef.current) return;
-    const x = clientX - scrollRef.current.offsetLeft;
-    const walk = (x - startX) * 2; // Scroll speed multiplier
-    scrollRef.current.scrollLeft = scrollLeft - walk;
-  };
-
-  const handleEnd = () => {
-    setIsDragging(false);
-  };
-
-  // Mouse events
-  const handleMouseDown = (e: React.MouseEvent) => {
-    handleStart(e.pageX);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    handleMove(e.pageX);
-  };
-
-  const handleMouseUp = () => {
-    handleEnd();
-  };
-
-  const handleMouseLeave = () => {
-    if (isDragging) {
-      handleEnd();
-    }
-  };
-
-  // Touch events
-  const handleTouchStart = (e: React.TouchEvent) => {
-    handleStart(e.touches[0].clientX);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    handleMove(e.touches[0].clientX);
-  };
-
-  const handleTouchEnd = () => {
-    handleEnd();
-  };
+  const track = [...testimonials, ...testimonials];
 
   return (
-    <section className="py-16 overflow-hidden">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-4">What Ravers Say</h2>
-          <p className="text-gray-400">Real experiences from our community</p>
-        </div>
+    <section className="relative bg-transparent py-24 overflow-hidden">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-14 text-center">
+        <p className="font-mono text-xs font-semibold uppercase tracking-[0.28em] text-[#00F0FF]">
+          CHAPTER 06 — VOICES FROM THE FLOOR
+        </p>
+        <h2 className="mt-2 font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-white">
+          WHAT <span className="text-[#FF2D95]">RAVERS</span> SAY
+        </h2>
+      </div>
 
-        <div className="relative">
-          <div
-            ref={scrollRef}
-            className="flex gap-6 overflow-x-auto scrollbar-hide cursor-grab active:cursor-grabbing select-none"
-            style={{
-              WebkitOverflowScrolling: "touch",
-            }}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseLeave}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          >
-            {duplicatedTestimonials.map((testimonial, index) => (
-              <Card
-                key={index}
-                className="min-w-[300px] sm:min-w-[350px] flex-shrink-0 bg-neutral-900 border-red-800 hover:border-red-500 transition-colors"
-              >
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-1 mb-3">
-                    {Array.from({ length: testimonial.rating }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className="h-4 w-4 text-yellow-500 fill-current"
-                      />
-                    ))}
+      {/* Organic Slightly Angled Floating Quote Stream with Seamless Edge Feather */}
+      <div
+        className="relative w-full overflow-hidden py-6"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+        }}
+      >
+        <div className="-mx-12 -rotate-1">
+          <div className="group flex">
+            <div className="flex w-max animate-marquee-x gap-6 group-hover:[animation-play-state:paused]">
+              {track.map((t, index) => (
+                <article
+                  key={index}
+                  className="w-[320px] sm:w-[370px] flex-shrink-0 rounded-[2rem] bg-gradient-to-b from-white/[0.06] to-white/[0.015] p-7 backdrop-blur-md transition-colors hover:from-[#FF0A3C]/12"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: t.rating }).map((_, i) => (
+                        <Star
+                          key={i}
+                          className="h-3.5 w-3.5 text-[#FF0A3C] fill-[#FF0A3C]"
+                        />
+                      ))}
+                    </div>
+                    <Quote className="h-4 w-4 text-white/20" />
                   </div>
-                  <p className="text-gray-300 mb-4">
-                    &quot;{testimonial.text}&quot;
+
+                  <p className="text-sm leading-relaxed text-[#D8D8EA] mb-6">
+                    &ldquo;{t.text}&rdquo;
                   </p>
-                  <div className="flex items-center justify-between">
+
+                  <div className="flex items-center justify-between pt-2">
                     <div>
-                      <p className="font-semibold text-white">
-                        {testimonial.name}
+                      <p className="font-display text-xs font-bold text-white">
+                        {t.name}
                       </p>
-                      <p className="text-sm text-gray-400">
-                        {testimonial.location}
+                      <p className="font-mono text-[11px] text-[#8E8EA8]">
+                        {t.location}
                       </p>
                     </div>
+                    <span className="rounded-full bg-[#00F0FF]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#00F0FF]">
+                      {t.role}
+                    </span>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* Optional: Add scroll indicators for mobile */}
-        <div className="text-center mt-6 text-gray-400 text-sm md:hidden">
-          <p>← Swipe to see more →</p>
         </div>
       </div>
     </section>

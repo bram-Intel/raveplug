@@ -159,7 +159,7 @@ export default function Header() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="rave-glass mx-auto mt-2.5 max-w-7xl rounded-2xl p-5 lg:hidden shadow-[0_20px_60px_rgba(0,0,0,0.85)]"
+            className="mx-auto mt-2.5 max-w-7xl rounded-2xl border border-white/15 bg-[#07070D]/95 p-5 backdrop-blur-2xl lg:hidden shadow-[0_24px_70px_rgba(0,0,0,0.92)]"
           >
             <div className="mb-4">
               <SearchBar />

@@ -425,7 +425,7 @@ function HolographicTicket({
     if (rootRef.current) {
       const baseX = isMobile ? 0 : 1.72;
       const baseY = isMobile ? 1.15 : 0.08;
-      const baseScale = isMobile ? 0.52 : 0.94;
+      const baseScale = isMobile ? 0.42 : 0.94;
 
       const floatY = Math.sin(t * 1.45) * 0.09 + energy.bass * 0.04;
 

@@ -60,7 +60,7 @@ export default function CTASection() {
             FINAL CHAPTER — VIP GUESTLIST
           </p>
 
-          <h2 className="mt-3 font-display text-4xl sm:text-6xl font-black uppercase leading-[1.02] tracking-tight text-white">
+          <h2 className="mt-3 font-display text-3xl sm:text-6xl font-black uppercase leading-[1.02] tracking-tight text-white">
             NEVER MISS A <span className="holo-text">BEAT</span>
           </h2>
 

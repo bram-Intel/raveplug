@@ -10,7 +10,7 @@ export default function VideoSection() {
   const shouldPlayVideo = !saveData && !prefersReducedMotion;
 
   return (
-    <section className="relative my-8 w-full overflow-hidden py-32 sm:py-40">
+    <section className="relative my-6 sm:my-8 w-full overflow-hidden py-24 sm:py-40">
       {/* Full-Bleed Atmospheric Crowd Video — dissolves organically top & bottom into #050508 */}
       <div className="absolute inset-0">
         {shouldPlayVideo ? (

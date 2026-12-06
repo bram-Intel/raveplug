@@ -246,7 +246,7 @@ export default function CinematicHero() {
         />
 
         {/* Foreground Editorial Hero Content */}
-        <div className="relative z-20 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pt-20 pb-20 sm:px-6 lg:px-8">
+        <div className="relative z-20 mx-auto flex h-full max-w-7xl flex-col justify-end sm:justify-center px-4 pt-24 pb-24 sm:pt-20 sm:pb-20 sm:px-6 lg:px-8">
           <div className="max-w-xl lg:max-w-[560px]">
             {/* Upper Headline Stack: Cross-fades cleanly between Arrival & Tunnel Flight */}
             <div className="relative">
@@ -332,22 +332,22 @@ export default function CinematicHero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.32 }}
-              className="mt-5 flex flex-wrap items-center gap-3"
+              className="mt-4 sm:mt-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
             >
               <Link
                 href="/events"
-                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#FF0A3C] via-[#FF2D95] to-[#FF0A3C] bg-[length:200%_auto] px-6 py-3 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_30px_rgba(255,10,60,0.45)] transition-all duration-300 hover:bg-right hover:shadow-[0_0_45px_rgba(255,45,149,0.65)]"
+                className="group relative inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap overflow-hidden rounded-full bg-gradient-to-r from-[#FF0A3C] via-[#FF2D95] to-[#FF0A3C] bg-[length:200%_auto] px-3.5 py-2.5 sm:px-6 sm:py-3 font-display text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-white shadow-[0_0_30px_rgba(255,10,60,0.45)] transition-all duration-300 hover:bg-right hover:shadow-[0_0_45px_rgba(255,45,149,0.65)]"
               >
                 <span>Explore Events</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
 
               <Link
                 href="/seller"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-white/90 backdrop-blur-md transition-all duration-200 hover:border-[#00F0FF]/60 hover:bg-[#00F0FF]/10 hover:text-white"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-3.5 py-2.5 sm:px-5 sm:py-3 font-display text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-white/90 backdrop-blur-md transition-all duration-200 hover:border-[#00F0FF]/60 hover:bg-[#00F0FF]/10 hover:text-white"
               >
-                <Plus className="h-3.5 w-3.5 text-[#00F0FF]" />
-                <span>Host an Event</span>
+                <Plus className="h-3.5 w-3.5 shrink-0 text-[#00F0FF]" />
+                <span>Host Event</span>
               </Link>
             </motion.div>
           </div>

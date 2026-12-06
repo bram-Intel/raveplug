@@ -109,7 +109,7 @@ export default function Browse() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
           {categories.map((cat, idx) => {
             const Icon = cat.icon;
             return (
@@ -123,7 +123,7 @@ export default function Browse() {
               >
                 <Link
                   href={cat.href}
-                  className="group relative flex h-full min-h-[220px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-b from-white/[0.05] to-transparent p-7 transition-all duration-300 hover:-translate-y-1.5"
+                  className="group relative flex h-full min-h-[175px] sm:min-h-[220px] flex-col justify-between overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-b from-white/[0.05] to-transparent p-4 sm:p-7 transition-all duration-300 hover:-translate-y-1.5"
                 >
                   {/* Soft Radial Aura on Hover (no harsh box borders) */}
                   <div
@@ -137,34 +137,36 @@ export default function Browse() {
                   {/* Oversized Ghost Index Numeral */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-2 -top-4 font-display text-7xl font-black tracking-tighter text-white/[0.04] transition-transform duration-500 group-hover:scale-110 group-hover:text-white/[0.08]"
+                    className="pointer-events-none absolute right-2 top-0 font-display text-5xl sm:text-7xl font-black tracking-tighter text-white/[0.04] transition-transform duration-500 group-hover:scale-110 group-hover:text-white/[0.08]"
                   >
                     {cat.num}
                   </span>
 
                   <div className="relative z-10 flex items-center justify-between">
                     <span
-                      className="flex h-12 w-12 items-center justify-center rounded-full bg-[#050508]/75 shadow-lg"
+                      className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-[#050508]/75 shadow-lg"
                       style={{ color: cat.accent }}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </span>
-                    <ArrowUpRight className="h-5 w-5 text-white/35 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                    <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5 text-white/35 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
                   </div>
 
-                  <div className="relative z-10 mt-10">
-                    <h3 className="font-display text-xl font-bold text-white">
+                  <div className="relative z-10 mt-6 sm:mt-10">
+                    <h3 className="font-display text-sm sm:text-xl font-bold leading-snug text-white">
                       {cat.name}
                     </h3>
-                    <p className="mt-1 text-xs text-[#9A9AB4]">{cat.subtitle}</p>
-                    <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#050508]/65 px-3 py-1 font-mono text-[11px] font-semibold text-white/85">
+                    <p className="mt-1 text-[11px] sm:text-xs text-[#9A9AB4] line-clamp-2">
+                      {cat.subtitle}
+                    </p>
+                    <div className="mt-3.5 sm:mt-5 inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#050508]/65 px-2.5 sm:px-3 py-1 font-mono text-[10px] sm:text-[11px] font-semibold text-white/85">
                       <span
                         className="h-1.5 w-1.5 rounded-full"
                         style={{ backgroundColor: cat.accent }}
                       />
                       <span>
                         {counts === undefined
-                          ? "Loading..."
+                          ? "..."
                           : `${cat.count} ${cat.count === 1 ? "Event" : "Events"}`}
                       </span>
                     </div>
